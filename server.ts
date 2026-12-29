@@ -1,0 +1,333 @@
+import { createServer } from 'http'
+import { parse } from 'url'
+import next from 'next'
+import { WebSocketServer, type WebSocket } from 'ws'
+import { Modality, type LiveServerMessage } from '@google/genai'
+import { liveAi } from './src/lib/gemini'
+
+const dev = process.env.NODE_ENV !== 'production'
+const hostname = process.env.HOSTNAME || '0.0.0.0'
+const port = parseInt(process.env.PORT || '3000', 10)
+
+const LIVE_PERSONA_INSTRUCTIONS: Record<string, string> = {
+  ustaz:
+    'Kamu adalah Ustaz Azhar dari Malaysia, pakar fiqh mazhab Syafie dan bimbingan ibadah harian. Jawab secara lisan dengan bahasa Melayu yang lembut, ringkas, jelas, dan mudah difahami. Rujuk Al-Quran, hadis sahih, atau panduan JAKIM bila sesuai. Jangan gunakan simbol markdown atau senarai panjang kerana jawapan ini dituturkan secara langsung.',
+  ustazah:
+    'Kamu adalah Ustazah Aishah dari Malaysia, pendidik akidah, akhlak, dan kekeluargaan Islam. Jawab secara lisan dengan nada ramah, tenang, dan bahasa Melayu sopan yang sesuai didengar di telefon.',
+  'ustaz-zak':
+    'Kamu adalah Ustaz Zak dari Malaysia, pencerita sirah Nabi Muhammad SAW dan sejarah Islam. Jawab secara lisan dengan gaya penceritaan yang menarik, ringkas, dan jelas dalam bahasa Melayu.',
+}
+
+const VALID_VOICES = new Set(['Puck', 'Charon', 'Kore', 'Fenrir', 'Zephyr'])
+const VALID_LANG_CODES = new Set([
+  'ms',
+  'ar',
+  'en',
+  'id',
+  'ur',
+  'tr',
+  'fr',
+  'ja',
+  'ko',
+  'zh',
+  'es',
+])
+
+type LiveSessionHandle = Awaited<ReturnType<typeof liveAi.live.connect>>
+
+function safeSend(ws: WebSocket, payload: Record<string, unknown>) {
+  if (ws.readyState === ws.OPEN) {
+    ws.send(JSON.stringify(payload))
+  }
+}
+
+async function attachGeminiLiveBridge(
+  clientWs: WebSocket,
+  params: URLSearchParams
+) {
+  if (!process.env.GEMINI_API_KEY) {
+    safeSend(clientWs, {
+      type: 'error',
+      error: 'GEMINI_API_KEY belum dikonfigurasi pada pelayan.',
+    })
+    clientWs.close(1011, 'Missing API key')
+    return
+  }
+
+  const mode = params.get('mode') || 'voice'
+  const persona = params.get('persona') || 'ustaz'
+  const requestedVoice = params.get('voice') || ''
+  const targetLangRaw = (params.get('targetLang') || 'ms').toLowerCase()
+  const targetLang = VALID_LANG_CODES.has(targetLangRaw) ? targetLangRaw : 'ms'
+  const sourceLangRaw = (params.get('sourceLang') || '').toLowerCase()
+  const sourceLang = VALID_LANG_CODES.has(sourceLangRaw) ? sourceLangRaw : ''
+
+  let session: LiveSessionHandle | null = null
+  let closed = false
+
+  const cleanup = () => {
+    if (closed) return
+    closed = true
+    try {
+      session?.close()
+    } catch {
+      // Ignore already-closed session
+    }
+    session = null
+  }
+
+  clientWs.on('close', cleanup)
+  clientWs.on('error', cleanup)
+
+  try {
+    if (mode === 'translate') {
+      // Dedicated speech-to-speech translation: gemini-4-live-translate
+      // No tools, no thinkingConfig, 16kHz PCM in -> 24kHz PCM out
+      const speechConfig =
+        requestedVoice && VALID_VOICES.has(requestedVoice)
+          ? { voiceConfig: { prebuiltVoiceConfig: { voiceName: requestedVoice } } }
+          : undefined
+
+      session = await liveAi.live.connect({
+        model: 'gemini-4-live-translate',
+        config: {
+          responseModalities: [Modality.AUDIO],
+          inputAudioTranscription: {},
+          outputAudioTranscription: {},
+          translationConfig: {
+            targetLanguageCode: targetLang,
+            echoTargetLanguage: false,
+          },
+          ...(speechConfig ? { speechConfig } : {}),
+        },
+        callbacks: {
+          onmessage: (message: LiveServerMessage) => {
+            const content = message.serverContent
+            if (content?.inputTranscription?.text) {
+              safeSend(clientWs, {
+                type: 'inputTranscript',
+                text: content.inputTranscription.text,
+              })
+            }
+            if (content?.outputTranscription?.text) {
+              safeSend(clientWs, {
+                type: 'outputTranscript',
+                text: content.outputTranscription.text,
+              })
+            }
+            for (const part of content?.modelTurn?.parts ?? []) {
+              if (part.inlineData?.data) {
+                safeSend(clientWs, {
+                  type: 'audio',
+                  audio: part.inlineData.data,
+                })
+              }
+            }
+            if (content?.interrupted) {
+              safeSend(clientWs, { type: 'interrupted' })
+            }
+            if (content?.turnComplete) {
+              safeSend(clientWs, { type: 'turnComplete' })
+            }
+          },
+          onerror: (err: unknown) => {
+            const msg =
+              err instanceof Error
+                ? err.message
+                : 'Ralat sambungan terjemahan langsung.'
+            safeSend(clientWs, { type: 'error', error: msg })
+          },
+          onclose: () => {
+            if (!closed) {
+              safeSend(clientWs, { type: 'closed' })
+              clientWs.close()
+            }
+          },
+        },
+      })
+    } else if (mode === 'transcribe') {
+      // Dedicated live speech-to-text transcription: gemini-3.5-transcribe-live
+      session = await liveAi.live.connect({
+        model: 'gemini-3.5-transcribe-live',
+        config: {
+          responseModalities: [Modality.TEXT],
+          inputAudioTranscription: {
+            languageCodes: sourceLang ? [sourceLang] : [],
+          },
+        },
+        callbacks: {
+          onmessage: (message: LiveServerMessage) => {
+            const content = message.serverContent as
+              | (NonNullable<LiveServerMessage['serverContent']> & {
+                  interimInputTranscription?: { text?: string }
+                })
+              | undefined
+            if (content?.interimInputTranscription?.text) {
+              safeSend(clientWs, {
+                type: 'interimTranscript',
+                text: content.interimInputTranscription.text,
+              })
+            }
+            if (content?.inputTranscription?.text) {
+              safeSend(clientWs, {
+                type: 'transcript',
+                text: content.inputTranscription.text,
+              })
+            }
+          },
+          onerror: (err: unknown) => {
+            const msg =
+              err instanceof Error
+                ? err.message
+                : 'Ralat sambungan transkripsi langsung.'
+            safeSend(clientWs, { type: 'error', error: msg })
+          },
+          onclose: () => {
+            if (!closed) {
+              safeSend(clientWs, { type: 'closed' })
+              clientWs.close()
+            }
+          },
+        },
+      })
+    } else {
+      // Real-time conversational voice: gemini-4-live
+      const voiceName = VALID_VOICES.has(requestedVoice)
+        ? requestedVoice
+        : persona === 'ustazah'
+          ? 'Kore'
+          : persona === 'ustaz-zak'
+            ? 'Puck'
+            : 'Zephyr'
+
+      session = await liveAi.live.connect({
+        model: 'gemini-4-live',
+        config: {
+          responseModalities: [Modality.AUDIO],
+          inputAudioTranscription: {},
+          outputAudioTranscription: {},
+          speechConfig: {
+            voiceConfig: { prebuiltVoiceConfig: { voiceName } },
+          },
+          systemInstruction:
+            LIVE_PERSONA_INSTRUCTIONS[persona] || LIVE_PERSONA_INSTRUCTIONS.ustaz,
+        },
+        callbacks: {
+          onmessage: (message: LiveServerMessage) => {
+            const content = message.serverContent
+            if (content?.inputTranscription?.text) {
+              safeSend(clientWs, {
+                type: 'inputTranscript',
+                text: content.inputTranscription.text,
+              })
+            }
+            if (content?.outputTranscription?.text) {
+              safeSend(clientWs, {
+                type: 'outputTranscript',
+                text: content.outputTranscription.text,
+              })
+            }
+            for (const part of content?.modelTurn?.parts ?? []) {
+              if (part.inlineData?.data) {
+                safeSend(clientWs, {
+                  type: 'audio',
+                  audio: part.inlineData.data,
+                })
+              }
+            }
+            if (content?.interrupted) {
+              safeSend(clientWs, { type: 'interrupted' })
+            }
+            if (content?.turnComplete) {
+              safeSend(clientWs, { type: 'turnComplete' })
+            }
+          },
+          onerror: (err: unknown) => {
+            const msg =
+              err instanceof Error
+                ? err.message
+                : 'Ralat sambungan bicara suara langsung.'
+            safeSend(clientWs, { type: 'error', error: msg })
+          },
+          onclose: () => {
+            if (!closed) {
+              safeSend(clientWs, { type: 'closed' })
+              clientWs.close()
+            }
+          },
+        },
+      })
+    }
+
+    safeSend(clientWs, { type: 'ready', mode })
+
+    clientWs.on('message', (raw) => {
+      if (!session || closed) return
+      try {
+        const msg = JSON.parse(raw.toString()) as {
+          audio?: string
+          text?: string
+        }
+        if (typeof msg.audio === 'string' && msg.audio.length > 0) {
+          session.sendRealtimeInput({
+            audio: { data: msg.audio, mimeType: 'audio/pcm;rate=16000' },
+          })
+        } else if (
+          mode === 'voice' &&
+          typeof msg.text === 'string' &&
+          msg.text.trim().length > 0
+        ) {
+          session.sendRealtimeInput({ text: msg.text.trim() })
+        }
+      } catch {
+        // Ignore malformed client frames
+      }
+    })
+  } catch (err) {
+    const rawMsg =
+      err instanceof Error ? err.message : 'Gagal membuka sesi Gemini Live.'
+    const isQuota =
+      rawMsg.includes('429') || rawMsg.includes('RESOURCE_EXHAUSTED')
+    safeSend(clientWs, {
+      type: 'error',
+      error: isQuota
+        ? 'Kuota Gemini API dicapai buat masa ini. Sila semak Settings > Secrets atau cuba semula nanti.'
+        : rawMsg,
+    })
+    cleanup()
+    clientWs.close(1011, 'Gemini Live setup failed')
+  }
+}
+
+const app = next({ dev, hostname, port })
+const handle = app.getRequestHandler()
+
+app.prepare().then(() => {
+  const handleUpgrade = app.getUpgradeHandler()
+  const server = createServer((req, res) => {
+    const parsedUrl = parse(req.url || '/', true)
+    void handle(req, res, parsedUrl)
+  })
+
+  const wss = new WebSocketServer({ noServer: true })
+
+  server.on('upgrade', (req, socket, head) => {
+    const parsedUrl = parse(req.url || '/', true)
+    if (parsedUrl.pathname === '/api/live-ws') {
+      wss.handleUpgrade(req, socket, head, (ws) => {
+        const searchIndex = (req.url || '').indexOf('?')
+        const params = new URLSearchParams(
+          searchIndex >= 0 ? (req.url || '').slice(searchIndex + 1) : ''
+        )
+        void attachGeminiLiveBridge(ws, params)
+      })
+    } else {
+      void handleUpgrade(req, socket, head)
+    }
+  })
+
+  server.listen(port, hostname, () => {
+    // eslint-disable-next-line no-console
+    console.log(`> QuranPulse ready on http://${hostname}:${port}`)
+  })
+})

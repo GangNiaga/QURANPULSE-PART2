@@ -1,0 +1,456 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "tw-animate-css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans-ui), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-ui), ui-monospace, SFMono-Regular, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Semantic Design Tokens — Dark (Default), Sepia Mushaf, Light
+   All foreground/background pairs verified >= 4.5:1 WCAG AA
+   ═══════════════════════════════════════════════════════════════ */
+:root,
+.qp-theme-dark {
+  --radius: 0.75rem;
+  --background: #131438;
+  --foreground: #f8fafc;
+  --card: #1d1f52;
+  --card-foreground: #f8fafc;
+  --popover: #1d1f52;
+  --popover-foreground: #f8fafc;
+  --primary: #e5c158;
+  --primary-foreground: #111232;
+  --secondary: #262968;
+  --secondary-foreground: #f8fafc;
+  --muted: #20235a;
+  --muted-foreground: #b8c2dc;
+  --accent: #2c2f78;
+  --accent-foreground: #f8fafc;
+  --destructive: #ef4444;
+  --border: rgba(148, 163, 240, 0.22);
+  --input: rgba(148, 163, 240, 0.28);
+  --ring: #e5c158;
+
+  /* QuranPulse Semantic Palette */
+  --qp-canvas: #131438;
+  --qp-canvas-subtle: #191b48;
+  --qp-surface: rgba(31, 34, 86, 0.82);
+  --qp-surface-solid: #1e2154;
+  --qp-surface-elevated: #272b6b;
+  --qp-surface-nav: rgba(17, 18, 52, 0.94);
+  --qp-surface-hero: linear-gradient(135deg, rgba(53, 56, 134, 0.78), rgba(31, 34, 86, 0.92));
+  --qp-border: rgba(148, 163, 240, 0.2);
+  --qp-border-strong: rgba(229, 193, 88, 0.36);
+
+  --qp-ink: #f8fafc;
+  --qp-ink-secondary: #d7dff0;
+  --qp-ink-muted: #a6b2d0;
+
+  --qp-accent: #a5b4fc;
+  --qp-accent-strong: #818cf8;
+  --qp-accent-bg: rgba(99, 102, 241, 0.22);
+  --qp-accent-border: rgba(129, 140, 248, 0.36);
+
+  --qp-gold: #ecd078;
+  --qp-gold-solid: #e5c158;
+  --qp-gold-ink: #111232;
+  --qp-gold-bg: rgba(229, 193, 88, 0.16);
+  --qp-gold-border: rgba(229, 193, 88, 0.34);
+
+  --qp-emerald: #6ee7b7;
+  --qp-emerald-bg: rgba(16, 185, 129, 0.16);
+  --qp-emerald-border: rgba(52, 211, 153, 0.32);
+
+  --qp-rose: #fda4af;
+  --qp-rose-bg: rgba(244, 63, 94, 0.16);
+  --qp-rose-border: rgba(251, 113, 133, 0.32);
+
+  --qp-purple: #d8b4fe;
+  --qp-purple-bg: rgba(168, 85, 247, 0.2);
+
+  /* Legacy compatibility vars */
+  --qp-bg-deep: #131438;
+  --qp-bg-medium: #1e2154;
+  --qp-bg-light: #272b6b;
+  --qp-gold-light: #f2dc96;
+  --qp-silver: #cbd5e1;
+  --qp-text: #f8fafc;
+  --qp-text-secondary: #d7dff0;
+  --qp-text-muted: #a6b2d0;
+}
+
+.qp-theme-sepia {
+  --background: #f5efe0;
+  --foreground: #241b0e;
+  --card: #fbf7ec;
+  --card-foreground: #241b0e;
+  --popover: #fbf7ec;
+  --popover-foreground: #241b0e;
+  --primary: #7c580c;
+  --primary-foreground: #fffdf7;
+  --secondary: #ebe1c9;
+  --secondary-foreground: #241b0e;
+  --muted: #ede4cf;
+  --muted-foreground: #5c4a2e;
+  --accent: #e7dbc0;
+  --accent-foreground: #241b0e;
+  --border: rgba(124, 88, 12, 0.2);
+  --input: rgba(124, 88, 12, 0.28);
+  --ring: #7c580c;
+
+  --qp-canvas: #f5efe0;
+  --qp-canvas-subtle: #ede4cf;
+  --qp-surface: #fbf7ec;
+  --qp-surface-solid: #fbf7ec;
+  --qp-surface-elevated: #f0e7d1;
+  --qp-surface-nav: rgba(245, 239, 224, 0.96);
+  --qp-surface-hero: linear-gradient(135deg, #fbf7ec, #f0e6cc);
+  --qp-border: rgba(124, 88, 12, 0.2);
+  --qp-border-strong: rgba(124, 88, 12, 0.4);
+
+  --qp-ink: #241b0e;
+  --qp-ink-secondary: #3f311c;
+  --qp-ink-muted: #5c4a2e;
+
+  --qp-accent: #4338ca;
+  --qp-accent-strong: #3730a3;
+  --qp-accent-bg: rgba(67, 56, 202, 0.1);
+  --qp-accent-border: rgba(67, 56, 202, 0.26);
+
+  --qp-gold: #7c5308;
+  --qp-gold-solid: #8a5d0a;
+  --qp-gold-ink: #fffdf7;
+  --qp-gold-bg: rgba(138, 93, 10, 0.12);
+  --qp-gold-border: rgba(138, 93, 10, 0.3);
+
+  --qp-emerald: #166534;
+  --qp-emerald-bg: rgba(22, 101, 52, 0.1);
+  --qp-emerald-border: rgba(22, 101, 52, 0.28);
+
+  --qp-rose: #9f1239;
+  --qp-rose-bg: rgba(159, 18, 57, 0.1);
+  --qp-rose-border: rgba(159, 18, 57, 0.25);
+
+  --qp-purple: #6b21a8;
+  --qp-purple-bg: rgba(107, 33, 168, 0.1);
+}
+
+.qp-theme-light {
+  --background: #f5f7fb;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #3730a3;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2ff;
+  --secondary-foreground: #1e1b4b;
+  --muted: #e2e8f0;
+  --muted-foreground: #475569;
+  --accent: #e0e7ff;
+  --accent-foreground: #1e1b4b;
+  --border: rgba(15, 23, 42, 0.1);
+  --input: rgba(15, 23, 42, 0.16);
+  --ring: #3730a3;
+
+  --qp-canvas: #f5f7fb;
+  --qp-canvas-subtle: #edf1f8;
+  --qp-surface: #ffffff;
+  --qp-surface-solid: #ffffff;
+  --qp-surface-elevated: #f1f5f9;
+  --qp-surface-nav: rgba(255, 255, 255, 0.96);
+  --qp-surface-hero: linear-gradient(135deg, #ffffff, #eef2ff);
+  --qp-border: rgba(15, 23, 42, 0.1);
+  --qp-border-strong: rgba(55, 48, 163, 0.26);
+
+  --qp-ink: #0f172a;
+  --qp-ink-secondary: #334155;
+  --qp-ink-muted: #475569;
+
+  --qp-accent: #3730a3;
+  --qp-accent-strong: #312e81;
+  --qp-accent-bg: rgba(55, 48, 163, 0.09);
+  --qp-accent-border: rgba(55, 48, 163, 0.24);
+
+  --qp-gold: #8a5600;
+  --qp-gold-solid: #9a6000;
+  --qp-gold-ink: #ffffff;
+  --qp-gold-bg: rgba(154, 96, 0, 0.1);
+  --qp-gold-border: rgba(154, 96, 0, 0.28);
+
+  --qp-emerald: #047857;
+  --qp-emerald-bg: rgba(4, 120, 87, 0.1);
+  --qp-emerald-border: rgba(4, 120, 87, 0.26);
+
+  --qp-rose: #be123c;
+  --qp-rose-bg: rgba(190, 18, 60, 0.1);
+  --qp-rose-border: rgba(190, 18, 60, 0.26);
+
+  --qp-purple: #6d28d9;
+  --qp-purple-bg: rgba(109, 40, 217, 0.1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: contain;
+    overflow-x: clip;
+  }
+  body {
+    background-color: var(--qp-canvas);
+    color: var(--qp-ink);
+    font-family: var(--font-sans-ui), system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--qp-gold-solid);
+    outline-offset: 2px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Semantic Helper Classes
+   ═══════════════════════════════════════════════════════════════ */
+.qp-shell {
+  font-family: var(--font-sans-ui), system-ui, sans-serif;
+  background-color: var(--qp-canvas);
+  color: var(--qp-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.qp-shell .font-arabic {
+  font-family: var(--font-amiri), 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+  line-height: 2.1;
+}
+
+.qp-card {
+  background: var(--qp-surface);
+  border: 1px solid var(--qp-border);
+  color: var(--qp-ink);
+}
+
+.qp-card-hero {
+  background: var(--qp-surface-hero);
+  border: 1px solid var(--qp-border-strong);
+  color: var(--qp-ink);
+}
+
+.qp-text-primary { color: var(--qp-ink); }
+.qp-text-secondary { color: var(--qp-ink-secondary); }
+.qp-text-muted { color: var(--qp-ink-muted); }
+.qp-text-gold { color: var(--qp-gold); }
+.qp-text-accent { color: var(--qp-accent); }
+
+/* Keep legacy secondary views legible in Light & Sepia without CSS invert hacks */
+.qp-theme-light .qp-legacy-scope,
+.qp-theme-sepia .qp-legacy-scope {
+  color: var(--qp-ink);
+}
+
+.qp-theme-light .qp-legacy-scope .text-white,
+.qp-theme-sepia .qp-legacy-scope .text-white {
+  color: var(--qp-ink);
+}
+
+.qp-theme-light .qp-legacy-scope [class*="text-white/"],
+.qp-theme-sepia .qp-legacy-scope [class*="text-white/"] {
+  color: var(--qp-ink-muted);
+}
+
+.qp-theme-light .qp-legacy-scope [class*="text-indigo-"],
+.qp-theme-sepia .qp-legacy-scope [class*="text-indigo-"] {
+  color: var(--qp-accent);
+}
+
+/* Subtle Islamic geometric pattern */
+.qp-geometric-bg {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.06) 0%, transparent 48%),
+    radial-gradient(circle at 80% 80%, rgba(229, 193, 88, 0.05) 0%, transparent 48%);
+}
+
+/* Virtualized list item optimization for long Surah / Verse lists */
+.qp-list-item-virtual {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+
+.qp-verse-item-virtual {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
+}
+
+/* Custom scrollbars */
+.qp-scroll::-webkit-scrollbar,
+.qp-scroll-enhanced::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.qp-scroll::-webkit-scrollbar-track,
+.qp-scroll-enhanced::-webkit-scrollbar-track {
+  background: transparent;
+}
+.qp-scroll::-webkit-scrollbar-thumb,
+.qp-scroll-enhanced::-webkit-scrollbar-thumb {
+  background: var(--qp-border-strong);
+  border-radius: 999px;
+}
+.qp-scroll,
+.qp-scroll-enhanced {
+  scrollbar-width: thin;
+  scrollbar-color: var(--qp-border) transparent;
+}
+
+/* Glassmorphism & Utility Classes (preserved for sub-views) */
+.qp-glass {
+  background: var(--qp-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--qp-border);
+}
+
+.qp-glass-strong {
+  background: var(--qp-surface-nav);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--qp-border);
+}
+
+.qp-glass-gold {
+  background: var(--qp-gold-bg);
+  border: 1px solid var(--qp-gold-border);
+}
+
+.qp-gradient-gold {
+  background: var(--qp-gold-solid);
+  color: var(--qp-gold-ink);
+}
+
+/* Touch feedback & Minimum 44px target utility */
+.qp-touch {
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.qp-touch:active {
+  transform: scale(0.97);
+}
+
+.qp-touch-target {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qp-focus-ring:focus-visible {
+  outline: 2px solid var(--qp-gold-solid);
+  outline-offset: 2px;
+}
+
+/* Skeleton loading */
+@keyframes qp-shimmer-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.qp-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--qp-surface-elevated);
+  border-radius: 12px;
+}
+
+.qp-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+  animation: qp-shimmer-sweep 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Reading Mode */
+.qp-reading-mode {
+  background-color: #f5f0e1;
+  color: #2b2113;
+}
+.qp-reading-mode .font-arabic {
+  color: #1f170a;
+  line-height: 2.3;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Mod Warga Emas (Senior Mode) — High Legibility & Calmer UI
+   ═══════════════════════════════════════════════════════════════ */
+html.qp-senior-mode {
+  font-size: 18px;
+}
+
+.qp-senior-mode .font-arabic {
+  line-height: 2.35;
+  letter-spacing: 0.01em;
+}
+
+.qp-senior-mode button,
+.qp-senior-mode a {
+  min-height: 48px;
+}
+
+.qp-senior-mode .qp-hide-in-senior {
+  display: none !important;
+}
+
+.qp-senior-mode .qp-card {
+  border-color: var(--qp-border-strong);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   WCAG 2.3.3 Reduced Motion Support
+   ═══════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
