@@ -30,59 +30,70 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Semantic Design Tokens — Dark (Default), Sepia Mushaf, Light
+   Semantic Design Tokens — Qaasid × Nusantara Editorial System
+   Dark (Deep Pine-Teal), Sepia Mushaf (Warm Parchment), Light (Crisp Ivory)
    All foreground/background pairs verified >= 4.5:1 WCAG AA
    ═══════════════════════════════════════════════════════════════ */
 :root,
 .qp-theme-dark {
-  --radius: 0.75rem;
-  --background: #131438;
-  --foreground: #f8fafc;
-  --card: #1d1f52;
-  --card-foreground: #f8fafc;
-  --popover: #1d1f52;
-  --popover-foreground: #f8fafc;
-  --primary: #e5c158;
-  --primary-foreground: #111232;
-  --secondary: #262968;
-  --secondary-foreground: #f8fafc;
-  --muted: #20235a;
-  --muted-foreground: #b8c2dc;
-  --accent: #2c2f78;
-  --accent-foreground: #f8fafc;
+  --radius: 0.875rem;
+  --background: #0a1f1d;
+  --foreground: #f7f1e3;
+  --card: #12312e;
+  --card-foreground: #f7f1e3;
+  --popover: #12312e;
+  --popover-foreground: #f7f1e3;
+  --primary: #e2b34e;
+  --primary-foreground: #091a18;
+  --secondary: #173f3a;
+  --secondary-foreground: #f7f1e3;
+  --muted: #143632;
+  --muted-foreground: #9eb9b2;
+  --accent: #1d514b;
+  --accent-foreground: #f7f1e3;
   --destructive: #ef4444;
-  --border: rgba(148, 163, 240, 0.22);
-  --input: rgba(148, 163, 240, 0.28);
-  --ring: #e5c158;
+  --border: rgba(163, 214, 204, 0.16);
+  --input: rgba(163, 214, 204, 0.24);
+  --ring: #e2b34e;
 
-  /* QuranPulse Semantic Palette */
-  --qp-canvas: #131438;
-  --qp-canvas-subtle: #191b48;
-  --qp-surface: rgba(31, 34, 86, 0.82);
-  --qp-surface-solid: #1e2154;
-  --qp-surface-elevated: #272b6b;
-  --qp-surface-nav: rgba(17, 18, 52, 0.94);
-  --qp-surface-hero: linear-gradient(135deg, rgba(53, 56, 134, 0.78), rgba(31, 34, 86, 0.92));
-  --qp-border: rgba(148, 163, 240, 0.2);
-  --qp-border-strong: rgba(229, 193, 88, 0.36);
+  /* QuranPulse Qaasid × Nusantara Semantic Palette */
+  --qp-canvas: #0a1f1d;
+  --qp-canvas-subtle: #0d2724;
+  --qp-surface: rgba(18, 49, 46, 0.9);
+  --qp-surface-solid: #12312e;
+  --qp-surface-elevated: #18423d;
+  --qp-surface-nav: rgba(9, 28, 26, 0.95);
+  --qp-surface-hero: linear-gradient(155deg, #16443e 0%, #0d2b28 58%, #091e1c 100%);
+  --qp-border: rgba(163, 214, 204, 0.16);
+  --qp-border-strong: rgba(226, 179, 78, 0.36);
 
-  --qp-ink: #f8fafc;
-  --qp-ink-secondary: #d7dff0;
-  --qp-ink-muted: #a6b2d0;
+  --qp-ink: #f7f1e3;
+  --qp-ink-secondary: #d5e4df;
+  --qp-ink-muted: #99b5ae;
 
-  --qp-accent: #a5b4fc;
-  --qp-accent-strong: #818cf8;
-  --qp-accent-bg: rgba(99, 102, 241, 0.22);
-  --qp-accent-border: rgba(129, 140, 248, 0.36);
+  --qp-accent: #6cd6c8;
+  --qp-accent-strong: #2ea89a;
+  --qp-accent-bg: rgba(46, 168, 154, 0.18);
+  --qp-accent-soft: rgba(46, 168, 154, 0.16);
+  --qp-accent-border: rgba(108, 214, 200, 0.32);
 
-  --qp-gold: #ecd078;
-  --qp-gold-solid: #e5c158;
-  --qp-gold-ink: #111232;
-  --qp-gold-bg: rgba(229, 193, 88, 0.16);
-  --qp-gold-border: rgba(229, 193, 88, 0.34);
+  --qp-gold: #ecc46c;
+  --qp-gold-solid: #e2b34e;
+  --qp-gold-ink: #091a18;
+  --qp-gold-bg: rgba(226, 179, 78, 0.15);
+  --qp-gold-border: rgba(226, 179, 78, 0.36);
+
+  --qp-terracotta: #f26430;
+  --qp-terracotta-ink: #091a18;
+  --qp-terracotta-bg: rgba(242, 100, 48, 0.16);
+  --qp-terracotta-border: rgba(242, 100, 48, 0.38);
+
+  --qp-sand: #f5e9d3;
+  --qp-sand-ink: #0b2220;
 
   --qp-emerald: #6ee7b7;
-  --qp-emerald-bg: rgba(16, 185, 129, 0.16);
+  --qp-emerald-soft: rgba(16, 185, 129, 0.16);
+  --qp-emerald-bg: rgba(16, 185, 129, 0.15);
   --qp-emerald-border: rgba(52, 211, 153, 0.32);
 
   --qp-rose: #fda4af;
@@ -90,66 +101,76 @@
   --qp-rose-border: rgba(251, 113, 133, 0.32);
 
   --qp-purple: #d8b4fe;
-  --qp-purple-bg: rgba(168, 85, 247, 0.2);
+  --qp-purple-bg: rgba(139, 92, 246, 0.18);
 
   /* Legacy compatibility vars */
-  --qp-bg-deep: #131438;
-  --qp-bg-medium: #1e2154;
-  --qp-bg-light: #272b6b;
-  --qp-gold-light: #f2dc96;
+  --qp-bg-deep: #0a1f1d;
+  --qp-bg-medium: #12312e;
+  --qp-bg-light: #18423d;
+  --qp-gold-light: #f4d892;
   --qp-silver: #cbd5e1;
-  --qp-text: #f8fafc;
-  --qp-text-secondary: #d7dff0;
-  --qp-text-muted: #a6b2d0;
+  --qp-text: #f7f1e3;
+  --qp-text-secondary: #d5e4df;
+  --qp-text-muted: #99b5ae;
 }
 
 .qp-theme-sepia {
-  --background: #f5efe0;
-  --foreground: #241b0e;
-  --card: #fbf7ec;
-  --card-foreground: #241b0e;
-  --popover: #fbf7ec;
-  --popover-foreground: #241b0e;
-  --primary: #7c580c;
+  --background: #f6efe0;
+  --foreground: #152926;
+  --card: #fcf8ef;
+  --card-foreground: #152926;
+  --popover: #fcf8ef;
+  --popover-foreground: #152926;
+  --primary: #8a5805;
   --primary-foreground: #fffdf7;
-  --secondary: #ebe1c9;
-  --secondary-foreground: #241b0e;
-  --muted: #ede4cf;
-  --muted-foreground: #5c4a2e;
-  --accent: #e7dbc0;
-  --accent-foreground: #241b0e;
-  --border: rgba(124, 88, 12, 0.2);
-  --input: rgba(124, 88, 12, 0.28);
-  --ring: #7c580c;
+  --secondary: #ebe2ce;
+  --secondary-foreground: #152926;
+  --muted: #ede4d1;
+  --muted-foreground: #4b5e59;
+  --accent: #e5dcc6;
+  --accent-foreground: #152926;
+  --border: rgba(18, 56, 51, 0.15);
+  --input: rgba(18, 56, 51, 0.24);
+  --ring: #8a5805;
 
-  --qp-canvas: #f5efe0;
-  --qp-canvas-subtle: #ede4cf;
-  --qp-surface: #fbf7ec;
-  --qp-surface-solid: #fbf7ec;
-  --qp-surface-elevated: #f0e7d1;
-  --qp-surface-nav: rgba(245, 239, 224, 0.96);
-  --qp-surface-hero: linear-gradient(135deg, #fbf7ec, #f0e6cc);
-  --qp-border: rgba(124, 88, 12, 0.2);
-  --qp-border-strong: rgba(124, 88, 12, 0.4);
+  --qp-canvas: #f6efe0;
+  --qp-canvas-subtle: #ede4d1;
+  --qp-surface: #fcf8ef;
+  --qp-surface-solid: #fcf8ef;
+  --qp-surface-elevated: #f1e8d5;
+  --qp-surface-nav: rgba(246, 239, 224, 0.96);
+  --qp-surface-hero: linear-gradient(150deg, #133b36 0%, #0d2a27 100%);
+  --qp-border: rgba(18, 56, 51, 0.14);
+  --qp-border-strong: rgba(138, 88, 5, 0.36);
 
-  --qp-ink: #241b0e;
-  --qp-ink-secondary: #3f311c;
-  --qp-ink-muted: #5c4a2e;
+  --qp-ink: #152926;
+  --qp-ink-secondary: #2d423e;
+  --qp-ink-muted: #4b5e59;
 
-  --qp-accent: #4338ca;
-  --qp-accent-strong: #3730a3;
-  --qp-accent-bg: rgba(67, 56, 202, 0.1);
-  --qp-accent-border: rgba(67, 56, 202, 0.26);
+  --qp-accent: #0f6b60;
+  --qp-accent-strong: #0c584f;
+  --qp-accent-bg: rgba(15, 107, 96, 0.1);
+  --qp-accent-soft: rgba(15, 107, 96, 0.1);
+  --qp-accent-border: rgba(15, 107, 96, 0.26);
 
-  --qp-gold: #7c5308;
-  --qp-gold-solid: #8a5d0a;
+  --qp-gold: #845606;
+  --qp-gold-solid: #8a5805;
   --qp-gold-ink: #fffdf7;
-  --qp-gold-bg: rgba(138, 93, 10, 0.12);
-  --qp-gold-border: rgba(138, 93, 10, 0.3);
+  --qp-gold-bg: rgba(138, 88, 5, 0.11);
+  --qp-gold-border: rgba(138, 88, 5, 0.3);
 
-  --qp-emerald: #166534;
-  --qp-emerald-bg: rgba(22, 101, 52, 0.1);
-  --qp-emerald-border: rgba(22, 101, 52, 0.28);
+  --qp-terracotta: #b83d12;
+  --qp-terracotta-ink: #fffdf9;
+  --qp-terracotta-bg: rgba(184, 61, 18, 0.11);
+  --qp-terracotta-border: rgba(184, 61, 18, 0.28);
+
+  --qp-sand: #f0e3c8;
+  --qp-sand-ink: #122825;
+
+  --qp-emerald: #13684c;
+  --qp-emerald-soft: rgba(19, 104, 76, 0.1);
+  --qp-emerald-bg: rgba(19, 104, 76, 0.1);
+  --qp-emerald-border: rgba(19, 104, 76, 0.26);
 
   --qp-rose: #9f1239;
   --qp-rose-bg: rgba(159, 18, 57, 0.1);
@@ -160,50 +181,60 @@
 }
 
 .qp-theme-light {
-  --background: #f5f7fb;
-  --foreground: #0f172a;
+  --background: #f6f8f7;
+  --foreground: #0d2422;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0d2422;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #3730a3;
+  --popover-foreground: #0d2422;
+  --primary: #0f6b60;
   --primary-foreground: #ffffff;
-  --secondary: #eef2ff;
-  --secondary-foreground: #1e1b4b;
-  --muted: #e2e8f0;
-  --muted-foreground: #475569;
-  --accent: #e0e7ff;
-  --accent-foreground: #1e1b4b;
-  --border: rgba(15, 23, 42, 0.1);
-  --input: rgba(15, 23, 42, 0.16);
-  --ring: #3730a3;
+  --secondary: #eaf2f0;
+  --secondary-foreground: #0d2422;
+  --muted: #e2ebe8;
+  --muted-foreground: #465d59;
+  --accent: #dff0ec;
+  --accent-foreground: #0d2422;
+  --border: rgba(13, 36, 34, 0.1);
+  --input: rgba(13, 36, 34, 0.16);
+  --ring: #0f6b60;
 
-  --qp-canvas: #f5f7fb;
-  --qp-canvas-subtle: #edf1f8;
+  --qp-canvas: #f6f8f7;
+  --qp-canvas-subtle: #edf3f1;
   --qp-surface: #ffffff;
   --qp-surface-solid: #ffffff;
-  --qp-surface-elevated: #f1f5f9;
+  --qp-surface-elevated: #eff5f3;
   --qp-surface-nav: rgba(255, 255, 255, 0.96);
-  --qp-surface-hero: linear-gradient(135deg, #ffffff, #eef2ff);
-  --qp-border: rgba(15, 23, 42, 0.1);
-  --qp-border-strong: rgba(55, 48, 163, 0.26);
+  --qp-surface-hero: linear-gradient(150deg, #123c37 0%, #0b2623 100%);
+  --qp-border: rgba(13, 36, 34, 0.1);
+  --qp-border-strong: rgba(15, 107, 96, 0.26);
 
-  --qp-ink: #0f172a;
-  --qp-ink-secondary: #334155;
-  --qp-ink-muted: #475569;
+  --qp-ink: #0d2422;
+  --qp-ink-secondary: #2e4844;
+  --qp-ink-muted: #465d59;
 
-  --qp-accent: #3730a3;
-  --qp-accent-strong: #312e81;
-  --qp-accent-bg: rgba(55, 48, 163, 0.09);
-  --qp-accent-border: rgba(55, 48, 163, 0.24);
+  --qp-accent: #0f6b60;
+  --qp-accent-strong: #0b544b;
+  --qp-accent-bg: rgba(15, 107, 96, 0.09);
+  --qp-accent-soft: rgba(15, 107, 96, 0.09);
+  --qp-accent-border: rgba(15, 107, 96, 0.24);
 
   --qp-gold: #8a5600;
-  --qp-gold-solid: #9a6000;
+  --qp-gold-solid: #8a5600;
   --qp-gold-ink: #ffffff;
-  --qp-gold-bg: rgba(154, 96, 0, 0.1);
-  --qp-gold-border: rgba(154, 96, 0, 0.28);
+  --qp-gold-bg: rgba(138, 86, 0, 0.1);
+  --qp-gold-border: rgba(138, 86, 0, 0.28);
+
+  --qp-terracotta: #c2410c;
+  --qp-terracotta-ink: #ffffff;
+  --qp-terracotta-bg: rgba(194, 65, 12, 0.1);
+  --qp-terracotta-border: rgba(194, 65, 12, 0.28);
+
+  --qp-sand: #f4ead6;
+  --qp-sand-ink: #0d2422;
 
   --qp-emerald: #047857;
+  --qp-emerald-soft: rgba(4, 120, 87, 0.1);
   --qp-emerald-bg: rgba(4, 120, 87, 0.1);
   --qp-emerald-border: rgba(4, 120, 87, 0.26);
 
@@ -213,6 +244,73 @@
 
   --qp-purple: #6d28d9;
   --qp-purple-bg: rgba(109, 40, 217, 0.1);
+}
+
+/* 4th Theme: Kontras Tinggi / Malam OLED (AAA Legibility >= 15:1) */
+.qp-theme-contrast {
+  --background: #05110f;
+  --foreground: #ffffff;
+  --card: #0a1d1b;
+  --card-foreground: #ffffff;
+  --popover: #0a1d1b;
+  --popover-foreground: #ffffff;
+  --primary: #ffd666;
+  --primary-foreground: #05110f;
+  --secondary: #102a27;
+  --secondary-foreground: #ffffff;
+  --muted: #0e2422;
+  --muted-foreground: #bdd4ce;
+  --accent: #143632;
+  --accent-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.28);
+  --input: rgba(255, 255, 255, 0.36);
+  --ring: #ffd666;
+
+  --qp-canvas: #05110f;
+  --qp-canvas-subtle: #081715;
+  --qp-surface: #0a1d1b;
+  --qp-surface-solid: #0a1d1b;
+  --qp-surface-elevated: #112b28;
+  --qp-surface-nav: rgba(5, 17, 15, 0.98);
+  --qp-surface-hero: linear-gradient(155deg, #0c2623 0%, #05110f 100%);
+  --qp-border: rgba(255, 255, 255, 0.26);
+  --qp-border-strong: rgba(255, 214, 102, 0.65);
+
+  --qp-ink: #ffffff;
+  --qp-ink-secondary: #e8f4f1;
+  --qp-ink-muted: #bdd4ce;
+
+  --qp-accent: #52f2df;
+  --qp-accent-strong: #2fd6c2;
+  --qp-accent-bg: rgba(82, 242, 223, 0.18);
+  --qp-accent-soft: rgba(82, 242, 223, 0.18);
+  --qp-accent-border: rgba(82, 242, 223, 0.55);
+
+  --qp-gold: #ffd666;
+  --qp-gold-solid: #ffd666;
+  --qp-gold-ink: #05110f;
+  --qp-gold-bg: rgba(255, 214, 102, 0.18);
+  --qp-gold-border: rgba(255, 214, 102, 0.6);
+
+  --qp-terracotta: #ff7a45;
+  --qp-terracotta-ink: #05110f;
+  --qp-terracotta-bg: rgba(255, 122, 69, 0.2);
+  --qp-terracotta-border: rgba(255, 122, 69, 0.58);
+
+  --qp-sand: #fff7e6;
+  --qp-sand-ink: #05110f;
+
+  --qp-emerald: #6ee7b7;
+  --qp-emerald-soft: rgba(110, 231, 183, 0.2);
+  --qp-emerald-bg: rgba(110, 231, 183, 0.2);
+  --qp-emerald-border: rgba(110, 231, 183, 0.55);
+
+  --qp-rose: #fda4af;
+  --qp-rose-bg: rgba(253, 164, 175, 0.2);
+  --qp-rose-border: rgba(253, 164, 175, 0.55);
+
+  --qp-purple: #e9d5ff;
+  --qp-purple-bg: rgba(192, 132, 252, 0.22);
 }
 
 @layer base {
@@ -257,6 +355,13 @@
   line-height: 2.1;
 }
 
+.qp-shell .font-display,
+.font-display {
+  font-family: var(--font-display-ui), Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
 .qp-card {
   background: var(--qp-surface);
   border: 1px solid var(--qp-border);
@@ -266,7 +371,17 @@
 .qp-card-hero {
   background: var(--qp-surface-hero);
   border: 1px solid var(--qp-border-strong);
-  color: var(--qp-ink);
+  color: #f7f1e3;
+}
+
+/* Mobile horizontal peeking card deck (Qaasid pattern) */
+.qp-peeking-deck {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-padding-inline: 1rem;
+}
+.qp-peeking-deck::-webkit-scrollbar {
+  display: none;
 }
 
 .qp-text-primary { color: var(--qp-ink); }
@@ -296,11 +411,11 @@
   color: var(--qp-accent);
 }
 
-/* Subtle Islamic geometric pattern */
+/* Subtle Nusantara pine-teal & brushed-gold glow */
 .qp-geometric-bg {
   background-image:
-    radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.06) 0%, transparent 48%),
-    radial-gradient(circle at 80% 80%, rgba(229, 193, 88, 0.05) 0%, transparent 48%);
+    radial-gradient(circle at 18% 18%, rgba(46, 168, 154, 0.09) 0%, transparent 48%),
+    radial-gradient(circle at 82% 82%, rgba(226, 179, 78, 0.07) 0%, transparent 48%);
 }
 
 /* Virtualized list item optimization for long Surah / Verse lists */
@@ -441,6 +556,65 @@ html.qp-senior-mode {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   Audio Recitation Waveform & Acoustic Pulse Animations
+   Compositor-only (transform + opacity) for silky 60fps feedback
+   ═══════════════════════════════════════════════════════════════ */
+@keyframes qp-wave-bar {
+  0%,
+  100% {
+    transform: scaleY(var(--qp-wave-min, 0.25));
+    opacity: 0.62;
+  }
+  50% {
+    transform: scaleY(var(--qp-wave-max, 1));
+    opacity: 1;
+  }
+}
+
+.qp-wave-bar-active {
+  will-change: transform, opacity;
+  animation-name: qp-wave-bar;
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  animation-iteration-count: infinite;
+}
+
+@keyframes qp-audio-pulse-ring {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.38);
+    opacity: 0.14;
+  }
+  100% {
+    transform: scale(1.52);
+    opacity: 0;
+  }
+}
+
+.qp-audio-pulse-ring {
+  will-change: transform, opacity;
+  animation-name: qp-audio-pulse-ring;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-iteration-count: infinite;
+}
+
+@keyframes qp-audio-card-breath {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(229, 193, 88, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(229, 193, 88, 0.06);
+  }
+}
+
+.qp-audio-card-active {
+  animation: qp-audio-card-breath 2.2s ease-in-out infinite;
+}
+
+/* ═══════════════════════════════════════════════════════════════
    WCAG 2.3.3 Reduced Motion Support
    ═══════════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
@@ -453,4 +627,19 @@ html.qp-senior-mode {
     scroll-behavior: auto !important;
   }
 }
+
+@media (prefers-contrast: more) {
+  .qp-card {
+    border-color: var(--qp-border-strong);
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-width: 3px;
+  }
+}
+
+
 

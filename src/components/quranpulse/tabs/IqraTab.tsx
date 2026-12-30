@@ -24,6 +24,7 @@ import { IqraProgressCardModal } from './iqra/IqraProgressCardModal'
 import { IQRA_PAGE_CONTENT } from './iqra/iqra-pages'
 import { PAGES_PER_BOOK, TOTAL_IQRA_PAGES } from '@/lib/iqra-book-data'
 import { resolveHijaiyahAudioUrl } from '@/lib/hijaiyah-audio'
+import { AudioPulseRing, AudioWaveform } from '@/components/quranpulse/AudioWaveform'
 
 function IqraSubLoading() {
   return (
@@ -263,18 +264,55 @@ export function IqraTab() {
     ? []
     : ENHANCED_LETTERS.filter(() => letterFilter === 'all' || letterFilter === 'hijaiyah')
 
+  // Active HTMLAudioElement ref so tapping a new lesson stops prior sound cleanly
+  const activeAudioRef = useRef<HTMLAudioElement | null>(null)
+  const activeAudioObjectUrlRef = useRef<string | null>(null)
+
+  const stopActiveIqraAudio = useCallback(() => {
+    if (activeAudioRef.current) {
+      activeAudioRef.current.pause()
+      activeAudioRef.current.onended = null
+      activeAudioRef.current.onerror = null
+      activeAudioRef.current = null
+    }
+    if (activeAudioObjectUrlRef.current) {
+      URL.revokeObjectURL(activeAudioObjectUrlRef.current)
+      activeAudioObjectUrlRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => stopActiveIqraAudio()
+  }, [stopActiveIqraAudio])
+
   // Audio playback — prefer native Hijaiyah MP3 files, fall back to Gemini TTS
   const playAudio = useCallback(async (text: string, id: string, speed?: number) => {
-    if (playingAudio === id) return
+    if (playingAudio === id) {
+      stopActiveIqraAudio()
+      setPlayingAudio(null)
+      return
+    }
+    stopActiveIqraAudio()
     setPlayingAudio(id)
     const playbackRate = Math.min(2.0, Math.max(0.5, speed || audioSpeed))
     try {
       const nativeMp3Url = resolveHijaiyahAudioUrl(text)
       if (nativeMp3Url) {
         const audio = new Audio(nativeMp3Url)
+        activeAudioRef.current = audio
         audio.playbackRate = playbackRate
-        audio.onended = () => setPlayingAudio(null)
-        audio.onerror = () => setPlayingAudio(null)
+        audio.onended = () => {
+          if (activeAudioRef.current === audio) {
+            activeAudioRef.current = null
+            setPlayingAudio(null)
+          }
+        }
+        audio.onerror = () => {
+          if (activeAudioRef.current === audio) {
+            activeAudioRef.current = null
+            setPlayingAudio(null)
+          }
+        }
         await audio.play()
         return
       }
@@ -287,14 +325,30 @@ export function IqraTab() {
       if (res.ok) {
         const blob = await res.blob()
         const url = URL.createObjectURL(blob)
+        activeAudioObjectUrlRef.current = url
         const audio = new Audio(url)
+        activeAudioRef.current = audio
         audio.playbackRate = playbackRate
-        audio.onended = () => { URL.revokeObjectURL(url); setPlayingAudio(null) }
-        audio.onerror = () => { URL.revokeObjectURL(url); setPlayingAudio(null) }
+        audio.onended = () => {
+          if (activeAudioRef.current === audio) {
+            stopActiveIqraAudio()
+            setPlayingAudio(null)
+          }
+        }
+        audio.onerror = () => {
+          if (activeAudioRef.current === audio) {
+            stopActiveIqraAudio()
+            setPlayingAudio(null)
+          }
+        }
         await audio.play()
-      } else { setPlayingAudio(null) }
-    } catch { setPlayingAudio(null) }
-  }, [playingAudio, audioSpeed])
+      } else {
+        setPlayingAudio(null)
+      }
+    } catch {
+      setPlayingAudio(null)
+    }
+  }, [playingAudio, audioSpeed, stopActiveIqraAudio])
 
   // Auto-play
   const startAutoPlay = useCallback(() => {
@@ -367,14 +421,14 @@ export function IqraTab() {
   const initMatching = useCallback(() => {
     const subset = ENHANCED_LETTERS.slice(0, 6)
     const pairs = subset.map((l, i) => ({ id: i, arabic: l.letter, name: l.name, matched: false }))
-    const shuffled = [...pairs].sort(() => Math.random() - 0.5)
+    const shuffled = pairs.toSorted(() => Math.random() - 0.5)
     setMatchingPairs(shuffled)
     setSelectedMatch(null)
     setMatchScore(0)
   }, [])
 
   const startAssessment = useCallback(() => {
-    const shuffled = [...ENHANCED_LETTERS].sort(() => Math.random() - 0.5)
+    const shuffled = ENHANCED_LETTERS.toSorted(() => Math.random() - 0.5)
     const picked = shuffled.slice(0, 5)
     setAssessmentLetters(picked)
     setAssessmentIdx(0)
@@ -419,10 +473,21 @@ export function IqraTab() {
       <div className="px-4 pt-2 pb-2">
         <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <h2 className="text-lg font-bold" style={{ color: '#ffffff' }}>Iqra Digital</h2>
               {playingAudio && (
-                <motion.span className="text-sm" style={{ color: '#d4af37' }} animate={{ opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9] }} transition={{ type: 'tween', duration: 1.2, repeat: Infinity }}>♪</motion.span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium" style={{ color: '#e5c158' }}>
+                  <AudioWaveform
+                    active
+                    bars={4}
+                    size="xs"
+                    color="#e5c158"
+                    speed={audioSpeed}
+                    seed={playingAudio}
+                    testId="iqra-header-waveform"
+                  />
+                  <span>Sedang dibaca</span>
+                </span>
               )}
             </div>
             <p className="text-[11px]" style={{ color: 'rgba(204,204,204,0.72)' }}>Kaedah Iqra&rsquo; 1–6 · Rasm Uthmani (Inisiatif Bebas)</p>
@@ -709,13 +774,31 @@ export function IqraTab() {
                 const isThick = tafsir?.isThick ?? false
                 const isMadd = tafsir?.isMadd ?? false
                 const dotColor = isQalqalah ? '#ef4444' : isThick ? '#d4af37' : isMadd ? '#3b82f6' : null
+                const isLetterPlaying = playingAudio === `letter-grid-${letter.id}`
                 return (
-                  <motion.button key={letter.id} className="aspect-square rounded-xl flex flex-col items-center justify-center relative" style={{ background: 'rgba(42,42,106,0.5)', border: playingAudio === `letter-grid-${letter.id}` ? '2px solid #d4af37' : isThick && geniusMode ? '1px solid rgba(212,175,55,0.3)' : '1px solid rgba(74,74,166,0.1)' }} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.015 }} onClick={() => { setShowLetterDetail(i); playAudio(letter.name, `letter-grid-${letter.id}`) }}>
-                    <span className={`${learningMode === 'kids' ? 'text-3xl' : 'text-lg'}`} style={{ color: isThick && geniusMode ? '#d4af37' : '#ffffff' }}>{letter.letter}</span>
-                    <span className={`${learningMode === 'kids' ? 'text-[10px]' : 'text-[9px]'} mt-0.5`} style={{ color: 'rgba(204,204,204,0.5)' }}>{letter.name}</span>
-                    {dotColor && geniusMode && <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full" style={{ background: dotColor }} />}
+                  <motion.button
+                    key={letter.id}
+                    className="aspect-square rounded-xl flex flex-col items-center justify-center relative"
+                    style={{
+                      background: isLetterPlaying ? 'rgba(229,193,88,0.16)' : 'rgba(42,42,106,0.5)',
+                      border: isLetterPlaying ? '2px solid #e5c158' : isThick && geniusMode ? '1px solid rgba(212,175,55,0.3)' : '1px solid rgba(74,74,166,0.1)',
+                    }}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: i * 0.015 }}
+                    onClick={() => { setShowLetterDetail(i); playAudio(letter.name, `letter-grid-${letter.id}`) }}
+                  >
+                    <AudioPulseRing active={isLetterPlaying} color="rgba(229,193,88,0.8)" speed={audioSpeed} rounded="xl" subtle />
+                    <span className={`${learningMode === 'kids' ? 'text-3xl' : 'text-lg'} relative z-10`} style={{ color: isThick && geniusMode ? '#d4af37' : '#ffffff' }}>{letter.letter}</span>
+                    <span className={`${learningMode === 'kids' ? 'text-[10px]' : 'text-[9px]'} mt-0.5 relative z-10`} style={{ color: 'rgba(204,204,204,0.5)' }}>{letter.name}</span>
+                    {isLetterPlaying && (
+                      <span className="absolute top-1.5 right-1.5 z-10">
+                        <AudioWaveform active bars={3} size="xs" color="#e5c158" speed={audioSpeed} seed={`letter-${letter.id}`} />
+                      </span>
+                    )}
+                    {!isLetterPlaying && dotColor && geniusMode && <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full" style={{ background: dotColor }} />}
                     {geniusMode && tafsir && tafsir.categories.length > 0 && <span className="absolute bottom-0.5 left-0.5 text-[7px] px-0.5 rounded" style={{ background: 'rgba(139,92,246,0.2)', color: '#8b5cf6' }}>{tafsir.categories[0]}</span>}
-                    {learningMode === 'kids' && !geniusMode && <span className="absolute bottom-1 right-1 text-[10px]" style={{ color: 'rgba(212,175,55,0.5)' }}>🔊</span>}
+                    {learningMode === 'kids' && !geniusMode && !isLetterPlaying && <Volume2 className="h-3 w-3 absolute bottom-1.5 right-1.5" style={{ color: 'rgba(212,175,55,0.65)' }} aria-hidden="true" />}
                   </motion.button>
                 )
               })}
@@ -725,14 +808,22 @@ export function IqraTab() {
             <div className="grid grid-cols-2 gap-2.5">
               {[...HARAKAT_DATA, { id: 'sukun', name: 'Sukun', nameAr: 'سُكُون', symbol: 'ْ', desc: 'Tanpa baris — huruf mati', example: 'بْ (b)', color: HARAKAT_COLORS.sukun }, { id: 'shaddah', name: 'Syaddah', nameAr: 'شَدَّة', symbol: 'ّ', desc: 'Gandaan — bunyi berulang', example: 'بّ (bb)', color: HARAKAT_COLORS.shaddah }].map(h => {
                 const hColor = h.id === 'fathah' ? HARAKAT_COLORS.fathah : h.id === 'kasrah' ? HARAKAT_COLORS.kasrah : h.id === 'dhammah' ? HARAKAT_COLORS.dhammah : (h as { color?: string }).color || '#d4af37'
+                const isHarakatPlaying = playingAudio === `harakat-${h.id}`
                 return (
-                  <motion.button key={h.id} className="rounded-xl p-4 text-center" style={{ background: `${hColor}10`, border: `1px solid ${hColor}25` }} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} onClick={() => playAudio(h.example.replace(/[()]/g, '').trim(), `harakat-${h.id}`, 0.7)}>
-                    <div className="text-4xl font-arabic mb-1" style={{ color: hColor }}>{h.symbol}</div>
-                    <div className="text-[11px] font-semibold" style={{ color: '#ffffff' }}>{h.name}</div>
-                    <div className="text-2xl font-arabic my-1" style={{ color: 'rgba(255,255,255,0.7)' }}>{h.nameAr}</div>
-                    <div className="text-[9px] mb-1.5" style={{ color: 'rgba(204,204,204,0.5)' }}>{h.desc}</div>
-                    <div className="text-lg font-arabic" style={{ color: hColor }}>{h.example}</div>
-                    <Volume2 className="h-3 w-3 mx-auto mt-1.5" style={{ color: `${hColor}80` }} />
+                  <motion.button key={h.id} className="relative rounded-xl p-4 text-center" style={{ background: `${hColor}10`, border: `1px solid ${isHarakatPlaying ? hColor : `${hColor}25`}` }} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} onClick={() => playAudio(h.example.replace(/[()]/g, '').trim(), `harakat-${h.id}`, 0.7)}>
+                    <AudioPulseRing active={isHarakatPlaying} color={hColor} speed={audioSpeed} rounded="xl" subtle />
+                    <div className="text-4xl font-arabic mb-1 relative z-10" style={{ color: hColor }}>{h.symbol}</div>
+                    <div className="text-[11px] font-semibold relative z-10" style={{ color: '#ffffff' }}>{h.name}</div>
+                    <div className="text-2xl font-arabic my-1 relative z-10" style={{ color: 'rgba(255,255,255,0.7)' }}>{h.nameAr}</div>
+                    <div className="text-[9px] mb-1.5 relative z-10" style={{ color: 'rgba(204,204,204,0.5)' }}>{h.desc}</div>
+                    <div className="text-lg font-arabic relative z-10" style={{ color: hColor }}>{h.example}</div>
+                    <div className="mt-1.5 flex justify-center relative z-10">
+                      {isHarakatPlaying ? (
+                        <AudioWaveform active bars={4} size="xs" color={hColor} speed={audioSpeed} seed={`harakat-${h.id}`} />
+                      ) : (
+                        <Volume2 className="h-3.5 w-3.5" style={{ color: `${hColor}90` }} />
+                      )}
+                    </div>
                   </motion.button>
                 )
               })}
@@ -742,8 +833,9 @@ export function IqraTab() {
             <div className="space-y-2.5">
               {TANWIN_MAD_DATA.filter(t => t.id.startsWith('tanwin')).map((t, i) => {
                 const tColor = t.id === 'tanwin-fath' ? HARAKAT_COLORS.tanwinFath : t.id === 'tanwin-kasr' ? HARAKAT_COLORS.tanwinKasr : HARAKAT_COLORS.tanwinDham
+                const isTanwinPlaying = playingAudio === `tanwin-${t.id}`
                 return (
-                  <motion.div key={t.id} className="rounded-xl p-4" style={{ background: `${tColor}10`, border: `1px solid ${tColor}25` }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
+                  <motion.div key={t.id} className="rounded-xl p-4" style={{ background: `${tColor}10`, border: `1px solid ${isTanwinPlaying ? tColor : `${tColor}25`}` }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
                     <div className="flex items-center gap-3">
                       <div className="text-4xl font-arabic" style={{ color: tColor }}>{t.symbol}</div>
                       <div className="flex-1">
@@ -753,8 +845,14 @@ export function IqraTab() {
                       </div>
                       <div className="text-2xl font-arabic" style={{ color: tColor }}>{t.example}</div>
                     </div>
-                    <button className="mt-2 flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px]" style={{ background: `${tColor}15`, border: `1px solid ${tColor}25`, color: tColor }} onClick={() => playAudio(t.example.replace(/[()]/g, '').trim(), `tanwin-${t.id}`, 0.7)}>
-                      <Volume2 className="h-3 w-3" /> Dengar
+                    <button className="relative mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-medium" style={{ background: `${tColor}15`, border: `1px solid ${tColor}35`, color: tColor }} onClick={() => playAudio(t.example.replace(/[()]/g, '').trim(), `tanwin-${t.id}`, 0.7)}>
+                      <AudioPulseRing active={isTanwinPlaying} color={tColor} rounded="lg" subtle />
+                      {isTanwinPlaying ? (
+                        <AudioWaveform active bars={4} size="xs" color={tColor} speed={audioSpeed} seed={`tanwin-${t.id}`} />
+                      ) : (
+                        <Volume2 className="h-3 w-3" />
+                      )}
+                      <span className="relative z-10">{isTanwinPlaying ? 'Memainkan...' : 'Dengar'}</span>
                     </button>
                   </motion.div>
                 )
@@ -763,8 +861,10 @@ export function IqraTab() {
           )}
           {letterFilter === 'mad' && (
             <div className="space-y-2.5">
-              {MAD_DETAIL.map((m, i) => (
-                <motion.div key={m.id} className="rounded-xl p-3" style={{ background: `${m.color}08`, border: `1px solid ${m.color}20` }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
+              {MAD_DETAIL.map((m, i) => {
+                const isMadPlaying = playingAudio === `mad-${m.id}`
+                return (
+                <motion.div key={m.id} className="rounded-xl p-3" style={{ background: `${m.color}08`, border: `1px solid ${isMadPlaying ? m.color : `${m.color}20`}` }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
                   <div className="flex items-center gap-2 mb-1.5">
                     <div className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: m.color }} />
                     <div className="text-[11px] font-semibold" style={{ color: '#ffffff' }}>{m.name}</div>
@@ -783,11 +883,18 @@ export function IqraTab() {
                   <div className="rounded-lg p-2 text-center" style={{ background: 'rgba(26,26,74,0.5)' }}>
                     <div className="text-lg font-arabic" style={{ color: '#d4af37', direction: 'rtl' as const }}>{m.example}</div>
                   </div>
-                  <button className="mt-2 flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px]" style={{ background: `${m.color}15`, border: `1px solid ${m.color}25`, color: m.color }} onClick={() => playAudio(m.example, `mad-${m.id}`)}>
-                    <Volume2 className="h-3 w-3" /> Dengar
+                  <button className="relative mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-medium" style={{ background: `${m.color}15`, border: `1px solid ${m.color}35`, color: m.color }} onClick={() => playAudio(m.example, `mad-${m.id}`)}>
+                    <AudioPulseRing active={isMadPlaying} color={m.color} rounded="lg" subtle />
+                    {isMadPlaying ? (
+                      <AudioWaveform active bars={4} size="xs" color={m.color} speed={audioSpeed} seed={`mad-${m.id}`} />
+                    ) : (
+                      <Volume2 className="h-3 w-3" />
+                    )}
+                    <span className="relative z-10">{isMadPlaying ? 'Memainkan...' : 'Dengar'}</span>
                   </button>
                 </motion.div>
-              ))}
+                )
+              })}
             </div>
           )}
         </div>

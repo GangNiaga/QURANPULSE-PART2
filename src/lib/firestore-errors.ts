@@ -50,7 +50,18 @@ export function handleFirestoreError(
     operationType,
     path,
   }
-  // eslint-disable-next-line no-console
-  console.error('Firestore Error: ', JSON.stringify(errInfo))
+  const errCode = (error as { code?: string })?.code
+  const isOffline =
+    errCode === 'unavailable' ||
+    errInfo.error.includes('the client is offline') ||
+    errInfo.error.includes('Could not reach Cloud Firestore backend')
+
+  if (isOffline) {
+    // eslint-disable-next-line no-console
+    console.warn('Firestore Offline: ', JSON.stringify(errInfo))
+  } else {
+    // eslint-disable-next-line no-console
+    console.error('Firestore Error: ', JSON.stringify(errInfo))
+  }
   throw new Error(JSON.stringify(errInfo))
 }

@@ -430,6 +430,8 @@ export function HadithView() {
               <p
                 className="font-arabic text-right text-xl leading-[2.25] md:text-2xl"
                 style={{ color: 'var(--qp-ink)', direction: 'rtl' }}
+                lang="ar"
+                dir="rtl"
               >
                 {selectedHadith.matanArabic}
               </p>
@@ -555,13 +557,13 @@ export function HadithView() {
                   `Terangkan pengajaran dan cara mengamalkan hadis "${selectedHadith.title}" (${selectedHadith.metadata.koleksi || 'myHadith JAKIM'}) dalam kehidupan seharian.`
                 )
               }
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold sm:flex-none"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold sm:flex-none qp-touch"
               style={{
-                background: '#3730a3',
-                color: '#ffffff',
+                background: 'var(--qp-gold-solid)',
+                color: 'var(--qp-gold-ink)',
               }}
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
               Tanya Ustaz AI
             </button>
           </div>
@@ -645,10 +647,10 @@ export function HadithView() {
               onClick={() =>
                 askUstazAbout(`Ringkaskan kesimpulan hukum dan kesahihan hadis bagi tajuk "${selectedManhal.title}".`)
               }
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 text-xs font-bold"
-              style={{ background: '#3730a3', color: '#ffffff' }}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 text-xs font-bold qp-touch"
+              style={{ background: 'var(--qp-gold-solid)', color: 'var(--qp-gold-ink)' }}
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
               Minta Ustaz AI Ringkaskan
             </button>
           </div>
@@ -776,14 +778,14 @@ export function HadithView() {
               role="tab"
               aria-selected={active}
               onClick={() => setSubTab(tab.id)}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors qp-touch"
               style={{
-                background: active ? '#3730a3' : 'var(--qp-surface)',
-                color: active ? '#ffffff' : 'var(--qp-ink-secondary)',
-                border: `1px solid ${active ? '#3730a3' : 'var(--qp-border)'}`,
+                background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
+                color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
+                border: `1px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
               }}
             >
-              <Icon className="h-4 w-4 flex-shrink-0" />
+              <Icon className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
               <span className="truncate">{tab.label}</span>
             </button>
           )
@@ -839,7 +841,7 @@ export function HadithView() {
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   placeholder="Cari hadis... cth: niat, solat, puasa, ibu bapa"
-                  className="min-h-[44px] w-full rounded-xl pl-9 pr-9 text-sm outline-none"
+                  className="min-h-[44px] w-full rounded-xl pl-9 pr-11 text-sm"
                   style={{
                     background: 'var(--qp-surface-elevated)',
                     color: 'var(--qp-ink)',
@@ -854,17 +856,17 @@ export function HadithView() {
                       setKeyword('')
                       setSubmittedKeyword('')
                     }}
-                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg"
+                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg"
                     style={{ color: 'var(--qp-ink-muted)' }}
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
               <button
                 type="submit"
-                className="min-h-[44px] rounded-xl px-4 text-xs font-bold"
-                style={{ background: 'var(--qp-gold)', color: '#111827' }}
+                className="min-h-[44px] rounded-xl px-4 text-xs font-bold qp-touch"
+                style={{ background: 'var(--qp-gold-solid)', color: 'var(--qp-gold-ink)' }}
               >
                 Cari
               </button>
@@ -876,7 +878,7 @@ export function HadithView() {
                 aria-label="Tapis mengikut koleksi kitab"
                 value={koleksiId}
                 onChange={(e) => setKoleksiId(e.target.value)}
-                className="min-h-[44px] rounded-xl px-3 text-xs font-medium outline-none"
+                className="min-h-[44px] rounded-xl px-3 text-xs font-medium"
                 style={{
                   background: 'var(--qp-surface-elevated)',
                   color: 'var(--qp-ink)',
@@ -895,7 +897,7 @@ export function HadithView() {
                 aria-label="Tapis mengikut status kesahihan"
                 value={statusId}
                 onChange={(e) => setStatusId(e.target.value)}
-                className="min-h-[44px] rounded-xl px-3 text-xs font-medium outline-none"
+                className="min-h-[44px] rounded-xl px-3 text-xs font-medium"
                 style={{
                   background: 'var(--qp-surface-elevated)',
                   color: 'var(--qp-ink)',
@@ -924,18 +926,18 @@ export function HadithView() {
                     setKeyword(topic)
                     setSubmittedKeyword(topic)
                   }}
-                  className="min-h-[34px] rounded-lg px-2.5 text-xs font-medium transition-colors"
+                  className="min-h-[44px] rounded-xl px-3 text-xs font-semibold transition-colors qp-touch"
                   style={{
                     background:
                       submittedKeyword.toLowerCase() === topic.toLowerCase()
-                        ? '#3730a3'
+                        ? 'var(--qp-gold-solid)'
                         : 'var(--qp-surface-elevated)',
                     color:
                       submittedKeyword.toLowerCase() === topic.toLowerCase()
-                        ? '#ffffff'
+                        ? 'var(--qp-gold-ink)'
                         : 'var(--qp-ink-secondary)',
                     border: `1px solid ${
-                      submittedKeyword.toLowerCase() === topic.toLowerCase() ? '#3730a3' : 'var(--qp-border)'
+                      submittedKeyword.toLowerCase() === topic.toLowerCase() ? 'var(--qp-gold-solid)' : 'var(--qp-border)'
                     }`,
                   }}
                 >
@@ -1036,13 +1038,13 @@ export function HadithView() {
                             type="button"
                             aria-label={bookmarked ? `Buang simpanan ${item.title}` : `Simpan ${item.title}`}
                             onClick={() => toggleSaveHadith(item)}
-                            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg"
+                            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl qp-touch"
                             style={{
                               background: bookmarked ? 'var(--qp-gold-soft)' : 'var(--qp-surface-elevated)',
                               color: bookmarked ? 'var(--qp-gold)' : 'var(--qp-ink-muted)',
                             }}
                           >
-                            <Bookmark className="h-4 w-4" fill={bookmarked ? 'currentColor' : 'none'} />
+                            <Bookmark className="h-4 w-4" fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
                           </button>
                         </div>
 
@@ -1050,6 +1052,8 @@ export function HadithView() {
                           <p
                             className="mb-2 line-clamp-2 font-arabic text-right text-base leading-[1.9]"
                             style={{ color: 'var(--qp-ink-secondary)', direction: 'rtl' }}
+                            lang="ar"
+                            dir="rtl"
                           >
                             {item.arabicExcerpt}
                           </p>
@@ -1094,7 +1098,7 @@ export function HadithView() {
                           <button
                             type="button"
                             onClick={() => void openHadithDetail(item.id)}
-                            className="min-h-[38px] rounded-lg px-3 text-xs font-bold"
+                            className="min-h-[44px] rounded-xl px-3.5 text-xs font-bold qp-touch"
                             style={{
                               background: 'var(--qp-accent-soft)',
                               color: 'var(--qp-accent)',

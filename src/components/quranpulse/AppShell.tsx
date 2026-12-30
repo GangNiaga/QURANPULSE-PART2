@@ -7,12 +7,14 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Home, BookOpen, Bot, Moon, GraduationCap,
   Sun, BookMarked, ShieldCheck, Download, Upload, X, Check,
-  Cloud, LogIn, LogOut, RefreshCw, Eye, Type, ExternalLink,
+  Cloud, LogIn, LogOut, RefreshCw, Eye, Type, ExternalLink, SlidersHorizontal, Contrast,
 } from 'lucide-react'
 import { useQuranPulseStore, type ActiveTab, type AppTheme } from '@/stores/quranpulse-store'
 import { HomeTab } from '@/components/quranpulse/tabs/HomeTab'
 import { PWAInstallButton, OfflineIndicator } from '@/components/quranpulse/PWAInstallBanner'
 import { FirebaseSyncProvider, useFirebaseAuth } from '@/components/quranpulse/FirebaseSyncProvider'
+import { WebMcpBridge } from '@/components/quranpulse/WebMcpBridge'
+import { QuranPulseEmblem } from '@/components/quranpulse/BrandMotifs'
 
 function TabLoadingSkeleton() {
   return (
@@ -64,6 +66,7 @@ const THEME_CYCLE: { id: AppTheme; label: string }[] = [
   { id: 'dark', label: 'Gelap' },
   { id: 'sepia', label: 'Sepia' },
   { id: 'light', label: 'Terang' },
+  { id: 'contrast', label: 'Kontras' },
 ]
 
 export function AppShell() {
@@ -88,8 +91,16 @@ function AppShellInner() {
   const { user, authReady, syncing, syncError, lastSyncedAt, signIn, signOutUser, syncNow } = useFirebaseAuth()
   const [showPrivacyModal, setShowPrivacyModal] = useState(false)
   const [backupNotice, setBackupNotice] = useState<string | null>(null)
+  const [liveAnnouncement, setLiveAnnouncement] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
   const closeModalBtnRef = useRef<HTMLButtonElement>(null)
+  const modalDialogRef = useRef<HTMLDivElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+
+  const announceStatus = (message: string) => {
+    setLiveAnnouncement('')
+    window.setTimeout(() => setLiveAnnouncement(message), 20)
+  }
 
   // Rehydrate persisted localStorage state strictly after React hydration
   useEffect(() => {
@@ -99,32 +110,65 @@ function AppShellInner() {
   // Sync theme & Senior Mode classes to <html> so Tailwind dark:* and root tokens always stay aligned
   useEffect(() => {
     const root = document.documentElement
-    root.classList.remove('dark', 'qp-theme-dark', 'qp-theme-sepia', 'qp-theme-light')
+    root.classList.remove('dark', 'qp-theme-dark', 'qp-theme-sepia', 'qp-theme-light', 'qp-theme-contrast')
     if (appTheme === 'light') {
       root.classList.add('qp-theme-light')
     } else if (appTheme === 'sepia') {
       root.classList.add('qp-theme-sepia')
+    } else if (appTheme === 'contrast') {
+      root.classList.add('dark', 'qp-theme-contrast')
     } else {
       root.classList.add('dark', 'qp-theme-dark')
     }
     root.classList.toggle('qp-senior-mode', seniorMode)
   }, [appTheme, seniorMode])
 
-  // Modal keyboard accessibility: focus close button & dismiss on Escape
+  // Modal keyboard accessibility: trap Tab focus, dismiss on Escape, restore focus to trigger on close
   useEffect(() => {
     if (!showPrivacyModal) return
+    previousFocusRef.current = document.activeElement as HTMLElement | null
     closeModalBtnRef.current?.focus()
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowPrivacyModal(false)
+      if (e.key === 'Escape') {
+        setShowPrivacyModal(false)
+        return
+      }
+      if (e.key === 'Tab' && modalDialogRef.current) {
+        const focusables = Array.from(
+          modalDialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        )
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      previousFocusRef.current?.focus?.()
+    }
   }, [showPrivacyModal])
+
+  const selectTheme = (id: AppTheme) => {
+    const info = THEME_CYCLE.find((t) => t.id === id)
+    setAppTheme(id)
+    if (info) announceStatus(`Tema paparan ditukar kepada ${info.label}.`)
+  }
 
   const cycleTheme = () => {
     const idx = THEME_CYCLE.findIndex((t) => t.id === appTheme)
     const next = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length]
-    setAppTheme(next.id)
+    selectTheme(next.id)
   }
 
   const handleExportBackup = () => {
@@ -184,7 +228,9 @@ function AppShellInner() {
       ? 'qp-theme-light'
       : appTheme === 'sepia'
         ? 'qp-theme-sepia'
-        : 'qp-theme-dark'
+        : appTheme === 'contrast'
+          ? 'qp-theme-contrast'
+          : 'qp-theme-dark'
   const currentThemeInfo = THEME_CYCLE.find((t) => t.id === appTheme) || THEME_CYCLE[0]
 
   // Reset scroll to top on tab switch so mobile views always open at header
@@ -206,7 +252,25 @@ function AppShellInner() {
       className={`${themeClass} min-h-[100dvh] w-full overflow-x-clip transition-colors duration-200`}
       style={{ background: 'var(--qp-canvas)', color: 'var(--qp-ink)' }}
     >
+      {/* WCAG 2.4.1 Skip to Main Content Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-xl focus:px-4 focus:text-xs focus:font-bold focus:shadow-lg"
+        style={{
+          background: 'var(--qp-gold-solid)',
+          color: 'var(--qp-gold-ink)',
+        }}
+      >
+        Langkau ke kandungan utama
+      </a>
+
+      {/* Polite screen-reader announcer for theme & accessibility state changes */}
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {liveAnnouncement}
+      </div>
+
       <OfflineIndicator />
+      <WebMcpBridge />
 
       {/* Responsive Frame: Desktop Left Sidebar + Fluid Content | Mobile Single-Column + Bottom Nav */}
       <div className="qp-shell-inner mx-auto flex min-h-[100dvh] w-full max-w-[1440px]">
@@ -221,17 +285,20 @@ function AppShellInner() {
         >
           <div className="space-y-6">
             {/* Brand Wordmark */}
-            <div className="px-2">
+            <div className="px-1.5">
               <button
                 type="button"
                 onClick={() => selectTab('home')}
-                className="text-left focus-visible:outline-none"
+                className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-1 text-left qp-touch"
               >
-                <span className="block text-xl font-bold tracking-tight" style={{ color: 'var(--qp-ink)' }}>
-                  Quran<span style={{ color: 'var(--qp-gold)' }}>Pulse</span>
-                </span>
-                <span className="block text-xs mt-0.5" style={{ color: 'var(--qp-ink-muted)' }}>
-                  Teman Mengaji Malaysia
+                <QuranPulseEmblem size={36} className="shrink-0" />
+                <span className="min-w-0">
+                  <span className="block font-display text-xl font-bold tracking-tight leading-none" style={{ color: 'var(--qp-ink)' }}>
+                    Quran<span style={{ color: 'var(--qp-gold)' }}>Pulse</span>
+                  </span>
+                  <span className="block text-[11px] font-medium mt-1" style={{ color: 'var(--qp-ink-muted)' }}>
+                    Teman Mengaji Malaysia
+                  </span>
                 </span>
               </button>
             </div>
@@ -273,9 +340,9 @@ function AppShellInner() {
 
           {/* Desktop Sidebar Utility Footer */}
           <div className="space-y-2.5 pt-4" style={{ borderTop: '1px solid var(--qp-border)' }}>
-            {/* Theme Selector */}
+            {/* Theme Selector (4 Themes: Gelap, Sepia, Terang, Kontras Tinggi — all >= 44px touch target) */}
             <div
-              className="grid grid-cols-3 gap-1 rounded-xl p-1"
+              className="grid grid-cols-2 gap-1 rounded-xl p-1"
               style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}
               role="group"
               aria-label="Pilih tema paparan"
@@ -286,9 +353,9 @@ function AppShellInner() {
                   <button
                     key={t.id}
                     type="button"
-                    onClick={() => setAppTheme(t.id)}
+                    onClick={() => selectTheme(t.id)}
                     aria-pressed={active}
-                    className="min-h-[38px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap"
+                    className="min-h-[44px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap"
                     style={{
                       background: active ? 'var(--qp-gold-solid)' : 'transparent',
                       color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-muted)',
@@ -303,7 +370,11 @@ function AppShellInner() {
             {/* Mod Warga Emas (Senior Mode) Quick Toggle */}
             <button
               type="button"
-              onClick={() => setSeniorMode(!seniorMode)}
+              onClick={() => {
+                const next = !seniorMode
+                setSeniorMode(next)
+                announceStatus(next ? 'Mod Warga Emas diaktifkan.' : 'Mod Warga Emas dimatikan.')
+              }}
               aria-pressed={seniorMode}
               className="w-full min-h-[44px] flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-colors qp-touch"
               style={{
@@ -362,53 +433,38 @@ function AppShellInner() {
 
         {/* Right / Main Workspace Column */}
         <div className="relative flex flex-1 min-w-0 flex-col">
-          {/* Mobile / Tablet Compact Top Bar (< lg) — non-sticky so fixed mobile chrome stays <= 9% */}
+          {/* Mobile / Tablet Compact 2-Zone Qaasid Top Bar (< lg) — non-sticky so fixed mobile chrome stays <= 9% */}
           <header
-            className="flex lg:hidden items-center justify-between gap-2 px-3 sm:px-5 py-2"
+            className="flex lg:hidden items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5"
             style={{ borderBottom: '1px solid var(--qp-border)' }}
           >
+            {/* Left Zone: Bespoke Emblem + Brand Wordmark */}
             <button
               type="button"
-              onClick={() => setShowPrivacyModal(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold whitespace-nowrap shrink-0 qp-touch"
-              style={{
-                background: 'var(--qp-emerald-bg)',
-                color: 'var(--qp-emerald)',
-                border: '1px solid var(--qp-emerald-border)',
-              }}
-              aria-label="Buka tetapan privasi, segerak awan dan sandaran"
+              onClick={() => selectTab('home')}
+              className="inline-flex min-h-[44px] items-center gap-2 text-left shrink-0 qp-touch"
+              aria-label="Kembali ke laman Utama QuranPulse"
             >
-              {user ? <Cloud className="h-4 w-4 shrink-0" aria-hidden="true" /> : <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />}
-              <span className="truncate max-w-[125px]">
-                {user
-                  ? syncing
-                    ? 'Menyegerak...'
-                    : `${user.displayName?.split(' ')[0] || 'Akaun'} · Awan`
-                  : 'Bebas Iklan'}
+              <QuranPulseEmblem size={30} className="shrink-0" />
+              <span className="leading-none">
+                <span className="block font-display text-base font-bold tracking-tight" style={{ color: 'var(--qp-ink)' }}>
+                  Quran<span style={{ color: 'var(--qp-gold)' }}>Pulse</span>
+                </span>
+                {user && (
+                  <span className="block text-[10px] font-semibold mt-0.5" style={{ color: 'var(--qp-emerald)' }}>
+                    {syncing ? 'Menyegerak...' : `${user.displayName?.split(' ')[0] || 'Akaun'} · Awan`}
+                  </span>
+                )}
               </span>
             </button>
 
+            {/* Right Zone: Theme Cycle + Settings/Cloud Dialog + PWA Install */}
             <div className="flex items-center gap-1.5">
-              {authReady && !user && (
-                <button
-                  type="button"
-                  onClick={() => void signIn()}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold whitespace-nowrap shrink-0 qp-touch"
-                  style={{
-                    background: 'var(--qp-accent-bg)',
-                    color: 'var(--qp-ink)',
-                    border: '1px solid var(--qp-accent-border)',
-                  }}
-                >
-                  <LogIn className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
-                  <span>Log Masuk</span>
-                </button>
-              )}
               <PWAInstallButton />
               <button
                 type="button"
                 onClick={cycleTheme}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold whitespace-nowrap shrink-0 qp-touch"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 qp-touch"
                 style={{
                   background: 'var(--qp-gold-bg)',
                   color: 'var(--qp-gold)',
@@ -420,16 +476,36 @@ function AppShellInner() {
                   <Moon className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : appTheme === 'sepia' ? (
                   <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : appTheme === 'contrast' ? (
+                  <Contrast className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (
                   <Sun className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
                 <span>{currentThemeInfo.label}</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setShowPrivacyModal(true)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 qp-touch"
+                style={{
+                  background: 'var(--qp-surface)',
+                  color: 'var(--qp-ink)',
+                  border: '1px solid var(--qp-border)',
+                }}
+                aria-label="Buka tetapan, Mod Warga Emas, privasi dan segerak awan"
+              >
+                {user ? (
+                  <Cloud className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-emerald)' }} aria-hidden="true" />
+                ) : (
+                  <SlidersHorizontal className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-accent)' }} aria-hidden="true" />
+                )}
+                <span>Tetapan</span>
+              </button>
             </div>
           </header>
 
           {/* Main Content Area */}
-          <main className="flex flex-1 flex-col w-full max-w-5xl mx-auto pb-24 lg:pb-8">
+          <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col w-full max-w-5xl mx-auto pb-24 lg:pb-8 focus:outline-none">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeTab}
@@ -458,6 +534,7 @@ function AppShellInner() {
             onClick={() => setShowPrivacyModal(false)}
           >
             <motion.div
+              ref={modalDialogRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby="privacy-modal-title"
@@ -512,8 +589,12 @@ function AppShellInner() {
                       type="button"
                       role="switch"
                       aria-checked={seniorMode}
-                      onClick={() => setSeniorMode(!seniorMode)}
-                      className="min-h-[40px] px-3 rounded-xl text-xs font-bold shrink-0 qp-touch"
+                      onClick={() => {
+                        const next = !seniorMode
+                        setSeniorMode(next)
+                        announceStatus(next ? 'Mod Warga Emas diaktifkan.' : 'Mod Warga Emas dimatikan.')
+                      }}
+                      className="min-h-[44px] px-3.5 rounded-xl text-xs font-bold shrink-0 qp-touch"
                       style={{
                         background: seniorMode ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
                         color: seniorMode ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
@@ -522,6 +603,32 @@ function AppShellInner() {
                     >
                       {seniorMode ? 'Aktif' : 'Tutup'}
                     </button>
+                  </div>
+
+                  {/* Theme Selector inside Settings Modal (accessible on mobile too) */}
+                  <div className="pt-2.5 space-y-2" style={{ borderTop: '1px solid var(--qp-border)' }}>
+                    <span className="text-xs font-bold block">Tema Paparan (Gelap / Sepia / Terang / Kontras)</span>
+                    <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Pilih tema paparan dalam tetapan">
+                      {THEME_CYCLE.map((t) => {
+                        const active = appTheme === t.id
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => selectTheme(t.id)}
+                            className="min-h-[44px] px-1.5 rounded-lg text-[11px] font-semibold qp-touch"
+                            style={{
+                              background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
+                              color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
+                              border: `1px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+                            }}
+                          >
+                            {t.label}
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
 
                   {/* Live Arabic Font Size Preview */}
@@ -548,7 +655,7 @@ function AppShellInner() {
                             type="button"
                             aria-pressed={active}
                             onClick={() => setArabicFontSize(opt.id)}
-                            className="min-h-[40px] px-1.5 rounded-lg text-[11px] font-semibold qp-touch"
+                            className="min-h-[44px] px-1.5 rounded-lg text-[11px] font-semibold qp-touch"
                             style={{
                               background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
                               color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
@@ -733,7 +840,7 @@ function AppShellInner() {
         )}
       </AnimatePresence>
 
-      {/* Mobile / Tablet Fixed Bottom Navigation (< lg) — compact 64px height (< 8% of 812px viewport) */}
+      {/* Mobile / Tablet Fixed Bottom Navigation (< lg) — matte Qaasid bar with top terracotta/gold indicator */}
       <nav
         aria-label="Navigasi bawah"
         className="fixed bottom-0 left-0 right-0 z-40 lg:hidden"
@@ -745,7 +852,7 @@ function AppShellInner() {
         }}
       >
         <div
-          className="mx-auto grid max-w-xl grid-cols-5 items-center px-1 pt-1"
+          className="mx-auto grid max-w-xl grid-cols-5 items-center px-1"
           style={{ paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}
         >
           {TABS.map((tab) => {
@@ -756,12 +863,18 @@ function AppShellInner() {
                 type="button"
                 onClick={() => selectTab(tab.key)}
                 aria-current={isActive ? 'page' : undefined}
-                className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors qp-touch"
+                className="relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-1 transition-colors qp-touch"
                 style={{
                   color: isActive ? 'var(--qp-gold)' : 'var(--qp-ink-muted)',
-                  background: isActive ? 'var(--qp-gold-bg)' : 'transparent',
                 }}
               >
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-8 rounded-b-full"
+                    style={{ background: 'var(--qp-terracotta)' }}
+                  />
+                )}
                 {tab.icon}
                 <span className="text-[11px] font-semibold leading-tight whitespace-nowrap">
                   {tab.label}

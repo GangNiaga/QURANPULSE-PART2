@@ -210,16 +210,7 @@ class JakimService {
 
   // ─── Fetch with timeout ───────────────────────────────
   private async fetchWithTimeout(url: string, timeoutMs = 10000): Promise<Response> {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), timeoutMs)
-    try {
-      const response = await fetch(url, { signal: controller.signal })
-      clearTimeout(timer)
-      return response
-    } catch (error) {
-      clearTimeout(timer)
-      throw error
-    }
+    return fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
   }
 
   // ─── Prayer times from e-solat.gov.my via waktusolat.app ──

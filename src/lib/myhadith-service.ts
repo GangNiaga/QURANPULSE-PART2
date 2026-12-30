@@ -57,21 +57,15 @@ async function fetchWithTimeout(
   options: RequestInit = {},
   timeoutMs = 7000
 ): Promise<Response> {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeoutMs)
-  try {
-    return await fetch(url, {
-      ...options,
-      signal: controller.signal,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; QuranPulse/1.0)',
-        ...(options.headers || {}),
-      },
-      cache: 'no-store',
-    })
-  } finally {
-    clearTimeout(timer)
-  }
+  return fetch(url, {
+    ...options,
+    signal: options.signal ?? AbortSignal.timeout(timeoutMs),
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; QuranPulse/1.0)',
+      ...(options.headers || {}),
+    },
+    cache: 'no-store',
+  })
 }
 
 // Static resilient fallback so UI never looks empty if upstream JAKIM is temporarily down

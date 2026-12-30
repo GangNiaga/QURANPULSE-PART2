@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { jakimService } from '@/lib/jakim-service'
+import { createApiError, createApiSuccess, isValidZoneCode } from '@/lib/api-contract'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,40 +14,57 @@ export async function GET(request: NextRequest) {
 
     if (!zone) {
       return NextResponse.json(
-        { success: false, error: 'Zone parameter is required. Use /api/jakim/zones to get available zones.' },
+        createApiError(
+          'VALIDATION_ERROR',
+          'Zone parameter is required. Use /api/jakim/zones to get available zones.',
+          { field: 'zone' }
+        ),
         { status: 400 }
       )
     }
 
-    // Validate zone format
+    const normalizedZone = zone.trim().toUpperCase()
+    if (!isValidZoneCode(normalizedZone)) {
+      return NextResponse.json(
+        createApiError(
+          'VALIDATION_ERROR',
+          `Malformed zone code: "${zone}". Expected format like WLY01 or SGR01.`,
+          { field: 'zone', value: zone }
+        ),
+        { status: 400 }
+      )
+    }
+
+    // Validate zone exists in JAKIM Malaysia zone list
     const validZones = jakimService.getZones()
-    const zoneExists = validZones.some(z => z.code === zone.toUpperCase())
+    const zoneExists = validZones.some((z) => z.code === normalizedZone)
 
     if (!zoneExists) {
       return NextResponse.json(
-        {
-          success: false,
-          error: `Invalid zone code: "${zone}". Use /api/jakim/zones to get available zones.`,
-        },
-        { status: 400 }
+        createApiError(
+          'NOT_FOUND',
+          `Unknown zone code: "${zone}". Use /api/jakim/zones to get available zones.`,
+          { field: 'zone', value: normalizedZone }
+        ),
+        { status: 404 }
       )
     }
 
     // Validate date format if provided
     if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return NextResponse.json(
-        { success: false, error: 'Date must be in YYYY-MM-DD format' },
+        createApiError('VALIDATION_ERROR', 'Date must be in YYYY-MM-DD format', {
+          field: 'date',
+          value: date,
+        }),
         { status: 400 }
       )
     }
 
-    const prayerTimes = await jakimService.getPrayerTimes(zone.toUpperCase(), date)
+    const prayerTimes = await jakimService.getPrayerTimes(normalizedZone, date)
 
     return NextResponse.json(
-      {
-        success: true,
-        data: prayerTimes,
-      },
+      createApiSuccess(prayerTimes, { source: 'jakim-esolat', zone: normalizedZone }),
       {
         headers: {
           'Cache-Control': 'public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400',
@@ -56,7 +74,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to fetch prayer times'
     return NextResponse.json(
-      { success: false, error: message },
+      createApiError('UPSTREAM_UNAVAILABLE', message),
       { status: 500 }
     )
   }

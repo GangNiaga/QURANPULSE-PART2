@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { audioAi } from '@/lib/gemini'
 import { getRateLimitResponse } from '@/lib/api-auth'
+import { createApiError } from '@/lib/api-contract'
 
 export async function POST(req: NextRequest) {
   const rateLimitResponse = getRateLimitResponse(req, 30, 60000)
@@ -14,21 +15,24 @@ export async function POST(req: NextRequest) {
 
     if (!text || typeof text !== 'string' || !text.trim()) {
       return NextResponse.json(
-        { error: 'Teks diperlukan' },
+        createApiError('VALIDATION_ERROR', 'Teks diperlukan', { field: 'text' }),
         { status: 400 }
       )
     }
 
     if (text.length > 1024) {
       return NextResponse.json(
-        { error: 'Teks terlalu panjang (maksimum 1024 aksara)' },
+        createApiError('VALIDATION_ERROR', 'Teks terlalu panjang (maksimum 1024 aksara)', {
+          field: 'text',
+          maxLength: 1024,
+        }),
         { status: 400 }
       )
     }
 
     if (!process.env.GEMINI_API_KEY) {
       return NextResponse.json(
-        { error: 'GEMINI_API_KEY belum dikonfigurasi' },
+        createApiError('UPSTREAM_UNAVAILABLE', 'GEMINI_API_KEY belum dikonfigurasi'),
         { status: 503 }
       )
     }
@@ -64,7 +68,7 @@ export async function POST(req: NextRequest) {
     const audioData = interaction.output_audio?.data
     if (!audioData) {
       return NextResponse.json(
-        { error: 'Gagal menjana audio daripada Gemini TTS' },
+        createApiError('UPSTREAM_UNAVAILABLE', 'Gagal menjana audio daripada Gemini TTS'),
         { status: 502 }
       )
     }
@@ -81,7 +85,10 @@ export async function POST(req: NextRequest) {
     })
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Gagal menjana audio' },
+      createApiError(
+        'INTERNAL_ERROR',
+        error instanceof Error ? error.message : 'Gagal menjana audio'
+      ),
       { status: 500 }
     )
   }

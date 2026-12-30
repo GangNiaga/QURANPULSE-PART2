@@ -89,7 +89,7 @@ export function IqraSpeedReading({ iqraBook, playAudio, addXp }: IqraSpeedReadin
     setShowResults(false)
 
     // Auto-play first item
-    const shuffledItems = [...items].sort(() => Math.random() - 0.5)
+    const shuffledItems = items.toSorted(() => Math.random() - 0.5)
     if (shuffledItems.length > 0) {
       playAudio(shuffledItems[0], 'speed-reading-0')
     }

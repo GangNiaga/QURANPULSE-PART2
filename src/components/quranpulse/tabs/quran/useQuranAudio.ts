@@ -36,6 +36,8 @@ export function useQuranAudio({
   const [showAudioSettings, setShowAudioSettings] = useState(false)
   const [isAudioLoading, setIsAudioLoading] = useState(false)
   const [audioError, setAudioError] = useState<string | null>(null)
+  const [audioCurrentTime, setAudioCurrentTime] = useState(0)
+  const [audioDuration, setAudioDuration] = useState(0)
 
   // A-B Repeat
   const [abRepeatStart, setAbRepeatStart] = useState<number | null>(null)
@@ -72,10 +74,25 @@ export function useQuranAudio({
 
     setAudioError(null)
     setIsAudioLoading(true)
+    setAudioCurrentTime(0)
+    setAudioDuration(0)
 
     const audio = new Audio(url)
     audio.playbackRate = playbackSpeed
     audioRef.current = audio
+
+    audio.onloadedmetadata = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setAudioDuration(audio.duration)
+      }
+    }
+
+    audio.ontimeupdate = () => {
+      setAudioCurrentTime(audio.currentTime || 0)
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setAudioDuration(audio.duration)
+      }
+    }
 
     audio.oncanplaythrough = () => {
       setIsAudioLoading(false)
@@ -137,8 +154,8 @@ export function useQuranAudio({
   }, [reciter, playbackSpeed, repeatMode, abRepeatEnd, abRepeatStart, setSelectedSurah, setLastRead])
 
   const togglePlay = useCallback((ayah?: number) => {
-    if (isPlaying) {
-      // Pause/stop
+    if (isPlaying && (!ayah || ayah === currentPlayingAyah)) {
+      // Pause/stop current verse
       if (audioRef.current) {
         audioRef.current.pause()
         audioRef.current.removeAttribute('src')
@@ -149,15 +166,29 @@ export function useQuranAudio({
       setCurrentPlayingAyah(null)
       setIsAudioLoading(false)
       setAudioError(null)
+      setAudioCurrentTime(0)
+      setAudioDuration(0)
     } else {
-      // Start playing
-      const startAyah = ayah || 1
+      // Start playing requested ayah (or switch smoothly to newly tapped ayah)
+      const startAyah = ayah || currentPlayingAyah || 1
       setIsPlaying(true)
       setCurrentPlayingAyah(startAyah)
       setAudioError(null)
+      setAudioCurrentTime(0)
+      setAudioDuration(0)
       addXp(2)
     }
-  }, [isPlaying, addXp])
+  }, [isPlaying, currentPlayingAyah, addXp])
+
+  const prevAyah = useCallback(() => {
+    if (!currentPlayingAyah) return
+    if (currentPlayingAyah > 1) {
+      setCurrentPlayingAyah(currentPlayingAyah - 1)
+    } else if (audioRef.current) {
+      audioRef.current.currentTime = 0
+      setAudioCurrentTime(0)
+    }
+  }, [currentPlayingAyah])
 
   const nextAyah = useCallback(() => {
     if (!currentPlayingAyah) return
@@ -174,6 +205,8 @@ export function useQuranAudio({
       }
       setIsPlaying(false)
       setCurrentPlayingAyah(null)
+      setAudioCurrentTime(0)
+      setAudioDuration(0)
     }
   }, [currentPlayingAyah, selectedSurah, repeatMode])
 
@@ -189,6 +222,8 @@ export function useQuranAudio({
     setCurrentPlayingAyah(null)
     setIsAudioLoading(false)
     setAudioError(null)
+    setAudioCurrentTime(0)
+    setAudioDuration(0)
   }, [])
 
   const activeSurahMeta = SURAH_LIST.find((s) => s.id === selectedSurah)
@@ -401,6 +436,8 @@ export function useQuranAudio({
     setShowAudioSettings,
     isAudioLoading,
     audioError,
+    audioCurrentTime,
+    audioDuration,
     abRepeatStart,
     setAbRepeatStart,
     abRepeatEnd,
@@ -413,6 +450,7 @@ export function useQuranAudio({
 
     // Actions
     togglePlay,
+    prevAyah,
     nextAyah,
     resetAudio,
     startVoiceFollowing,

@@ -1053,7 +1053,10 @@ export function QuranTab() {
             currentPlayingAyah={audio.currentPlayingAyah}
             isAudioLoading={audio.isAudioLoading}
             audioError={audio.audioError}
+            audioCurrentTime={audio.audioCurrentTime}
+            audioDuration={audio.audioDuration}
             togglePlay={audio.togglePlay}
+            prevAyah={audio.prevAyah}
             nextAyah={audio.nextAyah}
             reciter={audio.reciter}
             setReciter={audio.setReciter}

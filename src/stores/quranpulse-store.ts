@@ -17,6 +17,13 @@ import {
   createInitialSRSRecord,
   type HafazanSRSItem,
 } from '@/lib/srs-engine'
+import {
+  DEFAULT_ISLAMIC_VOCABULARY,
+  USTAZ_AGENT_SKILLS,
+  UMRAH_OFFLINE_PACKS,
+  type IslamicVocabTerm,
+  type KuliahNoteSynthesis,
+} from '@/lib/edge-ai'
 
 export type {
   WakafPledgeRecord,
@@ -26,6 +33,8 @@ export type {
   ArwahEntry,
   ArwahPronoun,
   HafazanSRSItem,
+  IslamicVocabTerm,
+  KuliahNoteSynthesis,
 }
 export type TabId = 'home' | 'quran' | 'ustaz-ai' | 'ibadah' | 'iqra' | 'more'
 
@@ -64,7 +73,7 @@ export interface TasbihSession {
 
 type TasbihVibrationPattern = 'short' | 'medium' | 'long'
 
-export type AppTheme = 'dark' | 'sepia' | 'light'
+export type AppTheme = 'dark' | 'sepia' | 'light' | 'contrast'
 export type IbadahSubTab =
   | 'prayer'
   | 'tracker'
@@ -78,7 +87,7 @@ export type IbadahSubTab =
   | 'kalendar'
   | 'hadith'
   | 'khutbah'
-export type UstazSubMode = 'chat' | 'voice' | 'translate' | 'transcribe' | 'smart-search' | 'journal'
+export type UstazSubMode = 'chat' | 'voice' | 'translate' | 'transcribe' | 'smart-search' | 'edge-studio' | 'journal'
 export type PrayerKey = 'subuh' | 'zohor' | 'asar' | 'maghrib' | 'isyak'
 
 export interface PersistedUstazMessage {
@@ -339,6 +348,34 @@ interface QuranPulseState {
   setAzanEnabled: (enabled: boolean) => void
   azanStyle: 'ringkas' | 'penuh'
   setAzanStyle: (style: 'ringkas' | 'penuh') => void
+
+  // Edge AI Studio (Fasa 1–3: Eloquent, Foresight, Gallery Skills, Privacy Edge & Umrah Offline Packs)
+  customIslamicVocab: IslamicVocabTerm[]
+  addCustomIslamicVocab: (canonical: string, variants: string[], category: IslamicVocabTerm['category'], meaningMs?: string) => void
+  removeCustomIslamicVocab: (id: string) => void
+  resetIslamicVocab: () => void
+  kuliahNotes: KuliahNoteSynthesis[]
+  addKuliahNote: (note: KuliahNoteSynthesis) => void
+  deleteKuliahNote: (id: string) => void
+  enabledAgentSkills: string[]
+  toggleAgentSkill: (skillId: string) => void
+  edgePrivacyOnly: boolean
+  setEdgePrivacyOnly: (enabled: boolean) => void
+  cachedUmrahPackIds: string[]
+  toggleCachedUmrahPack: (packId: string) => void
+  cacheAllUmrahPacks: () => void
+
+  // Runtime Chrome WebMCP Status (non-persisted)
+  webMcpStatus: {
+    surface: 'document' | 'navigator' | 'unavailable'
+    registeredCount: number
+    lastEvent: string | null
+  }
+  setWebMcpStatus: (status: {
+    surface: 'document' | 'navigator' | 'unavailable'
+    registeredCount: number
+    lastEvent: string | null
+  }) => void
 }
 
 // Spaced repetition intervals in milliseconds
@@ -770,6 +807,14 @@ export const useQuranPulseStore = create<QuranPulseState>()(
       // Wakaf Al-Quran, Infak & Fidyah Pledges
       wakafPledges: [],
       addWakafPledge: (pledge) => {
+        if (pledge.idempotencyKey) {
+          const existing = get().wakafPledges.find(
+            (item) => item.idempotencyKey === pledge.idempotencyKey
+          )
+          if (existing) {
+            return existing
+          }
+        }
         const record: WakafPledgeRecord = {
           ...pledge,
           id: `wkf-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -890,6 +935,72 @@ export const useQuranPulseStore = create<QuranPulseState>()(
       setAzanEnabled: (enabled) => set({ azanEnabled: enabled }),
       azanStyle: 'ringkas',
       setAzanStyle: (style) => set({ azanStyle: style }),
+
+      // Edge AI Studio (Fasa 1–3)
+      customIslamicVocab: DEFAULT_ISLAMIC_VOCABULARY,
+      addCustomIslamicVocab: (canonical, variants, category, meaningMs) =>
+        set((state) => {
+          const cleanCanonical = canonical.trim().slice(0, 60)
+          if (!cleanCanonical) return state
+          const cleanVariants = variants
+            .map((v) => v.trim())
+            .filter(Boolean)
+            .slice(0, 8)
+          const entry: IslamicVocabTerm = {
+            id: `vocab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            canonical: cleanCanonical,
+            variants: cleanVariants,
+            category,
+            meaningMs: meaningMs?.trim().slice(0, 180) || undefined,
+          }
+          return {
+            customIslamicVocab: [entry, ...state.customIslamicVocab].slice(0, 80),
+          }
+        }),
+      removeCustomIslamicVocab: (id) =>
+        set((state) => ({
+          customIslamicVocab: state.customIslamicVocab.filter((t) => t.id !== id),
+        })),
+      resetIslamicVocab: () => set({ customIslamicVocab: DEFAULT_ISLAMIC_VOCABULARY }),
+
+      kuliahNotes: [],
+      addKuliahNote: (note) =>
+        set((state) => ({
+          kuliahNotes: [note, ...state.kuliahNotes].slice(0, 30),
+        })),
+      deleteKuliahNote: (id) =>
+        set((state) => ({
+          kuliahNotes: state.kuliahNotes.filter((n) => n.id !== id),
+        })),
+
+      enabledAgentSkills: USTAZ_AGENT_SKILLS.filter((s) => s.defaultEnabled).map((s) => s.id),
+      toggleAgentSkill: (skillId) =>
+        set((state) => ({
+          enabledAgentSkills: state.enabledAgentSkills.includes(skillId)
+            ? state.enabledAgentSkills.filter((id) => id !== skillId)
+            : [...state.enabledAgentSkills, skillId],
+        })),
+
+      edgePrivacyOnly: false,
+      setEdgePrivacyOnly: (enabled) => set({ edgePrivacyOnly: enabled }),
+
+      cachedUmrahPackIds: ['doa-umrah', 'panduan-musafir'],
+      toggleCachedUmrahPack: (packId) =>
+        set((state) => ({
+          cachedUmrahPackIds: state.cachedUmrahPackIds.includes(packId)
+            ? state.cachedUmrahPackIds.filter((id) => id !== packId)
+            : [...state.cachedUmrahPackIds, packId],
+        })),
+      cacheAllUmrahPacks: () =>
+        set({ cachedUmrahPackIds: UMRAH_OFFLINE_PACKS.map((p) => p.id) }),
+
+      // Runtime Chrome WebMCP Status
+      webMcpStatus: {
+        surface: 'unavailable',
+        registeredCount: 0,
+        lastEvent: null,
+      },
+      setWebMcpStatus: (status) => set({ webMcpStatus: status }),
     }),
     {
       name: 'quranpulse-storage',
@@ -970,6 +1081,11 @@ export const useQuranPulseStore = create<QuranPulseState>()(
         srsRecords: state.srsRecords,
         azanEnabled: state.azanEnabled,
         azanStyle: state.azanStyle,
+        customIslamicVocab: state.customIslamicVocab,
+        kuliahNotes: state.kuliahNotes,
+        enabledAgentSkills: state.enabledAgentSkills,
+        edgePrivacyOnly: state.edgePrivacyOnly,
+        cachedUmrahPackIds: state.cachedUmrahPackIds,
       }),
     }
   )

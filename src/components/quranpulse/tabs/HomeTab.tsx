@@ -6,18 +6,21 @@ import {
   BookOpen, Bot, GraduationCap, CircleDot, Compass,
   Share2, Bookmark, Flame, Star, Volume2, Headphones,
   Brain, Zap, Target, Shield, ExternalLink, Sparkles,
-  Check, MessageCircle, AudioLines, Languages, FileAudio, Search, HeartHandshake, ChevronRight, QrCode, Image as ImageIcon, Calendar,
+  Check, MessageCircle, AudioLines, Languages, FileAudio, Search, HeartHandshake, ChevronRight, QrCode, Image as ImageIcon, Calendar, Cpu,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
-import { getDailyVerse, getIslamicGreeting, getDailyHikmah } from '@/lib/quran-data'
+import { getDailyVerse, getIslamicGreeting } from '@/lib/quran-data'
 import { calculateKhatamPlan, KHATAM_PRESETS } from '@/lib/khatam-planner'
 import { lookupQuranWord } from '@/lib/quran-vocab'
 import { WAKAF_PACKAGES, summarizeWakafImpact } from '@/lib/wakaf-data'
 import { jakimService } from '@/lib/jakim-service'
 import { getMalaysiaSeasonalContext } from '@/lib/malaysia-seasonal'
 import { PrayerCountdownCard } from '@/components/quranpulse/PrayerCountdownCard'
+import { EditorialHikmahCard } from '@/components/quranpulse/EditorialHikmahCard'
+import { GeometricDivider } from '@/components/quranpulse/BrandMotifs'
 import { TngQrPaymentModal } from '@/components/quranpulse/TngQrPaymentModal'
 import { VersePosterModal } from '@/components/quranpulse/VersePosterModal'
+import { buildWakafIdempotencyKey } from '@/lib/api-contract'
 import type { TngReceiptData } from '@/lib/tng-qr'
 
 const HOME_HADITHS = [
@@ -108,6 +111,7 @@ export function HomeTab() {
       year: 'numeric',
     })
     addWakafPledge({
+      idempotencyKey: buildWakafIdempotencyKey(receipt.transactionId, featuredWakafPkg.id),
       category: featuredWakafPkg.category,
       packageId: featuredWakafPkg.id,
       title: featuredWakafPkg.title,
@@ -125,7 +129,6 @@ export function HomeTab() {
 
   const greeting = useMemo(() => (mounted ? getIslamicGreeting() : 'Assalamualaikum'), [mounted])
   const dailyVerse = useMemo(() => (mounted ? getDailyVerse(new Date().getDate()) : null), [mounted])
-  const hikmah = useMemo(() => (mounted ? getDailyHikmah() : ''), [mounted])
   const dayOfYear = useMemo(() => {
     if (!mounted) return 0
     return Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24))
@@ -333,7 +336,7 @@ export function HomeTab() {
             بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
           </p>
           <h1
-            className="text-2xl sm:text-3xl font-bold tracking-tight mt-0.5 text-balance"
+            className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-0.5 text-balance"
             style={{ color: 'var(--qp-ink)' }}
           >
             {greeting}
@@ -363,54 +366,7 @@ export function HomeTab() {
         </div>
       </div>
 
-      {/* 1B. Kad Bermusim Malaysia (Jumaat / Ramadhan / Syawal / Zulhijjah / Tabayyun) */}
-      {mounted && seasonalCard && (
-        <section
-          aria-label="Kad Bermusim Malaysia"
-          className="qp-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
-          style={{ borderColor: 'var(--qp-emerald-border)', background: 'var(--qp-surface)' }}
-        >
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--qp-emerald)' }}>
-              <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{seasonalCard.badge}</span>
-            </div>
-            <h2 className="text-sm sm:text-base font-bold leading-snug" style={{ color: 'var(--qp-ink)' }}>
-              {seasonalCard.title}
-            </h2>
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-ink-muted)' }}>
-              {seasonalCard.fridayNote || seasonalCard.subtitle}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {seasonalCard.actions.map((act, idx) => (
-              <button
-                key={act.id}
-                type="button"
-                onClick={() => {
-                  if (act.target.type === 'quran') {
-                    setQuranInitialMode('surah')
-                    setActiveTab('quran')
-                  } else {
-                    setIbadahView(act.target.view)
-                    setActiveTab('ibadah')
-                  }
-                }}
-                className="min-h-[42px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap qp-touch"
-                style={{
-                  background: idx === 0 ? 'var(--qp-gold-solid)' : 'var(--qp-surface-elevated)',
-                  color: idx === 0 ? 'var(--qp-gold-ink)' : 'var(--qp-ink)',
-                  border: `1px solid ${idx === 0 ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
-                }}
-              >
-                {act.label}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 2. Primary Row: Prayer Countdown (Isolated 1s timer) + Khatam Planner */}
+      {/* 2. Primary Above-the-Fold Focal Anchor: Celestial Prayer Arc Hero + Khatam Planner */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div className="lg:col-span-7 flex flex-col">
           <div className="flex-1">
@@ -459,7 +415,7 @@ export function HomeTab() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setKhatamTargetDays(preset.days)}
-                    className="min-h-[40px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors qp-touch"
+                    className="min-h-[44px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors qp-touch"
                     style={{
                       background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface-elevated)',
                       color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
@@ -502,86 +458,28 @@ export function HomeTab() {
           </div>
         </section>
 
-      {/* 4C. Wakaf Al-Quran, Wakaf Tunai & Fidyah Malaysia */}
-      <section aria-label="Wakaf Al-Quran dan Sumbangan Malaysia" className="lg:col-span-12">
-        <div
-          className="qp-card w-full rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
-          style={{ borderColor: 'var(--qp-gold-border)' }}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setIbadahView('wakaf')
-              setActiveTab('ibadah')
-              if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(5)
-            }}
-            className="flex items-start gap-3.5 min-w-0 flex-1 text-left qp-touch"
-          >
-            <div
-              className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0"
-              style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}
-            >
-              <HeartHandshake className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div className="min-w-0 space-y-1">
-              <div className="text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>
-                Wakaf Al-Quran &amp; Fidyah Malaysia
-              </div>
-              <div className="text-sm sm:text-base font-bold leading-snug" style={{ color: 'var(--qp-ink)' }}>
-                Wakaf Mushaf Nasyrul Quran, Wakaf Tunai YWM &amp; Kiraan Fidyah
-              </div>
-              <div className="text-xs leading-relaxed" style={{ color: 'var(--qp-ink-muted)' }}>
-                {wakafSummary.totalRm > 0
-                  ? `${wakafSummary.totalMushaf} naskhah · RM${wakafSummary.totalRm.toFixed(0)} direkodkan · Layak semakan pelepasan cukai LHDN 10%`
-                  : 'Serendah RM20/naskhah · Panduan hukum, lafaz akad, kalkulator fidyah MAIWP/Selangor & saluran rasmi'}
-              </div>
-            </div>
-          </button>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowQuickTngModal(true)}
-              className="flex-1 sm:flex-none min-h-[44px] px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-white whitespace-nowrap qp-touch"
-              style={{ background: '#005ABF' }}
-            >
-              <QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Bayar QR TnG</span>
-            </button>
-            <button
-              type="button"
-              aria-label="Buka halaman Wakaf Al-Quran dan Fidyah"
-              onClick={() => {
-                setIbadahView('wakaf')
-                setActiveTab('ibadah')
-              }}
-              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center qp-touch"
-              style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}
-            >
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </section>
       </div>
 
-      {/* 3. Continue Reading + Fahami Solat */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      {/* 3. Peeking Focus Cards on Mobile (Qaasid Pattern) / Clean 3-Col Grid on Desktop */}
+      <div className="qp-peeking-deck flex overflow-x-auto snap-x snap-mandatory gap-3 -mx-4 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-3">
         <button
           type="button"
-          className="qp-card rounded-2xl p-4 text-left min-h-[84px] flex items-center justify-between gap-3 qp-touch"
+          className="qp-card min-w-[82%] sm:min-w-0 snap-start rounded-2xl p-4 text-left min-h-[104px] flex flex-col justify-between gap-2 qp-touch"
           onClick={() => {
             setQuranInitialMode('surah')
             setActiveTab('quran')
             addXp(5)
           }}
         >
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-xs font-medium mb-1" style={{ color: 'var(--qp-accent)' }}>
+          <div className="flex items-center justify-between gap-2 w-full">
+            <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--qp-accent)' }}>
               <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Sambung Baca</span>
             </div>
-            <div className="text-base font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
+            <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-ink-muted)' }} aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <div className="font-display text-lg font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
               {lastReadSurah ? lastReadSurahName : 'Al-Fatihah'}
             </div>
             <div className="text-xs mt-0.5 tabular-nums" style={{ color: 'var(--qp-ink-muted)' }}>
@@ -592,19 +490,22 @@ export function HomeTab() {
 
         <button
           type="button"
-          className="qp-card rounded-2xl p-4 text-left min-h-[84px] flex items-center justify-between gap-3 qp-touch"
+          className="qp-card min-w-[82%] sm:min-w-0 snap-start rounded-2xl p-4 text-left min-h-[104px] flex flex-col justify-between gap-2 qp-touch"
           style={{ borderColor: 'var(--qp-gold-border)' }}
           onClick={() => {
             setQuranInitialMode('vocab')
             setActiveTab('quran')
           }}
         >
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-xs font-medium mb-1" style={{ color: 'var(--qp-gold)' }}>
+          <div className="flex items-center justify-between gap-2 w-full">
+            <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>
               <Brain className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Fahami Solat</span>
             </div>
-            <div className="text-base font-bold tabular-nums" style={{ color: 'var(--qp-ink)' }}>
+            <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-ink-muted)' }} aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <div className="font-display text-lg font-bold tabular-nums" style={{ color: 'var(--qp-ink)' }}>
               {masteredVocabCount} Perkataan Dikuasai
             </div>
             <div className="text-xs mt-0.5" style={{ color: 'var(--qp-ink-muted)' }}>
@@ -612,7 +513,109 @@ export function HomeTab() {
             </div>
           </div>
         </button>
+
+        {/* Wakaf Al-Quran & QR TnG Focus Card */}
+        <div
+          className="qp-card min-w-[86%] sm:min-w-0 sm:col-span-2 lg:col-span-1 snap-start rounded-2xl p-4 min-h-[104px] flex flex-col justify-between gap-2.5"
+          style={{ borderColor: 'var(--qp-gold-border)' }}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setIbadahView('wakaf')
+              setActiveTab('ibadah')
+              if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(5)
+            }}
+            className="min-h-[44px] text-left min-w-0 qp-touch"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>
+                <HeartHandshake className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Wakaf &amp; Fidyah MY</span>
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-ink-muted)' }} aria-hidden="true" />
+            </div>
+            <div className="text-sm font-bold leading-snug mt-1 truncate" style={{ color: 'var(--qp-ink)' }}>
+              {wakafSummary.totalRm > 0
+                ? `${wakafSummary.totalMushaf} Naskhah · RM${wakafSummary.totalRm.toFixed(0)}`
+                : 'Wakaf Mushaf Nasyrul Quran'}
+            </div>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowQuickTngModal(true)}
+              className="flex-1 min-h-[44px] px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-white whitespace-nowrap qp-touch"
+              style={{ background: '#005ABF' }}
+            >
+              <QrCode className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Bayar QR TnG</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Buka halaman Wakaf Al-Quran dan Fidyah"
+              onClick={() => {
+                setIbadahView('wakaf')
+                setActiveTab('ibadah')
+              }}
+              className="min-h-[44px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap qp-touch"
+              style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}
+            >
+              Kira Fidyah
+            </button>
+          </div>
+        </div>
       </div>
+
+      {/* 3B. Kad Bermusim Malaysia (Jumaat / Ramadhan / Syawal / Zulhijjah / Tabayyun) */}
+      {mounted && seasonalCard && (
+        <section
+          aria-label="Kad Bermusim Malaysia"
+          className="qp-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+          style={{ borderColor: 'var(--qp-emerald-border)', background: 'var(--qp-surface)' }}
+        >
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--qp-emerald)' }}>
+              <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{seasonalCard.badge}</span>
+            </div>
+            <h2 className="text-sm sm:text-base font-bold leading-snug" style={{ color: 'var(--qp-ink)' }}>
+              {seasonalCard.title}
+            </h2>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-ink-muted)' }}>
+              {seasonalCard.fridayNote || seasonalCard.subtitle}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {seasonalCard.actions.map((act, idx) => (
+              <button
+                key={act.id}
+                type="button"
+                onClick={() => {
+                  if (act.target.type === 'quran') {
+                    setQuranInitialMode('surah')
+                    setActiveTab('quran')
+                  } else {
+                    setIbadahView(act.target.view)
+                    setActiveTab('ibadah')
+                  }
+                }}
+                className="min-h-[44px] px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap qp-touch"
+                style={{
+                  background: idx === 0 ? 'var(--qp-gold-solid)' : 'var(--qp-surface-elevated)',
+                  color: idx === 0 ? 'var(--qp-gold-ink)' : 'var(--qp-ink)',
+                  border: `1px solid ${idx === 0 ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+                }}
+              >
+                {act.label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <GeometricDivider />
 
       {/* 4. Quick Actions Grid (3 cols mobile, 6 cols desktop) */}
       <section aria-labelledby="quick-actions-heading">
@@ -659,14 +662,29 @@ export function HomeTab() {
           >
             Alat AI Suara &amp; Pintar
           </h2>
-          <button
-            type="button"
-            onClick={() => openUstazMode('chat')}
-            className="min-h-[36px] px-2 -mr-2 rounded-lg text-xs font-semibold"
-            style={{ color: 'var(--qp-gold)' }}
-          >
-            Buka Ustaz AI
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openUstazMode('edge-studio')}
+              className="min-h-[44px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap qp-touch"
+              style={{
+                background: 'var(--qp-emerald-bg)',
+                color: 'var(--qp-emerald)',
+                border: '1px solid var(--qp-emerald-border)',
+              }}
+            >
+              <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Edge AI &amp; WebMCP</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openUstazMode('chat')}
+              className="min-h-[44px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap qp-touch"
+              style={{ color: 'var(--qp-gold)' }}
+            >
+              Buka Ustaz AI
+            </button>
+          </div>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           {[
@@ -938,8 +956,17 @@ export function HomeTab() {
         </div>
       </div>
 
-      {/* 6. Daily Challenge, Hadith & Hikmah */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+      {/* 6. Editorial Teladan & Hikmah Card (Ash-Shiddiq Style) */}
+      {mounted && (
+        <EditorialHikmahCard
+          dayIndex={dayOfYear}
+          onApplyPractice={() => addXp(20)}
+          onAskUstaz={(prompt) => askUstazAboutVerse(prompt)}
+        />
+      )}
+
+      {/* 6B. Daily Challenge & Hadith */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         <button
           type="button"
           className="qp-card rounded-2xl p-4 text-left flex flex-col justify-between min-h-[112px] qp-touch"
@@ -976,7 +1003,7 @@ export function HomeTab() {
               </h2>
               <button
                 type="button"
-                className="min-h-[36px] px-2 -mr-2 rounded-lg text-xs font-semibold"
+                className="min-h-[44px] px-3 -mr-2 rounded-xl text-xs font-semibold whitespace-nowrap qp-touch"
                 style={{ color: 'var(--qp-accent)' }}
                 onClick={() => {
                   setIbadahView('hadith')
@@ -991,17 +1018,6 @@ export function HomeTab() {
             </p>
             <p className="text-xs mt-2 font-medium" style={{ color: 'var(--qp-ink-muted)' }}>
               — {hadith.source}
-            </p>
-          </section>
-        )}
-
-        {mounted && hikmah && (
-          <section aria-label="Hikmah Hari Ini" className="qp-card rounded-2xl p-4 flex flex-col justify-between">
-            <h2 className="text-xs font-bold mb-2" style={{ color: 'var(--qp-gold)' }}>
-              Hikmah Hari Ini
-            </h2>
-            <p className="text-xs leading-relaxed italic" style={{ color: 'var(--qp-ink-secondary)' }}>
-              {hikmah}
             </p>
           </section>
         )}

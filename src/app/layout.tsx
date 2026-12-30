@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, IBM_Plex_Mono, Amiri } from "next/font/google";
+import { Plus_Jakarta_Sans, IBM_Plex_Mono, Amiri, Fraunces } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -7,6 +7,13 @@ const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-sans-ui",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  variable: "--font-display-ui",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
@@ -30,8 +37,8 @@ export const viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#131438" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1f1d" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f8f7" },
   ],
 };
 
@@ -83,7 +90,7 @@ export default function RootLayout({
   return (
     <html lang="ms" suppressHydrationWarning>
       <body
-        className={`${plusJakarta.variable} ${plexMono.variable} ${amiri.variable} antialiased`}
+        className={`${plusJakarta.variable} ${fraunces.variable} ${plexMono.variable} ${amiri.variable} antialiased`}
       >
         {children}
         <Toaster />

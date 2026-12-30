@@ -30,6 +30,7 @@ import {
   type IqraCell,
   type IqraPaperTheme,
 } from '@/lib/iqra-book-data'
+import { AudioPulseRing, AudioWaveform } from '@/components/quranpulse/AudioWaveform'
 
 interface IqraBookPageReaderProps {
   book: number
@@ -460,15 +461,45 @@ export function IqraBookPageReader({
                     0.8
                   )
                 }
-                className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[32px] rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap"
+                aria-pressed={playingAudio === `pokok-${pageKey}`}
+                className="relative inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[34px] rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap"
                 style={{
-                  background: isDarkPaper ? 'rgba(255,255,255,0.1)' : '#FFFFFF',
-                  color: isDarkPaper ? '#FFFFFF' : theme.accentTextHex,
-                  border: `1px solid ${paper.border}`,
+                  background:
+                    playingAudio === `pokok-${pageKey}`
+                      ? theme.coverHex
+                      : isDarkPaper
+                        ? 'rgba(255,255,255,0.1)'
+                        : '#FFFFFF',
+                  color:
+                    playingAudio === `pokok-${pageKey}`
+                      ? '#FFFFFF'
+                      : isDarkPaper
+                        ? '#FFFFFF'
+                        : theme.accentTextHex,
+                  border: `1px solid ${playingAudio === `pokok-${pageKey}` ? theme.coverHex : paper.border}`,
                 }}
               >
-                <Volume2 className="h-3.5 w-3.5" />
-                {playingAudio === `pokok-${pageKey}` ? 'Memainkan...' : 'Dengar Contoh'}
+                <AudioPulseRing
+                  active={playingAudio === `pokok-${pageKey}`}
+                  color={theme.coverHex}
+                  rounded="lg"
+                  subtle
+                />
+                {playingAudio === `pokok-${pageKey}` ? (
+                  <AudioWaveform
+                    active
+                    bars={4}
+                    size="xs"
+                    color="#FFFFFF"
+                    seed={`pokok-${pageKey}`}
+                    testId="iqra-pokok-waveform"
+                  />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span className="relative z-10">
+                  {playingAudio === `pokok-${pageKey}` ? 'Memainkan...' : 'Dengar Contoh'}
+                </span>
               </button>
             </div>
 
@@ -476,18 +507,32 @@ export function IqraBookPageReader({
               dir="rtl"
               className="flex flex-wrap items-center justify-center gap-4 sm:gap-7 py-1"
             >
-              {pageData.pokokBahasan.display.map((token, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => onPlayAudio(token, `pokok-tok-${pageKey}-${idx}`, 0.78)}
-                  className="font-arabic text-3xl sm:text-4xl font-bold leading-snug px-2 py-1 rounded-lg transition-transform active:scale-95"
-                  style={{ color: paper.ink }}
-                  aria-label={`Dengar contoh ${token}`}
-                >
-                  {token}
-                </button>
-              ))}
+              {pageData.pokokBahasan.display.map((token, idx) => {
+                const tokenId = `pokok-tok-${pageKey}-${idx}`
+                const isTokenPlaying = playingAudio === tokenId
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => onPlayAudio(token, tokenId, 0.78)}
+                    className="relative font-arabic text-3xl sm:text-4xl font-bold leading-snug px-2.5 py-1 rounded-lg transition-transform active:scale-95"
+                    style={{
+                      color: paper.ink,
+                      background: isTokenPlaying ? paper.pointerBg : 'transparent',
+                    }}
+                    aria-label={`Dengar contoh ${token}`}
+                    aria-pressed={isTokenPlaying}
+                  >
+                    <AudioPulseRing
+                      active={isTokenPlaying}
+                      color={theme.coverHex}
+                      rounded="lg"
+                      subtle
+                    />
+                    <span className="relative z-10">{token}</span>
+                  </button>
+                )
+              })}
             </div>
 
             {effectiveShowRumi && (
@@ -573,7 +618,7 @@ export function IqraBookPageReader({
                       onClick={() => handleCellActivate(cell, flatIndex)}
                       aria-label={`Baris ${rowIdx + 1} petak ${colIdx + 1}: ${cell.arabic}`}
                       aria-pressed={isPointed}
-                      className="relative flex flex-col items-center justify-center px-1.5 py-3 sm:py-3.5 min-h-[64px] sm:min-h-[76px] transition-colors focus-visible:outline-none"
+                      className="relative flex flex-col items-center justify-center px-1.5 py-3 sm:py-3.5 min-h-[64px] sm:min-h-[76px] transition-colors"
                       style={{
                         background: bg,
                         borderLeft:
@@ -599,14 +644,27 @@ export function IqraBookPageReader({
                         </span>
                       )}
 
-                      {/* Playing audio indicator */}
+                      {/* Playing audio pulse + mini waveform indicator */}
+                      <AudioPulseRing
+                        active={isPlaying}
+                        color={theme.coverHex}
+                        rounded="none"
+                        subtle
+                        testId={`iqra-cell-pulse-${cell.id}`}
+                      />
                       {isPlaying && (
                         <span
-                          className="absolute top-1 right-1 text-[10px] font-bold"
-                          style={{ color: theme.coverHex }}
+                          className="absolute top-1.5 right-1.5 z-10 inline-flex items-center"
                           aria-hidden="true"
                         >
-                          ♪
+                          <AudioWaveform
+                            active
+                            bars={4}
+                            size="xs"
+                            color={theme.coverHex}
+                            seed={`iqra-cell-${cell.id}`}
+                            testId={`iqra-cell-waveform-${cell.id}`}
+                          />
                         </span>
                       )}
 
@@ -740,6 +798,16 @@ export function IqraBookPageReader({
                 {currentCell.arabic}
               </span>
             )}
+            <AudioWaveform
+              active={Boolean(playingAudio)}
+              bars={8}
+              size="xs"
+              color="#FDE68A"
+              mutedColor="rgba(148, 163, 240, 0.28)"
+              seed={`lidi-${pageKey}-${currentCell?.id || pointerIdx}`}
+              testId="iqra-lidi-waveform"
+              className="hidden sm:inline-flex"
+            />
           </div>
 
           <button
@@ -773,23 +841,50 @@ export function IqraBookPageReader({
             Lidi Maju
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              if (currentCell) {
-                onPlayAudio(currentCell.audioText, `ptr-${currentCell.id}`, 0.8)
-              }
-            }}
-            className="min-h-[44px] rounded-xl text-xs font-semibold flex items-center justify-center gap-1"
-            style={{
-              background: 'rgba(42,42,106,0.7)',
-              color: '#F8FAFC',
-              border: '1px solid rgba(148,163,240,0.22)',
-            }}
-          >
-            <Volume2 className="h-4 w-4" />
-            Dengar
-          </button>
+          {(() => {
+            const isPointerPlaying = Boolean(
+              currentCell &&
+                (playingAudio === `ptr-${currentCell.id}` ||
+                  playingAudio === `cell-${currentCell.id}`)
+            )
+            return (
+              <button
+                type="button"
+                onClick={() => {
+                  if (currentCell) {
+                    onPlayAudio(currentCell.audioText, `ptr-${currentCell.id}`, 0.8)
+                  }
+                }}
+                aria-pressed={isPointerPlaying}
+                className="relative min-h-[44px] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                style={{
+                  background: isPointerPlaying ? 'rgba(229,193,88,0.24)' : 'rgba(42,42,106,0.7)',
+                  color: isPointerPlaying ? '#FDE68A' : '#F8FAFC',
+                  border: `1px solid ${isPointerPlaying ? 'rgba(229,193,88,0.55)' : 'rgba(148,163,240,0.22)'}`,
+                }}
+              >
+                <AudioPulseRing
+                  active={isPointerPlaying}
+                  color="rgba(253, 230, 138, 0.78)"
+                  rounded="xl"
+                  subtle
+                  testId="iqra-lidi-pulse-ring"
+                />
+                {isPointerPlaying ? (
+                  <AudioWaveform
+                    active
+                    bars={4}
+                    size="xs"
+                    color="#FDE68A"
+                    seed={`ptr-${currentCell?.id || 'cell'}`}
+                  />
+                ) : (
+                  <Volume2 className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span className="relative z-10">{isPointerPlaying ? 'Dengar...' : 'Dengar'}</span>
+              </button>
+            )
+          })()}
 
           <button
             type="button"

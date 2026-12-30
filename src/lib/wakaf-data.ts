@@ -4,6 +4,7 @@ export type WakafPledgeStatus = 'dirancang' | 'disalurkan'
 
 export interface WakafPledgeRecord {
   id: string
+  idempotencyKey?: string
   category: WakafCategory
   packageId: string
   title: string

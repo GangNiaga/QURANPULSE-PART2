@@ -247,9 +247,9 @@ export function IqraBookNavigator({
               transition={{ delay: i * 0.035 }}
               className="rounded-2xl overflow-hidden flex flex-col"
               style={{
-                background: 'rgba(24,26,68,0.85)',
+                background: 'var(--qp-surface)',
                 border: isActive
-                  ? `1.5px solid #E5C158`
+                  ? '1.5px solid var(--qp-gold-solid)'
                   : `1px solid ${book.coverHex}55`,
               }}
             >
@@ -257,7 +257,7 @@ export function IqraBookNavigator({
               <button
                 type="button"
                 onClick={() => handleBookTap(book.id)}
-                className="w-full text-left flex-1 flex flex-col focus-visible:outline-none group"
+                className="w-full text-left flex-1 flex flex-col group"
                 aria-label={`Buka ${book.title} ${book.colorNameMs} - ${book.subtitle}`}
               >
                 <div

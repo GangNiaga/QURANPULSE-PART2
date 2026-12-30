@@ -36,11 +36,11 @@ export function IbadahHeader({ activeView, onViewChange }: IbadahHeaderProps) {
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                className="flex min-h-[40px] flex-shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-all"
+                className="flex min-h-[40px] flex-shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-all whitespace-nowrap qp-touch"
                 style={{
-                  background: isActive ? '#3730a3' : 'var(--qp-surface)',
-                  color: isActive ? '#ffffff' : 'var(--qp-ink-secondary)',
-                  border: `1px solid ${isActive ? '#3730a3' : 'var(--qp-border)'}`,
+                  background: isActive ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
+                  color: isActive ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
+                  border: `1px solid ${isActive ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
                 }}
                 onClick={() => onViewChange(tab.key)}
               >

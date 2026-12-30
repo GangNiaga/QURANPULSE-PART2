@@ -105,11 +105,9 @@ export function usePrayerTimes() {
   ] : PRAYER_TIMES_KL.map(p => ({ name: p.name, nameMs: p.nameMs, time: p.time, icon: p.icon }))
 
   const currentZone = zones.find(z => z.code === prayerZone)
-  const zonesByState = zones.reduce<Record<string, JakimZone[]>>((acc, z) => {
-    if (!acc[z.stateMs]) acc[z.stateMs] = []
-    acc[z.stateMs].push(z)
-    return acc
-  }, {})
+  const zonesByState = Object.fromEntries(
+    Object.entries(Object.groupBy(zones, (z) => z.stateMs)).map(([k, v]) => [k, v ?? []])
+  ) as Record<string, JakimZone[]>
 
   return {
     prayerZone,

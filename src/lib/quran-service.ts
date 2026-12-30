@@ -427,16 +427,7 @@ class QuranService {
 
   // ─── Fetch with timeout and error handling ─────────────
   private async fetchWithTimeout(url: string, timeoutMs = 10000): Promise<Response> {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), timeoutMs)
-    try {
-      const response = await fetch(url, { signal: controller.signal })
-      clearTimeout(timer)
-      return response
-    } catch (error) {
-      clearTimeout(timer)
-      throw error
-    }
+    return fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
   }
 
   // ─── Fetch surah list (114 surahs) ────────────────────

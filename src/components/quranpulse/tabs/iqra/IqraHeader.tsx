@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
-import { motion } from 'framer-motion'
-import { BookOpen, Brain, Target, GraduationCap, Flame, Zap, Volume2, Play, Pause } from 'lucide-react'
+import { BookOpen, Brain, Target, GraduationCap, Flame, Zap } from 'lucide-react'
+import { AudioWaveform } from '@/components/quranpulse/AudioWaveform'
 import type { IqraSubTab } from './types'
 
 interface IqraHeaderProps {
@@ -34,19 +34,13 @@ export function IqraHeader({
     <div className="px-4 pt-2 pb-2">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold" style={{ color: '#ffffff' }}>Iqra Digital</h2>
             {playingAudio && (
-              <motion.span
-                className="text-sm"
-                style={{ color: '#d4af37' }}
-                animate={{ opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9] }}
-                transition={{ type: 'tween', duration: 1.2, repeat: Infinity }}
-              >&curren;</motion.span>
+              <AudioWaveform active bars={4} size="xs" color="#e5c158" speed={audioSpeed} seed={playingAudio} />
             )}
-            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold" style={{ background: 'rgba(212,175,55,0.15)', color: '#d4af37', border: '1px solid rgba(212,175,55,0.25)' }}>JAKIM</span>
           </div>
-          <p className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>Belajar membaca Al-Quran</p>
+          <p className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>Kaedah Iqra&rsquo; 1–6 · Rasm Uthmani</p>
           {/* Learning Mode Toggle */}
           <div className="flex gap-1 mt-1">
             <button

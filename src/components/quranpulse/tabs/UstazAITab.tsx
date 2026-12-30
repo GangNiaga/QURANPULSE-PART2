@@ -27,6 +27,7 @@ import {
   Languages,
   FileAudio,
   Search,
+  Cpu,
 } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import {
@@ -34,10 +35,17 @@ import {
   type UstazSubMode,
   type PersistedUstazMessage,
 } from '@/stores/quranpulse-store'
+import {
+  USTAZ_AGENT_SKILLS,
+  buildDefaultLocalKnowledgeDocs,
+} from '@/lib/edge-ai'
+import { runHybridEdgeAssistant } from '@/lib/litert-bridge'
+import type { WebMcpSubmitEvent } from '@/types/webmcp'
 import { LiveVoicePanel } from './ustaz/LiveVoicePanel'
 import { LiveTranslatePanel } from './ustaz/LiveTranslatePanel'
 import { AudioTranscribePanel } from './ustaz/AudioTranscribePanel'
 import { SmartSearchPanel } from './ustaz/SmartSearchPanel'
+import { EdgeStudioPanel } from './ustaz/EdgeStudioPanel'
 
 type TopicFilter = 'semua' | 'hadis' | 'fiqh' | 'tadabbur' | 'tajwid' | 'kanak'
 type ModelTier = 'fast' | 'balanced' | 'deep'
@@ -52,6 +60,7 @@ const SUB_MODES: Array<{
   { id: 'translate', label: 'Terjemah', icon: <Languages className="h-4 w-4" aria-hidden="true" /> },
   { id: 'transcribe', label: 'Transkrip', icon: <FileAudio className="h-4 w-4" aria-hidden="true" /> },
   { id: 'smart-search', label: 'Pintar', icon: <Search className="h-4 w-4" aria-hidden="true" /> },
+  { id: 'edge-studio', label: 'Edge AI', icon: <Cpu className="h-4 w-4" aria-hidden="true" /> },
   { id: 'journal', label: 'Jurnal', icon: <BookOpen className="h-4 w-4" aria-hidden="true" /> },
 ]
 
@@ -117,6 +126,10 @@ export function UstazAITab() {
     tadabburJournal,
     addJournalEntry,
     deleteJournalEntry,
+    enabledAgentSkills,
+    edgePrivacyOnly,
+    kuliahNotes,
+    customIslamicVocab,
   } = useQuranPulseStore(
     useShallow((s) => ({
       addXp: s.addXp,
@@ -130,6 +143,10 @@ export function UstazAITab() {
       tadabburJournal: s.tadabburJournal,
       addJournalEntry: s.addJournalEntry,
       deleteJournalEntry: s.deleteJournalEntry,
+      enabledAgentSkills: s.enabledAgentSkills,
+      edgePrivacyOnly: s.edgePrivacyOnly,
+      kuliahNotes: s.kuliahNotes,
+      customIslamicVocab: s.customIslamicVocab,
     }))
   )
 
@@ -212,16 +229,55 @@ export function UstazAITab() {
       setError(null)
 
       try {
+        const activeSkillInstructions = USTAZ_AGENT_SKILLS.filter((s) =>
+          enabledAgentSkills.includes(s.id)
+        )
+          .map((s) => s.promptContext)
+          .join(' ')
+
+        // Mod Privasi Edge (0 Bytes Keluar): Route strictly through On-Device Edge Engine
+        if (edgePrivacyOnly) {
+          const localDocs = buildDefaultLocalKnowledgeDocs(
+            tadabburJournal,
+            kuliahNotes,
+            customIslamicVocab
+          )
+          const edgeRes = await runHybridEdgeAssistant({
+            prompt: textToSend,
+            privacyEdgeOnly: true,
+            localDocs,
+            customVocab: customIslamicVocab,
+          })
+          const aiMessage: PersistedUstazMessage = {
+            id: `a-${Date.now()}`,
+            role: 'assistant',
+            content: edgeRes.text,
+            persona: activePersona,
+            timestamp: new Date().toISOString(),
+            modelUsed: `${edgeRes.engine} (${edgeRes.bytesSentOut} bytes)`,
+            searched: false,
+            myhadithGrounded: false,
+            sources: [],
+          }
+          addUstazChatMessage(aiMessage)
+          addXp(10)
+          return
+        }
+
         const historyPayload = ustazChatHistory.slice(-10).map((m) => ({
           role: m.role,
           content: m.content,
         }))
 
+        const enrichedMessage = activeSkillInstructions
+          ? `${textToSend}\n\n[Konteks Kemahiran Aktif: ${activeSkillInstructions}]`
+          : textToSend
+
         const res = await fetch('/api/ustaz-ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            message: textToSend,
+            message: enrichedMessage,
             persona: activePersona,
             history: historyPayload,
             enableWebSearch: webSearchEnabled,
@@ -261,6 +317,11 @@ export function UstazAITab() {
       ustazChatHistory,
       webSearchEnabled,
       modelTier,
+      enabledAgentSkills,
+      edgePrivacyOnly,
+      tadabburJournal,
+      kuliahNotes,
+      customIslamicVocab,
       addUstazChatMessage,
       addXp,
     ]
@@ -405,17 +466,31 @@ export function UstazAITab() {
     setTimeout(() => setSavedToJournalId((prev) => (prev === msg.id ? null : prev)), 2500)
   }
 
-  const handleAddJournalEntry = (e: React.FormEvent) => {
+  const handleAddJournalEntry = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!journalNote.trim()) return
+    const trimmedNote = journalNote.trim()
+    const trimmedRef = journalVerseRef.trim()
+    if (!trimmedNote) return
     addJournalEntry({
       date: getMalaysiaDateLabel(),
-      verseRef: journalVerseRef.trim() || undefined,
-      note: journalNote.trim(),
+      verseRef: trimmedRef || undefined,
+      note: trimmedNote,
     })
     setJournalVerseRef('')
     setJournalNote('')
     addXp(10)
+
+    const nativeEvent = e.nativeEvent as WebMcpSubmitEvent
+    if (nativeEvent.agentInvoked && typeof nativeEvent.respondWith === 'function') {
+      nativeEvent.respondWith(
+        Promise.resolve({
+          ok: true,
+          saved: true,
+          verseRef: trimmedRef || 'Tadabbur Umum',
+          length: trimmedNote.length,
+        })
+      )
+    }
   }
 
   const handleHandoffToChat = useCallback((prompt: string) => {
@@ -831,26 +906,33 @@ export function UstazAITab() {
               background: 'var(--qp-canvas-subtle)',
             }}
           >
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <button
-                type="button"
-                onClick={() => setWebSearchEnabled((prev) => !prev)}
-                className="min-h-[36px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors qp-touch"
-                style={{
-                  background: webSearchEnabled ? 'var(--qp-emerald-bg)' : 'var(--qp-surface)',
-                  border: `1px solid ${
-                    webSearchEnabled ? 'var(--qp-emerald-border)' : 'var(--qp-border)'
-                  }`,
-                  color: webSearchEnabled ? 'var(--qp-emerald)' : 'var(--qp-ink-muted)',
-                }}
-              >
-                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Carian Web Rasmi: {webSearchEnabled ? 'Aktif' : 'Tutup'}</span>
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setWebSearchEnabled((prev) => !prev)}
+                  disabled={edgePrivacyOnly}
+                  className="min-h-[36px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors disabled:opacity-50 qp-touch"
+                  style={{
+                    background: webSearchEnabled && !edgePrivacyOnly ? 'var(--qp-emerald-bg)' : 'var(--qp-surface)',
+                    border: `1px solid ${
+                      webSearchEnabled && !edgePrivacyOnly ? 'var(--qp-emerald-border)' : 'var(--qp-border)'
+                    }`,
+                    color: webSearchEnabled && !edgePrivacyOnly ? 'var(--qp-emerald)' : 'var(--qp-ink-muted)',
+                  }}
+                >
+                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {edgePrivacyOnly
+                      ? 'Privasi Edge · 0 Bytes Keluar'
+                      : `Carian Web Rasmi: ${webSearchEnabled ? 'Aktif' : 'Tutup'}`}
+                  </span>
+                </button>
+              </div>
 
               <button
                 type="button"
-                onClick={() => setViewMode('voice')}
+                onClick={() => setViewMode('edge-studio')}
                 className="min-h-[36px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap qp-touch"
                 style={{
                   background: 'var(--qp-gold-bg)',
@@ -858,8 +940,8 @@ export function UstazAITab() {
                   border: '1px solid var(--qp-gold-border)',
                 }}
               >
-                <AudioLines className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Bicara Suara</span>
+                <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Edge AI ({enabledAgentSkills.length} Skills)</span>
               </button>
             </div>
 
@@ -948,11 +1030,22 @@ export function UstazAITab() {
         />
       )}
 
-      {/* ─── VIEW 6: JURNAL TADABBUR ─── */}
+      {/* ─── VIEW 5B: EDGE AI STUDIO & CHROME WEBMCP HUB (FASA 1–3) ─── */}
+      {viewMode === 'edge-studio' && (
+        <EdgeStudioPanel
+          onSaveToJournal={handleSaveEntry}
+          onAskUstaz={handleHandoffToChat}
+          onOpenSmartSearch={() => setViewMode('smart-search')}
+        />
+      )}
+
+      {/* ─── VIEW 6: JURNAL TADABBUR (WebMCP Declarative Form) ─── */}
       {viewMode === 'journal' && (
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 qp-scroll">
           <form
             onSubmit={handleAddJournalEntry}
+            toolname="quranpulse_save_tadabbur_note"
+            tooldescription="Simpan refleksi tadabbur baharu ke Jurnal Tadabbur QuranPulse."
             className="qp-card rounded-2xl p-4 space-y-3"
           >
             <div className="flex items-center justify-between">
@@ -986,8 +1079,10 @@ export function UstazAITab() {
 
             <input
               type="text"
+              name="verseRef"
               value={journalVerseRef}
               onChange={(e) => setJournalVerseRef(e.target.value)}
+              toolparamdescription="Rujukan Surah dan Ayat atau tajuk kuliah (cth: Al-Insyirah: 5-6)."
               placeholder="Rujukan ayat / tajuk (cth: Al-Insyirah: 5-6)"
               className="w-full min-h-[44px] rounded-xl px-3.5 text-base sm:text-sm outline-none"
               style={{
@@ -999,8 +1094,10 @@ export function UstazAITab() {
 
             <textarea
               rows={3}
+              name="note"
               value={journalNote}
               onChange={(e) => setJournalNote(e.target.value)}
+              toolparamdescription="Isi kandungan catatan tadabbur, doa atau pengajaran harian."
               placeholder="Catatkan tadabbur, doa, atau pengajaran yang anda peroleh hari ini..."
               className="w-full rounded-xl p-3.5 text-base sm:text-sm outline-none resize-none"
               style={{
