@@ -24,15 +24,15 @@ export function PrayerTimesView() {
       {/* Zone Selector */}
       <button
         className="w-full flex items-center gap-2 mb-4 px-3 py-2.5 rounded-xl"
-        style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.1)' }}
+        style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-accent-border)' }}
         onClick={() => setShowZonePicker(!showZonePicker)}
       >
-        <MapPin className="h-4 w-4" style={{ color: '#4a4aa6' }} />
-        <span className="text-xs flex-1 text-left" style={{ color: '#ffffff' }}>
+        <MapPin className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} />
+        <span className="text-xs flex-1 text-left" style={{ color: 'var(--qp-ink)' }}>
           {currentZone ? `${currentZone.nameMs}, ${currentZone.stateMs}` : prayerZone}
         </span>
-        <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: 'rgba(74,74,166,0.15)', color: '#4a4aa6' }}>JAKIM</span>
-        <ChevronDown className="h-3.5 w-3.5" style={{ color: 'rgba(204,204,204,0.5)', transform: showZonePicker ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+        <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)' }}>JAKIM</span>
+        <ChevronDown className="h-3.5 w-3.5" style={{ color: 'var(--qp-ink-secondary)', transform: showZonePicker ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
       </button>
 
       {/* Zone Picker Dropdown */}
@@ -40,7 +40,7 @@ export function PrayerTimesView() {
         {showZonePicker && (
           <motion.div
             className="mb-4 rounded-xl overflow-hidden max-h-64 overflow-y-auto"
-            style={{ background: 'rgba(42,42,106,0.8)', border: '1px solid rgba(74,74,166,0.2)' }}
+            style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-accent-border)' }}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -48,21 +48,21 @@ export function PrayerTimesView() {
           >
             {Object.entries(zonesByState).map(([state, stateZones]) => (
               <div key={state}>
-                <div className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: '#4a4aa6', background: 'rgba(74,74,166,0.1)' }}>
+                <div className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--qp-accent)', background: 'var(--qp-accent-bg)' }}>
                   {state}
                 </div>
                 {stateZones.map(zone => (
                   <button
                     key={zone.code}
-                    className="w-full flex items-center justify-between px-3 py-2 text-xs transition-colors hover:bg-[rgba(74,74,166,0.1)]"
+                    className="w-full flex items-center justify-between px-3 py-2 text-xs transition-colors hover:bg-[var(--qp-accent-bg)]"
                     style={{
-                      color: zone.code === prayerZone ? '#4a4aa6' : '#ffffff',
-                      background: zone.code === prayerZone ? 'rgba(74,74,166,0.15)' : 'transparent',
+                      color: zone.code === prayerZone ? 'var(--qp-accent)' : '#ffffff',
+                      background: zone.code === prayerZone ? 'var(--qp-accent-bg)' : 'transparent',
                     }}
                     onClick={() => { setPrayerZone(zone.code); setShowZonePicker(false) }}
                   >
                     <span>{zone.nameMs}</span>
-                    <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.4)' }}>{zone.code}</span>
+                    <span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>{zone.code}</span>
                   </button>
                 ))}
               </div>
@@ -76,8 +76,8 @@ export function PrayerTimesView() {
         <motion.div
           className="rounded-xl p-5 mb-4 relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, rgba(74,74,166,0.2), rgba(74,74,166,0.08))',
-            border: '1px solid rgba(74,74,166,0.3)',
+            background: 'linear-gradient(135deg, var(--qp-accent-bg), var(--qp-accent-bg))',
+            border: '1px solid var(--qp-accent-border)',
           }}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -85,20 +85,20 @@ export function PrayerTimesView() {
           <div className="absolute top-3 right-3 text-4xl opacity-20">
             {prayerList[currentPrayerIdx].icon}
           </div>
-          <div className="text-xs font-medium mb-1" style={{ color: '#4a4aa6' }}>
+          <div className="text-xs font-medium mb-1" style={{ color: 'var(--qp-accent)' }}>
             Solat Seterusnya
           </div>
-          <div className="text-2xl font-bold" style={{ color: '#ffffff' }}>
+          <div className="text-2xl font-bold" style={{ color: 'var(--qp-ink)' }}>
             {prayerList[currentPrayerIdx].nameMs}
           </div>
-          <div className="text-3xl font-bold mt-1" style={{ color: '#4a4aa6' }}>
+          <div className="text-3xl font-bold mt-1" style={{ color: 'var(--qp-accent)' }}>
             {prayerList[currentPrayerIdx].time}
           </div>
-          <div className="text-xs mt-2" style={{ color: 'rgba(204,204,204,0.6)' }}>
+          <div className="text-xs mt-2" style={{ color: 'var(--qp-ink-secondary)' }}>
             {currentPrayerIdx === 0 ? 'Segera' : 'Dalam masa terdekat'}
           </div>
           {livePrayers?.hijriDate && (
-            <div className="text-[10px] mt-1" style={{ color: 'rgba(212,175,55,0.6)' }}>
+            <div className="text-[10px] mt-1" style={{ color: 'var(--qp-gold-bg)' }}>
               📅 {livePrayers.hijriDate}
             </div>
           )}
@@ -114,8 +114,8 @@ export function PrayerTimesView() {
               key={prayer.name}
               className="flex items-center justify-between rounded-xl p-3.5"
               style={{
-                background: isCurrent ? 'rgba(74,74,166,0.15)' : 'rgba(42,42,106,0.3)',
-                border: isCurrent ? '1px solid rgba(74,74,166,0.3)' : '1px solid rgba(74,74,166,0.06)',
+                background: isCurrent ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
+                border: isCurrent ? '1px solid var(--qp-accent-bg)' : '1px solid var(--qp-accent-bg)',
               }}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
@@ -124,20 +124,20 @@ export function PrayerTimesView() {
               <div className="flex items-center gap-3">
                 <span className="text-xl">{prayer.icon}</span>
                 <div>
-                  <div className="text-sm font-medium" style={{ color: '#ffffff' }}>
+                  <div className="text-sm font-medium" style={{ color: 'var(--qp-ink)' }}>
                     {prayer.nameMs}
                   </div>
-                  <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>
+                  <div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>
                     {prayer.name}
                   </div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-lg font-bold" style={{ color: isCurrent ? '#4a4aa6' : '#ffffff' }}>
+                <div className="text-lg font-bold" style={{ color: isCurrent ? 'var(--qp-accent)' : '#ffffff' }}>
                   {loading ? '...' : prayer.time}
                 </div>
                 {isCurrent && (
-                  <div className="text-[9px] px-1.5 py-0.5 rounded-full inline-block" style={{ background: 'rgba(74,74,166,0.2)', color: '#4a4aa6' }}>
+                  <div className="text-[9px] px-1.5 py-0.5 rounded-full inline-block" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)' }}>
                     Seterusnya
                   </div>
                 )}
@@ -151,12 +151,12 @@ export function PrayerTimesView() {
       <AzanHealthCard />
 
       {/* ═══ Independent e-Solat Reference Attribution ═══ */}
-      <div className="mt-4 rounded-xl p-3" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.12)' }}>
+      <div className="mt-4 rounded-xl p-3" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-accent-border)' }}>
         <div className="flex items-center gap-2 mb-1.5">
-          <Shield className="h-3.5 w-3.5" style={{ color: '#a5b4fc' }} />
-          <span className="text-[11px] font-semibold" style={{ color: '#a5b4fc' }}>Rujukan Data e-Solat JAKIM (Inisiatif Bebas)</span>
+          <Shield className="h-3.5 w-3.5" style={{ color: 'var(--qp-accent)' }} />
+          <span className="text-[11px] font-semibold" style={{ color: 'var(--qp-accent)' }}>Rujukan Data e-Solat JAKIM (Inisiatif Bebas)</span>
         </div>
-        <p className="text-[10px] leading-relaxed" style={{ color: 'rgba(204,204,204,0.65)' }}>
+        <p className="text-[10px] leading-relaxed" style={{ color: 'var(--qp-ink-secondary)' }}>
           QuranPulse bukan aplikasi rasmi JAKIM. Jadual waktu solat merujuk zon rasmi e-Solat Malaysia dan hukum fiqh Mazhab Al-Syafi&apos;i. Rujuk pejabat mufti negeri untuk hukum rasmi.
         </p>
         <a href="https://www.e-solat.gov.my" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[10px] mt-1.5 font-semibold hover:underline" style={{ color: '#ecd078' }}>
@@ -165,14 +165,14 @@ export function PrayerTimesView() {
       </div>
 
       {/* ═══ Monthly Prayer Tracker ═══ */}
-      <div className="mt-3 rounded-xl p-3" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.08)' }}>
+      <div className="mt-3 rounded-xl p-3" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-accent-border)' }}>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] font-semibold" style={{ color: '#ffffff' }}>Penjejak Solat Bulanan</span>
-          <span className="text-[9px]" style={{ color: 'rgba(204,204,204,0.3)' }}>Solat tepat waktu</span>
+          <span className="text-[10px] font-semibold" style={{ color: 'var(--qp-ink)' }}>Penjejak Solat Bulanan</span>
+          <span className="text-[9px]" style={{ color: 'var(--qp-ink-muted)' }}>Solat tepat waktu</span>
         </div>
         <div className="grid grid-cols-7 gap-1">
           {['S', 'I', 'Z', 'A', 'M', 'I', '✓'].map((label, i) => (
-            <div key={`header-${i}`} className="text-center text-[10px] font-medium py-1" style={{ color: 'rgba(204,204,204,0.3)' }}>
+            <div key={`header-${i}`} className="text-center text-[10px] font-medium py-1" style={{ color: 'var(--qp-ink-muted)' }}>
               {i < 6 ? ['Sub', 'Syu', 'Zoh', 'Asr', 'Mag', 'Isy'][i] : ''}
             </div>
           ))}
@@ -187,7 +187,7 @@ export function PrayerTimesView() {
                     <div
                       key={prayerIdx}
                       className="w-1.5 h-1.5 rounded-full"
-                      style={{ background: filled ? 'rgba(74,74,166,0.5)' : 'rgba(74,74,166,0.1)' }}
+                      style={{ background: filled ? 'var(--qp-accent-bg)' : 'var(--qp-accent-bg)' }}
                     />
                   )
                 })}
@@ -198,7 +198,7 @@ export function PrayerTimesView() {
       </div>
 
       <div className="mt-3 text-center">
-        <p className="text-[10px]" style={{ color: 'rgba(204,204,204,0.25)' }}>
+        <p className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>
           Waktu solat berdasarkan zon JAKIM · Data dari e-solat.gov.my · Kemas kini automatik
         </p>
       </div>

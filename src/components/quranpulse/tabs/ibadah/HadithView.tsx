@@ -51,14 +51,14 @@ function getStatusColors(status: string): { bg: string; text: string; border: st
     return {
       bg: 'var(--qp-gold-soft)',
       text: 'var(--qp-gold)',
-      border: 'rgba(212, 175, 55, 0.35)',
+      border: 'var(--qp-gold-bg)',
     }
   }
   if (s.includes('dhaif') || s.includes('daif') || s.includes('maudhu')) {
     return {
-      bg: 'rgba(239, 68, 68, 0.14)',
-      text: '#ef4444',
-      border: 'rgba(239, 68, 68, 0.3)',
+      bg: 'var(--qp-rose-bg)',
+      text: 'var(--qp-rose)',
+      border: 'var(--qp-rose-bg)',
     }
   }
   return {
@@ -543,7 +543,7 @@ export function HadithView() {
               style={{
                 background: bookmarked ? 'var(--qp-gold-soft)' : 'var(--qp-surface-elevated)',
                 color: bookmarked ? 'var(--qp-gold)' : 'var(--qp-ink)',
-                border: `1px solid ${bookmarked ? 'rgba(212,175,55,0.4)' : 'var(--qp-border)'}`,
+                border: `1px solid ${bookmarked ? 'var(--qp-gold-bg)' : 'var(--qp-border)'}`,
               }}
             >
               <Bookmark className="h-4 w-4" fill={bookmarked ? 'currentColor' : 'none'} />
@@ -809,7 +809,7 @@ export function HadithView() {
         <div
           role="alert"
           className="mb-4 flex items-center justify-between rounded-xl p-3 text-xs"
-          style={{ background: 'rgba(239,68,68,0.12)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)' }}
+          style={{ background: 'var(--qp-rose-bg)', color: 'var(--qp-rose)', border: '1px solid var(--qp-rose-border)' }}
         >
           <span>{detailError}</span>
           <button type="button" aria-label="Tutup ralat" onClick={() => setDetailError(null)} className="p-1">
@@ -975,7 +975,7 @@ export function HadithView() {
             <div
               role="alert"
               className="mb-3 flex items-center justify-between rounded-xl p-3 text-xs"
-              style={{ background: 'rgba(239,68,68,0.12)', color: '#ef4444' }}
+              style={{ background: 'var(--qp-rose-bg)', color: 'var(--qp-rose)' }}
             >
               <span>{searchError}</span>
               <button

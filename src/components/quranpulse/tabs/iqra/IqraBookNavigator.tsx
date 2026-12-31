@@ -61,15 +61,15 @@ export function IqraBookNavigator({
             type="button"
             className="min-h-[40px] px-3 rounded-xl text-xs font-semibold"
             style={{
-              background: 'rgba(42,42,106,0.55)',
-              color: '#f8fafc',
-              border: '1px solid rgba(148,163,240,0.2)',
+              background: 'var(--qp-surface)',
+              color: 'var(--qp-ink)',
+              border: '1px solid var(--qp-border)',
             }}
             onClick={() => setShowCombined(false)}
           >
             ← Kembali ke Rak Buku
           </button>
-          <span className="text-xs font-bold" style={{ color: '#e5c158' }}>
+          <span className="text-xs font-bold" style={{ color: 'var(--qp-gold)' }}>
             Sukatan Penuh Iqra&apos; 1–6
           </span>
         </div>
@@ -83,8 +83,8 @@ export function IqraBookNavigator({
                 key={book.id}
                 className="rounded-2xl overflow-hidden"
                 style={{
-                  background: 'rgba(26,28,74,0.75)',
-                  border: `1px solid ${book.coverHex}55`,
+                  background: 'var(--qp-surface)',
+                  border: `1px solid color-mix(in srgb, ${book.coverHex} 38%, transparent)`,
                 }}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -109,17 +109,17 @@ export function IqraBookNavigator({
                 </div>
 
                 <div className="p-3.5 space-y-2.5">
-                  <p className="text-xs leading-relaxed" style={{ color: '#d7dff0' }}>
+                  <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-ink-secondary)' }}>
                     {book.focus}
                   </p>
 
-                  <div className="flex items-center justify-between text-[11px]" style={{ color: '#a6b2d0' }}>
+                  <div className="flex items-center justify-between text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>
                     <span>{book.pages} muka surat · Evaluasi ms {book.ebtaPage}</span>
                     <button
                       type="button"
                       onClick={() => handleBookTap(book.id)}
                       className="font-bold text-xs underline underline-offset-2"
-                      style={{ color: '#e5c158' }}
+                      style={{ color: 'var(--qp-gold)' }}
                     >
                       Buka {book.title} →
                     </button>
@@ -129,14 +129,14 @@ export function IqraBookNavigator({
                     <div
                       className="rounded-xl p-2.5 text-right"
                       style={{
-                        background: 'rgba(19,20,56,0.55)',
-                        border: '1px solid rgba(148,163,240,0.12)',
+                        background: 'var(--qp-surface-2)',
+                        border: '1px solid var(--qp-border)',
                       }}
                     >
-                      <p dir="rtl" className="font-arabic text-base text-white leading-loose">
+                      <p dir="rtl" className="font-arabic text-base leading-loose" style={{ color: 'var(--qp-ink)' }}>
                         {QURAN_VERSES_PER_BOOK[book.id][0].verse}
                       </p>
-                      <p className="text-[10px] text-left mt-1" style={{ color: '#a6b2d0' }}>
+                      <p className="text-[10px] text-left mt-1" style={{ color: 'var(--qp-ink-muted)' }}>
                         {QURAN_VERSES_PER_BOOK[book.id][0].surah}
                       </p>
                     </div>
@@ -191,8 +191,8 @@ export function IqraBookNavigator({
       {/* Section Header + Actions */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <BookOpen className="h-4 w-4 shrink-0" style={{ color: '#e5c158' }} />
-          <h3 className="text-xs font-bold text-white truncate">
+          <BookOpen className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold)' }} />
+          <h3 className="text-xs font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
             Siri Buku Iqra&apos; 1–6<span className="hidden sm:inline"> (Rasm Uthmani)</span>
           </h3>
         </div>
@@ -203,9 +203,9 @@ export function IqraBookNavigator({
               onClick={onOpenProgressCard}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-xl text-[11px] font-semibold whitespace-nowrap"
               style={{
-                background: 'rgba(229,193,88,0.18)',
-                color: '#FDE68A',
-                border: '1px solid rgba(229,193,88,0.38)',
+                background: 'var(--qp-gold-bg)',
+                color: 'var(--qp-gold)',
+                border: '1px solid var(--qp-gold-border)',
               }}
             >
               <ClipboardList className="h-3.5 w-3.5" />
@@ -217,9 +217,9 @@ export function IqraBookNavigator({
             onClick={() => setShowCombined(true)}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-xl text-[11px] font-semibold whitespace-nowrap"
             style={{
-              background: 'rgba(42,42,106,0.6)',
-              color: '#CBD5E1',
-              border: '1px solid rgba(148,163,240,0.2)',
+              background: 'var(--qp-surface)',
+              color: 'var(--qp-ink-secondary)',
+              border: '1px solid var(--qp-border)',
             }}
           >
             <Layers className="h-3.5 w-3.5" />
@@ -289,10 +289,10 @@ export function IqraBookNavigator({
                 {/* Book Cover Details */}
                 <div className="p-3 flex-1 flex flex-col justify-between gap-2">
                   <div>
-                    <div className="text-xs font-bold text-white leading-snug">
+                    <div className="text-xs font-bold leading-snug" style={{ color: 'var(--qp-ink)' }}>
                       {book.subtitle}
                     </div>
-                    <div className="text-[10px] mt-1 tabular-nums" style={{ color: '#a6b2d0' }}>
+                    <div className="text-[10px] mt-1 tabular-nums" style={{ color: 'var(--qp-ink-muted)' }}>
                       {book.level} · {doneCount}/{book.pages} ms
                     </div>
                   </div>
@@ -300,29 +300,29 @@ export function IqraBookNavigator({
                   <div className="space-y-1.5">
                     <div
                       className="h-1.5 rounded-full overflow-hidden"
-                      style={{ background: 'rgba(148,163,240,0.18)' }}
+                      style={{ background: 'var(--qp-surface-2)' }}
                     >
                       <div
                         className="h-full rounded-full transition-all"
                         style={{
                           width: `${Math.max(prog > 0 ? 6 : 0, prog)}%`,
-                          background: passedEbta ? '#22C55E' : book.coverHex,
+                          background: passedEbta ? 'var(--qp-emerald)' : book.coverHex,
                         }}
                       />
                     </div>
 
                     <div className="flex items-center justify-between text-[10px]">
                       {passedEbta ? (
-                        <span className="inline-flex items-center gap-1 font-bold text-emerald-300">
+                        <span className="inline-flex items-center gap-1 font-bold" style={{ color: 'var(--qp-emerald)' }}>
                           <CheckCircle2 className="h-3 w-3" />
                           Lulus EBTA
                         </span>
                       ) : (
-                        <span className="font-semibold" style={{ color: '#cbd5e1' }}>
+                        <span className="font-semibold" style={{ color: 'var(--qp-ink-secondary)' }}>
                           {prog > 0 ? `${prog}% selesai` : 'Mula baca'}
                         </span>
                       )}
-                      <ChevronRight className="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                      <ChevronRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" style={{ color: 'var(--qp-ink-muted)' }} />
                     </div>
                   </div>
                 </div>
@@ -334,9 +334,9 @@ export function IqraBookNavigator({
                 onClick={(e) => handleOpenEbta(book.id, book.ebtaPage, e)}
                 className="w-full px-3 py-2 text-[10px] font-semibold flex items-center justify-between transition-colors"
                 style={{
-                  background: 'rgba(15,17,48,0.65)',
-                  borderTop: '1px solid rgba(148,163,240,0.14)',
-                  color: passedEbta ? '#86EFAC' : '#FDE68A',
+                  background: 'var(--qp-surface-2)',
+                  borderTop: '1px solid var(--qp-border)',
+                  color: passedEbta ? 'var(--qp-emerald)' : 'var(--qp-gold)',
                 }}
               >
                 <span className="inline-flex items-center gap-1">

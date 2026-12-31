@@ -3,15 +3,19 @@
 import React from 'react'
 
 /**
- * Custom radial 4-arch & 8-point geometric emblem inspired by Qaasid ("One Ummah")
- * fused with Nusantara 10-point masjid star geometry.
+ * Signature QuranPulse "Nadi Wahyu" (Sacred Pulse-Wave) Emblem.
+ * Fuses an 8-point Nusantara Rub el Hizb octagram, an open Mushaf cradle,
+ * and a 5-bar harmonic acoustic tilawah pulse-wave with a brushed gold center peak
+ * and terracotta heartbeat jewel. Adapts seamlessly to all 4 themes.
  */
 export function QuranPulseEmblem({
   size = 34,
   className = '',
+  animated = false,
 }: {
   size?: number
   className?: string
+  animated?: boolean
 }) {
   return (
     <svg
@@ -22,60 +26,97 @@ export function QuranPulseEmblem({
       aria-hidden="true"
       className={className}
     >
-      {/* Subtle 8-point geometric outer frame */}
+      {/* 8-point Rub el Hizb Nusantara octagram frame */}
       <rect
-        x="8"
-        y="8"
-        width="32"
-        height="32"
-        rx="8"
+        x="8.5"
+        y="8.5"
+        width="31"
+        height="31"
+        rx="7.5"
+        fill="currentColor"
+        fillOpacity="0.06"
         stroke="currentColor"
-        strokeOpacity="0.22"
-        strokeWidth="1.4"
+        strokeOpacity="0.28"
+        strokeWidth="1.5"
       />
       <rect
-        x="8"
-        y="8"
-        width="32"
-        height="32"
-        rx="8"
+        x="8.5"
+        y="8.5"
+        width="31"
+        height="31"
+        rx="7.5"
         transform="rotate(45 24 24)"
+        fill="currentColor"
+        fillOpacity="0.04"
         stroke="currentColor"
-        strokeOpacity="0.22"
-        strokeWidth="1.4"
+        strokeOpacity="0.28"
+        strokeWidth="1.5"
       />
-      {/* 4 radial unity arches (inspired by Qaasid's radial unity mark) */}
+
+      {/* Open Mushaf wings cradling the acoustic wave */}
       <path
-        d="M17.5 13.5C19.5 17 22 18.5 24 18.5C26 18.5 28.5 17 30.5 13.5"
+        d="M12.5 32C16.2 30 20.5 30.6 24 33.8C27.5 30.6 31.8 30 35.5 32"
         stroke="currentColor"
-        strokeWidth="2.4"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* 5-bar harmonic tilawah pulse-wave (outer bars theme ink, center peak brushed gold) */}
+      <line
+        x1="13.5"
+        y1="21.5"
+        x2="13.5"
+        y2="26.5"
+        stroke="currentColor"
+        strokeOpacity="0.72"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        className={animated ? 'animate-pulse' : undefined}
+      />
+      <line
+        x1="18.75"
+        y1="17.5"
+        x2="18.75"
+        y2="28"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        className={animated ? 'animate-pulse' : undefined}
+      />
+      <line
+        x1="24"
+        y1="13.5"
+        x2="24"
+        y2="29.5"
+        stroke="var(--qp-gold-solid, #E2B34E)"
+        strokeWidth="2.9"
         strokeLinecap="round"
       />
-      <path
-        d="M34.5 17.5C31 19.5 29.5 22 29.5 24C29.5 26 31 28.5 34.5 30.5"
+      <line
+        x1="29.25"
+        y1="17.5"
+        x2="29.25"
+        y2="28"
         stroke="currentColor"
-        strokeWidth="2.4"
+        strokeWidth="2.6"
         strokeLinecap="round"
+        className={animated ? 'animate-pulse' : undefined}
       />
-      <path
-        d="M30.5 34.5C28.5 31 26 29.5 24 29.5C22 29.5 19.5 31 17.5 34.5"
+      <line
+        x1="34.5"
+        y1="21.5"
+        x2="34.5"
+        y2="26.5"
         stroke="currentColor"
-        strokeWidth="2.4"
+        strokeOpacity="0.72"
+        strokeWidth="2.5"
         strokeLinecap="round"
+        className={animated ? 'animate-pulse' : undefined}
       />
-      <path
-        d="M13.5 30.5C17 28.5 18.5 26 18.5 24C18.5 22 17 19.5 13.5 17.5"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      {/* Four cardinal dots representing community & prayer */}
-      <circle cx="24" cy="11.5" r="2.1" fill="var(--qp-terracotta, #F26430)" />
-      <circle cx="36.5" cy="24" r="2.1" fill="currentColor" />
-      <circle cx="24" cy="36.5" r="2.1" fill="currentColor" />
-      <circle cx="11.5" cy="24" r="2.1" fill="currentColor" />
-      {/* Center brushed gold star core */}
-      <circle cx="24" cy="24" r="2.8" fill="var(--qp-gold-solid, #E2B34E)" />
+
+      {/* Terracotta heartbeat crown dot above the peak wave */}
+      <circle cx="24" cy="9" r="2.2" fill="var(--qp-terracotta, #F26430)" />
     </svg>
   )
 }

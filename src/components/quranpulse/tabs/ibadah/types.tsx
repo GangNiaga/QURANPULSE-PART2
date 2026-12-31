@@ -1,10 +1,22 @@
+import { Sunrise, Sunset, MoonStar } from 'lucide-react'
 import {
-  Clock, Compass, CircleDot, Calendar, BookOpen, Moon, Sunrise, Sunset,
-  MoonStar, CheckSquare, Sparkles, HeartHandshake, Heart, Navigation, CalendarCheck,
-} from 'lucide-react'
+  QpPrayerIcon,
+  QpTahlilIcon,
+  QpMusafirIcon,
+  QpQadhaIcon,
+  QpWakafIcon,
+  QpTrackerIcon,
+  QpAmalanIcon,
+  QpQiblaIcon,
+  QpTasbihIcon,
+  QpCalendarIcon,
+  QpHadithIcon,
+  QpKhutbahIcon,
+} from '@/components/quranpulse/icons/QuranPulseIcons'
 import type { PrayerTimes, JakimZone, KhutbahEntry, IslamicCalendarEntry, HijriDate } from '@/lib/jakim-service'
 
 export type IbadahView =
+  | 'hub'
   | 'prayer'
   | 'tracker'
   | 'amalan'
@@ -19,18 +31,18 @@ export type IbadahView =
   | 'khutbah'
 
 export const SUB_TABS: { key: IbadahView; label: string; icon: React.ReactNode }[] = [
-  { key: 'prayer', label: 'Solat', icon: <Clock className="h-3.5 w-3.5" /> },
-  { key: 'tahlil', label: 'Tahlil & Arwah', icon: <Heart className="h-3.5 w-3.5" /> },
-  { key: 'musafir', label: 'Musafir', icon: <Navigation className="h-3.5 w-3.5" /> },
-  { key: 'qadha', label: 'Qadha Puasa', icon: <CalendarCheck className="h-3.5 w-3.5" /> },
-  { key: 'wakaf', label: 'Wakaf & Infak', icon: <HeartHandshake className="h-3.5 w-3.5" /> },
-  { key: 'tracker', label: 'Rekod', icon: <CheckSquare className="h-3.5 w-3.5" /> },
-  { key: 'amalan', label: 'Amalan', icon: <Sparkles className="h-3.5 w-3.5" /> },
-  { key: 'qibla', label: 'Kiblat', icon: <Compass className="h-3.5 w-3.5" /> },
-  { key: 'tasbih', label: 'Tasbih', icon: <CircleDot className="h-3.5 w-3.5" /> },
-  { key: 'kalendar', label: 'Kalendar', icon: <Calendar className="h-3.5 w-3.5" /> },
-  { key: 'hadith', label: 'Hadis', icon: <BookOpen className="h-3.5 w-3.5" /> },
-  { key: 'khutbah', label: 'e-Khutbah', icon: <Moon className="h-3.5 w-3.5" /> },
+  { key: 'prayer', label: 'Solat', icon: <QpPrayerIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'tahlil', label: 'Tahlil & Arwah', icon: <QpTahlilIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'musafir', label: 'Musafir', icon: <QpMusafirIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'qadha', label: 'Qadha Puasa', icon: <QpQadhaIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'wakaf', label: 'Wakaf & Infak', icon: <QpWakafIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'tracker', label: 'Rekod', icon: <QpTrackerIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'amalan', label: 'Amalan', icon: <QpAmalanIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'qibla', label: 'Kiblat', icon: <QpQiblaIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'tasbih', label: 'Tasbih', icon: <QpTasbihIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'kalendar', label: 'Kalendar', icon: <QpCalendarIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'hadith', label: 'Hadis', icon: <QpHadithIcon size={15} className="h-3.5 w-3.5" /> },
+  { key: 'khutbah', label: 'e-Khutbah', icon: <QpKhutbahIcon size={15} className="h-3.5 w-3.5" /> },
 ]
 
 // Re-export types from jakim-service for convenience
@@ -126,7 +138,7 @@ export const DHIKR_CATEGORIES: DhikrCategory[] = [
   {
     id: 'general',
     name: 'Umum',
-    icon: <CircleDot className="h-4 w-4" />,
+    icon: <QpTasbihIcon size={16} className="h-4 w-4" />,
     items: [
       { arabic: 'سُبْحَانَ اللهِ', malay: 'Subhanallah', meaning: 'Maha Suci Allah', target: 33 },
       { arabic: 'الْحَمْدُ لِلَّهِ', malay: 'Alhamdulillah', meaning: 'Segala puji bagi Allah', target: 33 },

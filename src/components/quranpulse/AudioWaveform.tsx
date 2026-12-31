@@ -53,8 +53,8 @@ export function AudioWaveform({
   loading = false,
   bars = 5,
   size = 'sm',
-  color = 'var(--qp-gold, #e5c158)',
-  mutedColor = 'rgba(165, 180, 252, 0.28)',
+  color = 'var(--qp-gold)',
+  mutedColor = 'var(--qp-border-strong)',
   speed = 1.0,
   seed = 'quranpulse',
   progress,
@@ -138,7 +138,7 @@ const ROUNDED_MAP: Record<NonNullable<AudioPulseRingProps['rounded']>, string> =
  */
 export function AudioPulseRing({
   active,
-  color = 'rgba(229, 193, 88, 0.72)',
+  color = 'var(--qp-gold)',
   speed = 1.0,
   rounded = 'full',
   subtle = false,

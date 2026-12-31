@@ -29,24 +29,24 @@ export function QuranSearchResults({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       className="mb-3 rounded-xl overflow-hidden"
-      style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.15)' }}
+      style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-accent-border)' }}
     >
-      <div className="flex items-center justify-between px-3 py-2" style={{ borderBottom: '1px solid rgba(74,74,166,0.1)' }}>
-        <span className="text-xs font-medium" style={{ color: '#4a4aa6' }}>
+      <div className="flex items-center justify-between px-3 py-2" style={{ borderBottom: '1px solid var(--qp-accent-border)' }}>
+        <span className="text-xs font-medium" style={{ color: 'var(--qp-accent)' }}>
           {isSearching ? 'Mencari...' : `${searchResults.length} keputusan`}
         </span>
         <button onClick={() => setShowSearch(false)}>
-          <X className="h-3.5 w-3.5" style={{ color: 'rgba(204,204,204,0.4)' }} />
+          <X className="h-3.5 w-3.5" style={{ color: 'var(--qp-ink-muted)' }} />
         </button>
       </div>
       <div className="max-h-[70vh] overflow-y-auto qp-scroll">
         {isSearching ? (
           <div className="flex items-center justify-center py-6">
-            <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#4a4aa6' }} />
+            <Loader2 className="h-5 w-5 animate-spin" style={{ color: 'var(--qp-accent)' }} />
           </div>
         ) : searchResults.length === 0 ? (
           <div className="text-center py-6">
-            <p className="text-xs" style={{ color: 'rgba(204,204,204,0.4)' }}>Tiada keputusan ditemui</p>
+            <p className="text-xs" style={{ color: 'var(--qp-ink-muted)' }}>Tiada keputusan ditemui</p>
           </div>
         ) : (
           searchResults.map((result, i) => (
@@ -60,12 +60,12 @@ export function QuranSearchResults({
                 setSearchQuery('')
               }}
             >
-              <div className="flex-shrink-0 h-6 w-6 rounded flex items-center justify-center text-[10px] font-bold mt-0.5" style={{ background: 'rgba(74,74,166,0.15)', color: '#4a4aa6' }}>
+              <div className="flex-shrink-0 h-6 w-6 rounded flex items-center justify-center text-[10px] font-bold mt-0.5" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)' }}>
                 {result.type === 'surah' ? result.surahId : result.verseNumber}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-medium" style={{ color: '#ffffff' }}>{result.surahNameMs}</div>
-                <p className="text-[11px] line-clamp-2 mt-0.5" style={{ color: 'rgba(204,204,204,0.5)' }}>{result.text}</p>
+                <div className="text-xs font-medium" style={{ color: 'var(--qp-ink)' }}>{result.surahNameMs}</div>
+                <p className="text-[11px] line-clamp-2 mt-0.5" style={{ color: 'var(--qp-ink-secondary)' }}>{result.text}</p>
               </div>
             </button>
           ))

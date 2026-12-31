@@ -117,7 +117,7 @@ export function PWAInstallButton() {
 
         {showIOSGuide && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--qp-modal-backdrop)] p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="ios-install-title"
@@ -197,7 +197,7 @@ export function OfflineIndicator() {
       role="status"
       aria-live="polite"
       className="fixed top-2 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium shadow-lg"
-      style={{ background: '#92400e', color: '#ffffff' }}
+      style={{ background: '#92400e', color: '#fffbeb' }}
     >
       <WifiOff className="h-4 w-4" aria-hidden="true" />
       <span>Mod Luar Talian — Data simpanan peranti digunakan</span>

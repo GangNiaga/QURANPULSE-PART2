@@ -5,6 +5,12 @@ import { useShallow } from 'zustand/react/shallow'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { DHIKR_CATEGORIES } from './types'
 
+const VIBRATION_PATTERNS = {
+  short: 10,
+  medium: 30,
+  long: 60,
+} as const
+
 export function useTasbih() {
   const {
     tasbihCount, tasbihTarget, tasbihTotal,
@@ -56,12 +62,6 @@ export function useTasbih() {
     }
   }, [selectedDhikr, activeCategory, dhikrList, setTasbihTarget])
 
-  const vibrationPatterns = {
-    short: 10,
-    medium: 30,
-    long: 60,
-  }
-
   const playTapSound = useCallback(() => {
     if (!tasbihSound) return
     try {
@@ -103,7 +103,7 @@ export function useTasbih() {
   const handleTap = useCallback(() => {
     incrementTasbih()
     if (tasbihVibration && navigator.vibrate) {
-      navigator.vibrate(vibrationPatterns[tasbihVibrationPattern])
+      navigator.vibrate(VIBRATION_PATTERNS[tasbihVibrationPattern])
     }
     playTapSound()
 
@@ -123,7 +123,7 @@ export function useTasbih() {
         category: activeCategory,
       })
     }
-  }, [tasbihCount, tasbihTarget, tasbihVibration, tasbihVibrationPattern, tasbihSound, selectedDhikr, activeCategory, dhikrList, incrementTasbih, addXp, addTasbihSession, playTapSound, playCompleteSound, vibrationPatterns])
+  }, [tasbihCount, tasbihTarget, tasbihVibration, tasbihVibrationPattern, selectedDhikr, activeCategory, dhikrList, incrementTasbih, addXp, addTasbihSession, playTapSound, playCompleteSound])
 
   // Today's sessions
   const todayStart = new Date()
@@ -160,7 +160,7 @@ export function useTasbih() {
     // Computed
     progress, isComplete,
     dhikrList,
-    vibrationPatterns,
+    vibrationPatterns: VIBRATION_PATTERNS,
     // Handlers
     handleTap,
     handleCategoryChange,

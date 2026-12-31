@@ -4,7 +4,6 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import {
   Send,
-  Bot,
   User,
   Trash2,
   Volume2,
@@ -28,7 +27,10 @@ import {
   FileAudio,
   Search,
   Cpu,
+  ChevronDown,
+  SlidersHorizontal,
 } from 'lucide-react'
+import { QpUstazAiIcon } from '@/components/quranpulse/icons/QuranPulseIcons'
 import { useShallow } from 'zustand/react/shallow'
 import {
   useQuranPulseStore,
@@ -41,6 +43,7 @@ import {
 } from '@/lib/edge-ai'
 import { runHybridEdgeAssistant } from '@/lib/litert-bridge'
 import type { WebMcpSubmitEvent } from '@/types/webmcp'
+import { MobileBottomSheet } from '@/components/quranpulse/MobileBottomSheet'
 import { LiveVoicePanel } from './ustaz/LiveVoicePanel'
 import { LiveTranslatePanel } from './ustaz/LiveTranslatePanel'
 import { AudioTranscribePanel } from './ustaz/AudioTranscribePanel'
@@ -162,6 +165,8 @@ export function UstazAITab() {
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [savedToJournalId, setSavedToJournalId] = useState<string | null>(null)
+  const [showPersonaSheet, setShowPersonaSheet] = useState(false)
+  const [showToolsSheet, setShowToolsSheet] = useState(false)
 
   // Journal form state
   const [journalVerseRef, setJournalVerseRef] = useState('')
@@ -504,17 +509,80 @@ export function UstazAITab() {
       ? SUGGESTION_CHIPS.slice(0, 6)
       : SUGGESTION_CHIPS.filter((c) => c.topic === topicFilter)
 
+  const activePersonaMeta = PERSONAS.find((p) => p.id === activePersona) || PERSONAS[0]
+  const activeTierMeta = MODEL_TIERS.find((t) => t.id === modelTier) || MODEL_TIERS[1]
+  const activeModeMeta = SUB_MODES.find((m) => m.id === viewMode) || SUB_MODES[0]
+
   return (
     <div className="flex flex-1 flex-col min-h-0 overflow-hidden">
-      {/* Header & Mobile-First 6-Mode Bar */}
+      {/* MOBILE COMPACT 1-ROW HEADER (< lg) — Saves ~175px so ~80% of phone screen belongs to chat */}
       <div
-        className="px-4 sm:px-6 pt-3 pb-2.5 space-y-2.5 shrink-0"
+        className="flex lg:hidden items-center justify-between gap-1.5 px-3 py-1.5 shrink-0"
+        style={{ borderBottom: '1px solid var(--qp-border)', background: 'var(--qp-canvas)' }}
+      >
+        <button
+          type="button"
+          onClick={() => setShowPersonaSheet(true)}
+          aria-label={`Tukar persona atau tahap AI (kini ${activePersonaMeta.label}, ${activeTierMeta.label})`}
+          className="min-h-[44px] min-w-0 flex-1 rounded-xl px-2.5 inline-flex items-center justify-between gap-1.5 text-left qp-touch"
+          style={{
+            background: 'var(--qp-surface)',
+            border: '1px solid var(--qp-border)',
+          }}
+        >
+          <span className="min-w-0">
+            <span className="block text-xs font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
+              {activePersonaMeta.label}
+            </span>
+            <span className="block text-[10.5px] truncate" style={{ color: 'var(--qp-gold)' }}>
+              {activeTierMeta.label} · {edgePrivacyOnly ? 'Edge 0B' : webSearchEnabled ? 'Web Aktif' : 'Syafie'}
+            </span>
+          </span>
+          <ChevronDown className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-ink-muted)' }} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowToolsSheet(true)}
+          aria-label={`Pilih mod Ustaz AI (kini ${activeModeMeta.label})`}
+          className="min-h-[44px] px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 qp-touch"
+          style={{
+            background: 'var(--qp-gold-solid)',
+            color: 'var(--qp-gold-ink)',
+          }}
+        >
+          {activeModeMeta.icon}
+          <span>{activeModeMeta.label}</span>
+          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+
+        {viewMode === 'chat' && ustazChatHistory.length > 0 && (
+          <button
+            type="button"
+            onClick={clearUstazChatHistory}
+            className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center shrink-0 qp-touch"
+            style={{
+              background: 'var(--qp-rose-bg)',
+              color: 'var(--qp-rose)',
+              border: '1px solid var(--qp-rose-border)',
+            }}
+            aria-label="Padam sejarah perbualan"
+            title="Padam perbualan"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {/* DESKTOP EXPANDED HEADER (>= lg) */}
+      <div
+        className="hidden lg:block px-6 pt-3 pb-2.5 space-y-2.5 shrink-0"
         style={{ borderBottom: '1px solid var(--qp-border)', background: 'var(--qp-canvas)' }}
       >
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h1
-              className="text-base sm:text-lg font-bold flex items-center gap-1.5 truncate"
+              className="text-lg font-bold flex items-center gap-1.5 truncate"
               style={{ color: 'var(--qp-ink)' }}
             >
               <Sparkles className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
@@ -542,7 +610,7 @@ export function UstazAITab() {
           )}
         </div>
 
-        {/* Horizontal Touch-Friendly Mode Bar (min-h 44px, single-line labels) */}
+        {/* Horizontal Touch-Friendly Mode Bar */}
         <div
           role="tablist"
           aria-label="Mod Ustaz AI"
@@ -640,9 +708,9 @@ export function UstazAITab() {
         )}
       </div>
 
-      {/* Quiet JAKIM Disclaimer Strip */}
+      {/* Quiet JAKIM Disclaimer Strip (Desktop only — shown inside Persona Sheet on mobile) */}
       <div
-        className="px-4 sm:px-6 py-1.5 flex items-center gap-1.5 shrink-0"
+        className="hidden lg:flex px-6 py-1.5 items-center gap-1.5 shrink-0"
         style={{ background: 'var(--qp-gold-bg)', borderBottom: '1px solid var(--qp-border)' }}
       >
         <Shield className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
@@ -665,7 +733,7 @@ export function UstazAITab() {
                       border: '1px solid var(--qp-gold-border)',
                     }}
                   >
-                    <Bot className="h-7 w-7" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
+                    <QpUstazAiIcon size={28} className="h-7 w-7" style={{ color: 'var(--qp-gold)' }} active />
                   </div>
                   <h2 className="text-base font-bold" style={{ color: 'var(--qp-ink)' }}>
                     Assalamualaikum! Ada soalan hari ini?
@@ -734,7 +802,7 @@ export function UstazAITab() {
                         color: 'var(--qp-gold)',
                       }}
                     >
-                      <Bot className="h-4 w-4" aria-hidden="true" />
+                      <QpUstazAiIcon size={17} className="h-4 w-4" active />
                     </div>
                   )}
 
@@ -900,13 +968,14 @@ export function UstazAITab() {
 
           {/* Mobile-First Thumb-Zone Chat Composer */}
           <div
-            className="px-4 sm:px-6 py-2.5 shrink-0"
+            className="px-3 sm:px-6 py-2 shrink-0"
             style={{
               borderTop: '1px solid var(--qp-border)',
               background: 'var(--qp-canvas-subtle)',
             }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            {/* Desktop Quick Toggles (on mobile these live inside Persona & Settings Bottom Sheet) */}
+            <div className="hidden lg:flex flex-wrap items-center justify-between gap-2 mb-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
@@ -978,7 +1047,7 @@ export function UstazAITab() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Tanya soalan fiqh, tafsir ayat, atau hadis..."
-                className="flex-1 min-w-0 min-h-[44px] rounded-xl px-3.5 text-base sm:text-sm outline-none"
+                className="flex-1 min-w-0 min-h-[44px] rounded-xl px-3.5 text-base sm:text-sm"
                 style={{
                   background: 'var(--qp-surface)',
                   color: 'var(--qp-ink)',
@@ -1165,6 +1234,157 @@ export function UstazAITab() {
           </div>
         </div>
       )}
+
+      {/* MOBILE BOTTOM SHEET 1: Persona, Tahap Jawapan & Rujukan JAKIM */}
+      <MobileBottomSheet
+        open={showPersonaSheet}
+        onClose={() => setShowPersonaSheet(false)}
+        title="Persona & Tahap Ustaz AI"
+        subtitle="Laraskan gaya bimbingan, kelajuan & carian rasmi"
+        icon={<SlidersHorizontal className="h-5 w-5" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />}
+      >
+        <div className="space-y-2">
+          <div className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>
+            Pilih Persona Bimbingan
+          </div>
+          <div className="space-y-1.5">
+            {PERSONAS.map((persona) => {
+              const active = activePersona === persona.id
+              return (
+                <button
+                  key={persona.id}
+                  type="button"
+                  onClick={() => setActivePersona(persona.id)}
+                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl text-left flex items-center justify-between gap-2 qp-touch"
+                  style={{
+                    background: active ? 'var(--qp-accent-bg)' : 'var(--qp-surface-elevated)',
+                    border: `1px solid ${active ? 'var(--qp-border-strong)' : 'var(--qp-border)'}`,
+                  }}
+                >
+                  <div>
+                    <div className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>
+                      {persona.label}
+                    </div>
+                    <div className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>
+                      {persona.desc}
+                    </div>
+                  </div>
+                  {active && <Check className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>
+            Tahap Jawapan AI
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {MODEL_TIERS.map((tier) => {
+              const active = modelTier === tier.id
+              return (
+                <button
+                  key={tier.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setModelTier(tier.id)}
+                  className="min-h-[44px] rounded-xl text-xs font-semibold qp-touch"
+                  style={{
+                    background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface-elevated)',
+                    color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
+                    border: `1px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+                  }}
+                >
+                  {tier.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setWebSearchEnabled((prev) => !prev)}
+            disabled={edgePrivacyOnly}
+            className="min-h-[44px] px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 qp-touch"
+            style={{
+              background: webSearchEnabled && !edgePrivacyOnly ? 'var(--qp-emerald-bg)' : 'var(--qp-surface-elevated)',
+              color: webSearchEnabled && !edgePrivacyOnly ? 'var(--qp-emerald)' : 'var(--qp-ink)',
+              border: `1px solid ${webSearchEnabled && !edgePrivacyOnly ? 'var(--qp-emerald-border)' : 'var(--qp-border)'}`,
+            }}
+          >
+            <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{webSearchEnabled ? 'Web: Aktif' : 'Web: Tutup'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowPersonaSheet(false)
+              setViewMode('edge-studio')
+            }}
+            className="min-h-[44px] px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 qp-touch"
+            style={{
+              background: 'var(--qp-gold-bg)',
+              color: 'var(--qp-gold)',
+              border: '1px solid var(--qp-gold-border)',
+            }}
+          >
+            <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Edge AI ({enabledAgentSkills.length})</span>
+          </button>
+        </div>
+
+        <div
+          className="rounded-xl p-3 flex items-start gap-2 text-[11px] leading-relaxed"
+          style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)', color: 'var(--qp-ink-secondary)' }}
+        >
+          <Shield className="h-4 w-4 shrink-0 mt-0.5" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
+          <span>
+            Rujukan umum AI berasaskan Mazhab Syafie &amp; JAKIM. Sila rujuk pejabat mufti bertauliah untuk fatwa rasmi.
+          </span>
+        </div>
+      </MobileBottomSheet>
+
+      {/* MOBILE BOTTOM SHEET 2: 7 Alat Ustaz AI */}
+      <MobileBottomSheet
+        open={showToolsSheet}
+        onClose={() => setShowToolsSheet(false)}
+        title="Pilih Alat Ustaz AI"
+        subtitle="7 mod pintar untuk mengaji, terjemah & tadabbur"
+        icon={<Sparkles className="h-5 w-5" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />}
+      >
+        <div className="grid grid-cols-2 gap-2">
+          {SUB_MODES.map((mode) => {
+            const active = viewMode === mode.id
+            const label =
+              mode.id === 'journal' && tadabburJournal.length > 0
+                ? `${mode.label} (${tadabburJournal.length})`
+                : mode.label
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => {
+                  setViewMode(mode.id)
+                  setShowToolsSheet(false)
+                }}
+                className="min-h-[54px] px-3.5 py-2.5 rounded-xl text-left flex items-center gap-2.5 qp-touch"
+                style={{
+                  background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface-elevated)',
+                  color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink)',
+                  border: `1px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+                }}
+              >
+                <span className="shrink-0">{mode.icon}</span>
+                <span className="text-xs font-bold truncate">{label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </MobileBottomSheet>
     </div>
   )
 }

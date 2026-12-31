@@ -4,6 +4,7 @@ import next from 'next'
 import { WebSocketServer, type WebSocket } from 'ws'
 import { Modality, type LiveServerMessage } from '@google/genai'
 import { liveAi } from './src/lib/gemini'
+import { rateLimit } from './src/lib/rate-limit'
 
 const dev = process.env.NODE_ENV !== 'production'
 const hostname = process.env.HOSTNAME || '0.0.0.0'
@@ -302,6 +303,49 @@ async function attachGeminiLiveBridge(
 const app = next({ dev, hostname, port })
 const handle = app.getRequestHandler()
 
+const MAX_CONCURRENT_WS_PER_IP = 3
+const activeWsByIp = new Map<string, number>()
+
+function getClientIp(req: import('http').IncomingMessage): string {
+  const forwarded = req.headers['x-forwarded-for']
+  const firstForwarded = Array.isArray(forwarded)
+    ? forwarded[0]
+    : forwarded?.split(',')[0]
+  const realIp = Array.isArray(req.headers['x-real-ip'])
+    ? req.headers['x-real-ip'][0]
+    : req.headers['x-real-ip']
+  return (
+    firstForwarded?.trim() ||
+    realIp?.trim() ||
+    req.socket.remoteAddress ||
+    'unknown'
+  )
+}
+
+function isAllowedWsOrigin(req: import('http').IncomingMessage): boolean {
+  const origin = req.headers.origin
+  if (!origin) return true // Non-browser or same-origin tools without Origin header
+  try {
+    const originHost = new URL(origin).hostname.toLowerCase()
+    const rawHost =
+      (Array.isArray(req.headers['x-forwarded-host'])
+        ? req.headers['x-forwarded-host'][0]
+        : req.headers['x-forwarded-host']) ||
+      req.headers.host ||
+      ''
+    const expectedHost = rawHost.split(',')[0].trim().split(':')[0].toLowerCase()
+    if (expectedHost && originHost === expectedHost) return true
+    if (originHost === 'localhost' || originHost === '127.0.0.1') return true
+    if (process.env.APP_URL) {
+      const appHost = new URL(process.env.APP_URL).hostname.toLowerCase()
+      if (originHost === appHost) return true
+    }
+    return false
+  } catch {
+    return false
+  }
+}
+
 app.prepare().then(() => {
   const handleUpgrade = app.getUpgradeHandler()
   const server = createServer((req, res) => {
@@ -309,12 +353,48 @@ app.prepare().then(() => {
     void handle(req, res, parsedUrl)
   })
 
-  const wss = new WebSocketServer({ noServer: true })
+  const wss = new WebSocketServer({
+    noServer: true,
+    maxPayload: 256 * 1024, // 256KB max audio frame payload
+  })
 
   server.on('upgrade', (req, socket, head) => {
     const parsedUrl = parse(req.url || '/', true)
     if (parsedUrl.pathname === '/api/live-ws') {
+      if (!isAllowedWsOrigin(req)) {
+        socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
+        socket.destroy()
+        return
+      }
+
+      const clientIp = getClientIp(req)
+      const rl = rateLimit(`ws:${clientIp}`, 20, 60_000)
+      if (!rl.success) {
+        socket.write('HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n')
+        socket.destroy()
+        return
+      }
+
+      const currentActive = activeWsByIp.get(clientIp) || 0
+      if (currentActive >= MAX_CONCURRENT_WS_PER_IP) {
+        socket.write('HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n')
+        socket.destroy()
+        return
+      }
+
       wss.handleUpgrade(req, socket, head, (ws) => {
+        activeWsByIp.set(clientIp, (activeWsByIp.get(clientIp) || 0) + 1)
+        let released = false
+        const releaseSlot = () => {
+          if (released) return
+          released = true
+          const nextCount = (activeWsByIp.get(clientIp) || 1) - 1
+          if (nextCount <= 0) activeWsByIp.delete(clientIp)
+          else activeWsByIp.set(clientIp, nextCount)
+        }
+        ws.on('close', releaseSlot)
+        ws.on('error', releaseSlot)
+
         const searchIndex = (req.url || '').indexOf('?')
         const params = new URLSearchParams(
           searchIndex >= 0 ? (req.url || '').slice(searchIndex + 1) : ''

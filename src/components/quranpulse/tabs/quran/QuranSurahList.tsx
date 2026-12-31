@@ -43,10 +43,35 @@ export function QuranSurahList({
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold tabular-nums"
-                  style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)' }}
+                  className="relative flex h-11 w-11 shrink-0 items-center justify-center"
+                  aria-hidden="true"
                 >
-                  {surah.id}
+                  <svg
+                    viewBox="0 0 44 44"
+                    className="absolute inset-0 h-full w-full"
+                    fill="none"
+                  >
+                    <polygon
+                      points="22,2 39,12 39,32 22,42 5,32 5,12"
+                      fill="var(--qp-gold-bg)"
+                      stroke="var(--qp-gold-border)"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                    <polygon
+                      points="22,6 35.5,14 35.5,30 22,38 8.5,30 8.5,14"
+                      fill="none"
+                      stroke="var(--qp-gold)"
+                      strokeOpacity="0.28"
+                      strokeWidth="0.9"
+                    />
+                  </svg>
+                  <span
+                    className="relative z-10 text-xs font-bold tabular-nums"
+                    style={{ color: 'var(--qp-gold)' }}
+                  >
+                    {surah.id}
+                  </span>
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-semibold truncate" style={{ color: 'var(--qp-ink)' }}>
@@ -59,8 +84,9 @@ export function QuranSurahList({
                     <span>{surah.versesCount} ayat</span>
                     <span aria-hidden="true">·</span>
                     <span
-                      className="font-medium"
+                      className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold leading-none"
                       style={{
+                        background: surah.revelationType === 'Meccan' ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
                         color: surah.revelationType === 'Meccan' ? 'var(--qp-gold)' : 'var(--qp-accent)',
                       }}
                     >

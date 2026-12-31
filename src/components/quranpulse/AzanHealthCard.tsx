@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
+import { BESPOKE_3D_ASSETS } from '@/lib/mobile-cockpit'
 
 type NotificationPermState = 'default' | 'granted' | 'denied' | 'unsupported'
 
@@ -114,23 +115,34 @@ export function AzanHealthCard() {
       className="mt-4 qp-card rounded-2xl p-4 space-y-3"
       style={{ borderColor: isHealthy ? 'var(--qp-emerald-border)' : 'var(--qp-gold-border)' }}
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="space-y-0.5 min-w-0">
-          <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: isHealthy ? 'var(--qp-emerald)' : 'var(--qp-gold)' }}>
-            {isHealthy ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            ) : (
-              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            )}
-            <span>Kesihatan Azan &amp; Peringatan Waktu Solat</span>
+      <div className="flex flex-wrap items-start justify-between gap-2.5">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
+          <img
+            src={BESPOKE_3D_ASSETS.azan}
+            alt="Lambang Loceng Azan QuranPulse"
+            data-testid="azan-3d-emblem"
+            width={48}
+            height={48}
+            referrerPolicy="no-referrer"
+            className="h-12 w-12 shrink-0 object-contain drop-shadow-md"
+          />
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: isHealthy ? 'var(--qp-emerald)' : 'var(--qp-gold)' }}>
+              {isHealthy ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>Kesihatan Azan &amp; Peringatan Waktu Solat</span>
+            </div>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-ink-muted)' }}>
+              {permission === 'granted'
+                ? 'Notifikasi pelayar aktif. Uji bunyi peringatan untuk memastikan kelantangan peranti jelas.'
+                : permission === 'denied'
+                  ? 'Notifikasi disekat oleh pelayar. Aktifkan semula di Tetapan Tapak untuk menerima azan tepat waktu.'
+                  : 'Aktifkan notifikasi dan uji nada Azan Ringkas supaya peringatan solat tidak terlepas.'}
+            </p>
           </div>
-          <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-ink-muted)' }}>
-            {permission === 'granted'
-              ? 'Notifikasi pelayar aktif. Uji bunyi peringatan untuk memastikan kelantangan peranti jelas.'
-              : permission === 'denied'
-                ? 'Notifikasi disekat oleh pelayar. Aktifkan semula di Tetapan Tapak untuk menerima azan tepat waktu.'
-                : 'Aktifkan notifikasi dan uji nada Azan Ringkas supaya peringatan solat tidak terlepas.'}
-          </p>
         </div>
 
         <button

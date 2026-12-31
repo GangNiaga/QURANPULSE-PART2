@@ -68,19 +68,19 @@ export const SAJDA_AYAHS: Record<number, { ayahs: number[]; types: Record<number
 }
 
 export const TAJWID_COLORS: Record<string, string> = {
-  idgham: '#4a9eff',
-  ikhfa: '#4aff7a',
+  idgham: 'var(--qp-info)',
+  ikhfa: 'var(--qp-emerald)',
   iqlab: '#ff9a4a',
-  izhar: '#ff4a4a',
+  izhar: 'var(--qp-rose)',
   qalqalah: '#b44aff',
   mad: '#ffe04a',
 }
 
 export const HAFAZAN_LEVEL_COLORS: Record<HafazanLevel, string> = {
-  new: '#6a6ab6',
-  learning: '#d4af37',
-  review: '#4a9eff',
-  mastered: '#4aff7a',
+  new: 'var(--qp-ink-secondary)',
+  learning: 'var(--qp-gold)',
+  review: 'var(--qp-info)',
+  mastered: 'var(--qp-emerald)',
 }
 
 export const HAFAZAN_LEVEL_MS: Record<HafazanLevel, string> = {

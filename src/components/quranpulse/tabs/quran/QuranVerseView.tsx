@@ -195,26 +195,59 @@ export function QuranVerseView({
 
   return (
     <>
-      {/* Reader Header */}
-      <div className="flex items-center justify-between mb-2">
+      {/* Reader Header — Contextual Surah Info + Clear BM Toggle & Quick Audio Trigger */}
+      <div className="flex items-center justify-between gap-2 mb-2.5">
         <button
           type="button"
-          className="flex min-h-[44px] items-center gap-1 text-sm font-semibold px-2 -ml-2 rounded-xl"
+          className="flex min-h-[44px] items-center gap-1 text-sm font-semibold px-2 -ml-2 rounded-xl shrink-0 qp-touch"
           style={{ color: 'var(--qp-accent)' }}
           onClick={goBack}
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" /> Kembali
         </button>
-        <div className="text-center">
-          <div className="text-xs" style={{ color: 'var(--qp-ink-muted)' }}>Surah {selectedSurah}</div>
-          <div className="text-sm font-semibold" style={{ color: 'var(--qp-ink)' }}>{surahInfo?.nameMs}</div>
+        <div className="text-center min-w-0 flex-1">
+          <div className="text-[11px] font-medium truncate" style={{ color: 'var(--qp-ink-muted)' }}>
+            Surah {selectedSurah} · {surahInfo?.versesCount || verses.length} Ayat
+          </div>
+          <div className="text-sm font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
+            {surahInfo?.nameMs}
+          </div>
         </div>
-        <div className="flex gap-1">
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            data-testid="reader-bm-toggle"
+            aria-label={showTranslation ? 'Sembunyikan terjemahan Bahasa Melayu' : 'Tunjukkan terjemahan Bahasa Melayu'}
+            aria-pressed={showTranslation}
+            className="min-h-[38px] px-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition-colors qp-touch"
+            style={{
+              background: showTranslation ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
+              color: showTranslation ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
+              border: `1px solid ${showTranslation ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+            }}
+            onClick={() => setShowTranslation(!showTranslation)}
+          >
+            <span>BM</span>
+          </button>
+          <button
+            type="button"
+            aria-label={isPlaying ? 'Jeda bacaan surah' : 'Mainkan bacaan surah'}
+            aria-pressed={isPlaying}
+            className="qp-touch-target rounded-xl qp-touch"
+            style={{
+              background: isPlaying ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
+              color: isPlaying ? 'var(--qp-gold)' : 'var(--qp-accent)',
+              border: `1px solid ${isPlaying ? 'var(--qp-gold-border)' : 'var(--qp-accent-border)'}`,
+            }}
+            onClick={() => togglePlay(currentPlayingAyah || 1)}
+          >
+            {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+          </button>
           <button
             type="button"
             aria-label="Tukar mod perkataan demi perkataan"
             aria-pressed={showWordByWord}
-            className="qp-touch-target rounded-xl"
+            className="qp-touch-target rounded-xl qp-touch"
             style={{ background: 'var(--qp-accent-bg)' }}
             onClick={() => setShowWordByWord(!showWordByWord)}
           >
@@ -224,7 +257,7 @@ export function QuranVerseView({
             type="button"
             aria-label="Tunjuk warna tajwid"
             aria-pressed={showTajwid}
-            className="qp-touch-target rounded-xl"
+            className="qp-touch-target rounded-xl qp-touch"
             style={{ background: 'var(--qp-accent-bg)' }}
             onClick={() => setShowTajwid(!showTajwid)}
           >
@@ -232,19 +265,9 @@ export function QuranVerseView({
           </button>
           <button
             type="button"
-            aria-label={showTranslation ? 'Sembunyikan terjemahan' : 'Tunjukkan terjemahan'}
-            aria-pressed={showTranslation}
-            className="qp-touch-target rounded-xl"
-            style={{ background: 'var(--qp-accent-bg)' }}
-            onClick={() => setShowTranslation(!showTranslation)}
-          >
-            {showTranslation ? <EyeOff className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} aria-hidden="true" /> : <Eye className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
             aria-label={store.isSurahBookmarked(selectedSurah) ? 'Buang tanda surah ini' : 'Tanda surah ini'}
             aria-pressed={store.isSurahBookmarked(selectedSurah)}
-            className="qp-touch-target rounded-xl"
+            className="qp-touch-target rounded-xl qp-touch"
             style={{ background: 'var(--qp-accent-bg)' }}
             onClick={() => store.toggleSurahBookmark(selectedSurah)}
           >
@@ -372,20 +395,20 @@ export function QuranVerseView({
       {isLoadingVerses && (
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="rounded-xl p-4" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.08)' }}>
+            <div key={i} className="rounded-xl p-4" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-accent-border)' }}>
               <div className="flex items-start gap-3">
-                <div className="h-7 w-7 rounded-full animate-pulse" style={{ background: 'rgba(74,74,166,0.2)' }} />
+                <div className="h-7 w-7 rounded-full animate-pulse" style={{ background: 'var(--qp-accent-bg)' }} />
                 <div className="flex-1 space-y-2">
-                  <div className="h-6 w-3/4 animate-pulse rounded" style={{ background: 'rgba(74,74,166,0.15)' }} />
-                  <div className="h-4 w-full animate-pulse rounded" style={{ background: 'rgba(74,74,166,0.1)' }} />
-                  <div className="h-4 w-2/3 animate-pulse rounded" style={{ background: 'rgba(74,74,166,0.1)' }} />
+                  <div className="h-6 w-3/4 animate-pulse rounded" style={{ background: 'var(--qp-accent-bg)' }} />
+                  <div className="h-4 w-full animate-pulse rounded" style={{ background: 'var(--qp-accent-bg)' }} />
+                  <div className="h-4 w-2/3 animate-pulse rounded" style={{ background: 'var(--qp-accent-bg)' }} />
                 </div>
               </div>
             </div>
           ))}
           <div className="text-center py-2">
-            <Loader2 className="h-5 w-5 animate-spin mx-auto" style={{ color: '#4a4aa6' }} />
-            <p className="text-xs mt-2" style={{ color: 'rgba(204,204,204,0.4)' }}>Memuatkan ayat...</p>
+            <Loader2 className="h-5 w-5 animate-spin mx-auto" style={{ color: 'var(--qp-accent)' }} />
+            <p className="text-xs mt-2" style={{ color: 'var(--qp-ink-muted)' }}>Memuatkan ayat...</p>
           </div>
         </div>
       )}
@@ -393,11 +416,11 @@ export function QuranVerseView({
       {/* Error state */}
       {verseError && !isLoadingVerses && verses.length === 0 && (
         <div className="text-center py-8">
-          <AlertCircle className="h-10 w-10 mx-auto mb-3" style={{ color: 'rgba(74,74,166,0.3)' }} />
-          <p className="text-sm" style={{ color: 'rgba(204,204,204,0.5)' }}>Gagal memuatkan ayat</p>
+          <AlertCircle className="h-10 w-10 mx-auto mb-3" style={{ color: 'var(--qp-accent-bg)' }} />
+          <p className="text-sm" style={{ color: 'var(--qp-ink-secondary)' }}>Gagal memuatkan ayat</p>
           <button
             className="mt-2 px-4 py-2 rounded-xl text-xs"
-            style={{ background: 'rgba(74,74,166,0.15)', color: '#4a4aa6', border: '1px solid rgba(74,74,166,0.3)' }}
+            style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-accent-border)' }}
             onClick={() => fetchSurahFromApi(selectedSurah)}
           >
             Cuba Lagi
@@ -459,6 +482,19 @@ export function QuranVerseView({
                     <span className="text-[11px] font-semibold tabular-nums" style={{ color: 'var(--qp-ink-muted)' }}>
                       {selectedSurah}:{verse.verseNumber} · Juz {surahInfo?.juz[0] || '?'}
                     </span>
+
+                    {isPlayingAyah && (
+                      <span
+                        data-testid="active-playing-badge"
+                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+                        style={{
+                          background: 'var(--qp-gold-solid)',
+                          color: 'var(--qp-gold-ink)',
+                        }}
+                      >
+                        Sedang Dimainkan
+                      </span>
+                    )}
 
                     {isSajda && (
                       <span
@@ -668,11 +704,11 @@ export function QuranVerseView({
       {/* Empty state */}
       {!isLoadingVerses && verses.length === 0 && !verseError && (
         <div className="text-center py-12">
-          <BookOpen className="h-12 w-12 mx-auto mb-3" style={{ color: 'rgba(74,74,166,0.3)' }} />
-          <p className="text-sm" style={{ color: 'rgba(204,204,204,0.5)' }}>
+          <BookOpen className="h-12 w-12 mx-auto mb-3" style={{ color: 'var(--qp-accent-bg)' }} />
+          <p className="text-sm" style={{ color: 'var(--qp-ink-secondary)' }}>
             Ayat-ayat {surahInfo?.nameMs} akan dimuat turun...
           </p>
-          <p className="text-xs mt-1" style={{ color: 'rgba(204,204,204,0.3)' }}>
+          <p className="text-xs mt-1" style={{ color: 'var(--qp-ink-muted)' }}>
             {surahInfo?.versesCount} ayat · Juz {surahInfo?.juz.join(', ')}
           </p>
         </div>
@@ -897,13 +933,13 @@ export function QuranVerseView({
               className="pointer-events-auto max-w-3xl mx-auto rounded-2xl px-3.5 py-3 shadow-2xl space-y-2.5"
               style={{
                 background: 'var(--qp-surface-solid, #1e2154)',
-                border: '1px solid var(--qp-gold-border, rgba(229,193,88,0.45))',
+                border: '1px solid var(--qp-gold-border, var(--qp-gold-bg))',
               }}
             >
             {/* Top metadata + live waveform row */}
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 text-xs font-semibold truncate" style={{ color: 'var(--qp-ink, #f8fafc)' }}>
+                <div className="flex items-center gap-1.5 text-xs font-semibold truncate" style={{ color: 'var(--qp-ink, var(--qp-ink))' }}>
                   <span className="truncate">{surahInfo?.nameMs || `Surah ${selectedSurah}`}</span>
                   <span aria-hidden="true" style={{ color: 'var(--qp-ink-muted)' }}>·</span>
                   <span className="tabular-nums whitespace-nowrap" style={{ color: 'var(--qp-gold, #ecd078)' }}>
@@ -947,7 +983,7 @@ export function QuranVerseView({
                   bars={18}
                   size="md"
                   speed={playbackSpeed}
-                  color="#e5c158"
+                  color="var(--qp-gold)"
                   mutedColor="rgba(165, 180, 252, 0.28)"
                   seed={`player-${selectedSurah}-${currentPlayingAyah || 1}`}
                   progress={computeProgressRatio(audioCurrentTime, audioDuration)}
@@ -980,13 +1016,13 @@ export function QuranVerseView({
                   aria-label={isPlaying ? 'Jeda bacaan Al-Quran' : 'Mainkan bacaan Al-Quran'}
                   className="relative h-11 w-11 rounded-full flex items-center justify-center transition-transform active:scale-95 qp-touch"
                   style={{
-                    background: 'var(--qp-gold-solid, #e5c158)',
+                    background: 'var(--qp-gold-solid, var(--qp-gold))',
                     color: 'var(--qp-gold-ink, #111232)',
                   }}
                 >
                   <AudioPulseRing
                     active={isPlaying && !isAudioLoading}
-                    color="rgba(229, 193, 88, 0.85)"
+                    color="var(--qp-gold-bg)"
                     speed={playbackSpeed}
                     rounded="full"
                     testId="quran-player-pulse-ring"
@@ -1050,38 +1086,38 @@ export function QuranVerseView({
             <div className="absolute inset-0 bg-black/50" onClick={() => setShowAudioSettings(false)} />
             <motion.div
               className="relative w-full max-w-lg sm:max-w-xl md:max-w-2xl rounded-t-2xl p-4"
-              style={{ background: '#2a2a6a' }}
+              style={{ background: 'var(--qp-surface-elevated)' }}
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
             >
-              <h4 className="text-sm font-semibold mb-3" style={{ color: '#ffffff' }}>Tetapan Audio</h4>
+              <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--qp-ink)' }}>Tetapan Audio</h4>
               <div className="space-y-3">
                 <div>
-                  <div className="text-xs mb-1" style={{ color: 'rgba(204,204,204,0.5)' }}>Qari</div>
+                  <div className="text-xs mb-1" style={{ color: 'var(--qp-ink-secondary)' }}>Qari</div>
                   <div className="grid grid-cols-2 gap-2">
                     {RECITERS.map(r => (
                       <button
                         key={r.id}
                         className="py-2 px-3 rounded-lg text-xs text-left flex items-center gap-2"
                         style={{
-                          background: reciter === r.id ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.3)',
-                          color: reciter === r.id ? '#4a4aa6' : 'rgba(204,204,204,0.5)',
-                          border: `1px solid ${reciter === r.id ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.1)'}`,
+                          background: reciter === r.id ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
+                          color: reciter === r.id ? 'var(--qp-accent)' : 'var(--qp-ink-secondary)',
+                          border: `1px solid ${reciter === r.id ? 'var(--qp-accent-bg)' : 'var(--qp-accent-bg)'}`,
                         }}
                         onClick={() => setReciter(r.id)}
                       >
-                        <Volume2 className="h-3.5 w-3.5 flex-shrink-0" style={{ color: reciter === r.id ? '#4a4aa6' : 'rgba(204,204,204,0.3)' }} />
+                        <Volume2 className="h-3.5 w-3.5 flex-shrink-0" style={{ color: reciter === r.id ? 'var(--qp-accent)' : 'var(--qp-ink-muted)' }} />
                         <div className="flex flex-col">
                           <span className="font-medium">{r.nameMs}</span>
-                          <span className="text-[9px]" style={{ color: 'rgba(204,204,204,0.4)' }}>{r.name}</span>
+                          <span className="text-[9px]" style={{ color: 'var(--qp-ink-muted)' }}>{r.name}</span>
                         </div>
                       </button>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs mb-1" style={{ color: 'rgba(204,204,204,0.5)' }}>Kelajuan: {playbackSpeed}x</div>
+                  <div className="text-xs mb-1" style={{ color: 'var(--qp-ink-secondary)' }}>Kelajuan: {playbackSpeed}x</div>
                   <input
                     type="range"
                     min={0}
@@ -1092,16 +1128,16 @@ export function QuranVerseView({
                   />
                 </div>
                 <div>
-                  <div className="text-xs mb-1" style={{ color: 'rgba(204,204,204,0.5)' }}>Ulangan</div>
+                  <div className="text-xs mb-1" style={{ color: 'var(--qp-ink-secondary)' }}>Ulangan</div>
                   <div className="flex gap-2">
                     {(['none', 'single', 'surah', 'continuous'] as RepeatMode[]).map(mode => (
                       <button
                         key={mode}
                         className="flex-1 py-2 rounded-lg text-xs"
                         style={{
-                          background: repeatMode === mode ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.3)',
-                          color: repeatMode === mode ? '#4a4aa6' : 'rgba(204,204,204,0.5)',
-                          border: `1px solid ${repeatMode === mode ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.1)'}`,
+                          background: repeatMode === mode ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
+                          color: repeatMode === mode ? 'var(--qp-accent)' : 'var(--qp-ink-secondary)',
+                          border: `1px solid ${repeatMode === mode ? 'var(--qp-accent-bg)' : 'var(--qp-accent-bg)'}`,
                         }}
                         onClick={() => setRepeatMode(mode)}
                       >

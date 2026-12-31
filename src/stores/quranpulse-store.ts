@@ -75,6 +75,7 @@ type TasbihVibrationPattern = 'short' | 'medium' | 'long'
 
 export type AppTheme = 'dark' | 'sepia' | 'light' | 'contrast'
 export type IbadahSubTab =
+  | 'hub'
   | 'prayer'
   | 'tracker'
   | 'amalan'
@@ -284,9 +285,11 @@ interface QuranPulseState {
   khatamTargetDays: number
   setKhatamTargetDays: (days: number) => void
 
-  // Prayer Tracker + Mod Haid + Puasa Qada (Pillars-inspired)
+  // Prayer Tracker + Daily Ibaadah Checklist + Mod Haid + Puasa Qada
   prayerLogs: Record<string, Partial<Record<PrayerKey, boolean>>>
   togglePrayerLog: (dateKey: string, prayer: PrayerKey) => void
+  ibadahChecklistLogs: Record<string, string[]>
+  toggleIbadahChecklist: (dateKey: string, itemId: string) => void
   menstruationPause: boolean
   setMenstruationPause: (paused: boolean) => void
   qadaFastingOwed: number
@@ -701,7 +704,7 @@ export const useQuranPulseStore = create<QuranPulseState>()(
       // App Theme & Direct Navigation
       appTheme: 'dark',
       setAppTheme: (theme) => set({ appTheme: theme }),
-      ibadahView: 'prayer',
+      ibadahView: 'hub',
       setIbadahView: (view) => set({ ibadahView: view }),
       quranInitialMode: null,
       setQuranInitialMode: (mode) => set({ quranInitialMode: mode }),
@@ -723,7 +726,7 @@ export const useQuranPulseStore = create<QuranPulseState>()(
       khatamTargetDays: 30,
       setKhatamTargetDays: (days) => set({ khatamTargetDays: Math.max(1, days) }),
 
-      // Prayer Tracker + Mod Haid + Puasa Qada
+      // Prayer Tracker + Daily Ibaadah Checklist + Mod Haid + Puasa Qada
       prayerLogs: {},
       togglePrayerLog: (dateKey, prayer) =>
         set((state) => {
@@ -733,6 +736,19 @@ export const useQuranPulseStore = create<QuranPulseState>()(
             prayerLogs: {
               ...state.prayerLogs,
               [dateKey]: { ...dayLog, [prayer]: nextVal },
+            },
+          }
+        }),
+      ibadahChecklistLogs: {},
+      toggleIbadahChecklist: (dateKey, itemId) =>
+        set((state) => {
+          const current = state.ibadahChecklistLogs[dateKey] || []
+          const exists = current.includes(itemId)
+          const nextItems = exists ? current.filter((id) => id !== itemId) : [...current, itemId]
+          return {
+            ibadahChecklistLogs: {
+              ...state.ibadahChecklistLogs,
+              [dateKey]: nextItems,
             },
           }
         }),
@@ -1059,6 +1075,7 @@ export const useQuranPulseStore = create<QuranPulseState>()(
         appTheme: state.appTheme,
         khatamTargetDays: state.khatamTargetDays,
         prayerLogs: state.prayerLogs,
+        ibadahChecklistLogs: state.ibadahChecklistLogs,
         menstruationPause: state.menstruationPause,
         qadaFastingOwed: state.qadaFastingOwed,
         qadaFastingDone: state.qadaFastingDone,

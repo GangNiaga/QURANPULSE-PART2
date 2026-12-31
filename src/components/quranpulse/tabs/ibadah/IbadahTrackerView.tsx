@@ -87,14 +87,14 @@ export function IbadahTrackerView() {
       <div
         className="rounded-2xl p-4"
         style={{
-          background: 'linear-gradient(135deg, rgba(42,42,106,0.55), rgba(26,26,74,0.85))',
-          border: '1px solid rgba(212,175,55,0.22)',
+          background: 'linear-gradient(135deg, var(--qp-surface-elevated), var(--qp-surface-elevated))',
+          border: '1px solid var(--qp-gold-border)',
         }}
       >
         <div className="flex items-center justify-between mb-3">
           <div>
             <h3 className="text-sm font-bold text-white">Rekod Solat Harian</h3>
-            <p className="text-[11px]" style={{ color: 'rgba(204,204,204,0.55)' }}>
+            <p className="text-[11px]" style={{ color: 'var(--qp-ink-secondary)' }}>
               {menstruationPause
                 ? 'Mod Uzur / Haid aktif — rekod solat direhatkan tanpa hilang semangat'
                 : `${completedCount} / 5 solat ditanda hari ini`}
@@ -103,8 +103,8 @@ export function IbadahTrackerView() {
           <div
             className="px-2.5 py-1 rounded-full text-xs font-bold"
             style={{
-              background: completedCount === 5 ? 'rgba(34,197,94,0.18)' : 'rgba(212,175,55,0.15)',
-              color: completedCount === 5 ? '#4ade80' : '#d4af37',
+              background: completedCount === 5 ? 'var(--qp-emerald-bg)' : 'var(--qp-gold-bg)',
+              color: completedCount === 5 ? 'var(--qp-emerald)' : 'var(--qp-gold)',
             }}
           >
             {menstruationPause ? 'Rehat' : `${progressPct}%`}
@@ -112,14 +112,14 @@ export function IbadahTrackerView() {
         </div>
 
         {/* Progress Bar */}
-        <div className="h-2 rounded-full overflow-hidden mb-3" style={{ background: 'rgba(74,74,166,0.2)' }}>
+        <div className="h-2 rounded-full overflow-hidden mb-3" style={{ background: 'var(--qp-accent-bg)' }}>
           <div
             className="h-full rounded-full transition-all duration-300"
             style={{
               width: `${menstruationPause ? 100 : progressPct}%`,
               background: menstruationPause
                 ? 'linear-gradient(90deg, #ec4899, #a855f7)'
-                : 'linear-gradient(90deg, #4a4aa6, #d4af37)',
+                : 'linear-gradient(90deg, var(--qp-accent), var(--qp-gold))',
             }}
           />
         </div>
@@ -136,23 +136,23 @@ export function IbadahTrackerView() {
                 onClick={() => handleTogglePrayer(prayer.key)}
                 className="rounded-xl py-2.5 px-1 flex flex-col items-center gap-1 transition-all active:scale-95 disabled:opacity-45"
                 style={{
-                  background: done ? 'rgba(34,197,94,0.18)' : 'rgba(42,42,106,0.5)',
-                  border: `1px solid ${done ? 'rgba(34,197,94,0.45)' : 'rgba(74,74,166,0.2)'}`,
+                  background: done ? 'var(--qp-emerald-bg)' : 'var(--qp-surface-elevated)',
+                  border: `1px solid ${done ? 'var(--qp-emerald-bg)' : 'var(--qp-accent-bg)'}`,
                 }}
               >
                 <div
                   className="h-6 w-6 rounded-full flex items-center justify-center"
                   style={{
-                    background: done ? '#22c55e' : 'rgba(74,74,166,0.25)',
-                    color: done ? '#0d0d2e' : 'rgba(204,204,204,0.5)',
+                    background: done ? 'var(--qp-emerald)' : 'var(--qp-accent-bg)',
+                    color: done ? 'var(--qp-canvas)' : 'var(--qp-ink-secondary)',
                   }}
                 >
                   <Check className="h-3.5 w-3.5" />
                 </div>
-                <span className="text-[11px] font-semibold" style={{ color: done ? '#4ade80' : '#ffffff' }}>
+                <span className="text-[11px] font-semibold" style={{ color: done ? 'var(--qp-emerald)' : '#ffffff' }}>
                   {prayer.label}
                 </span>
-                <span className="text-[10px] font-arabic" style={{ color: 'rgba(204,204,204,0.45)' }}>
+                <span className="text-[10px] font-arabic" style={{ color: 'var(--qp-ink-muted)' }}>
                   {prayer.arabic}
                 </span>
               </button>
@@ -163,7 +163,7 @@ export function IbadahTrackerView() {
         {completedCount === 5 && !menstruationPause && (
           <div
             className="mt-3 rounded-xl px-3 py-2 flex items-center gap-2 text-xs"
-            style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.25)', color: '#4ade80' }}
+            style={{ background: 'var(--qp-emerald-bg)', border: '1px solid var(--qp-emerald-border)', color: 'var(--qp-emerald)' }}
           >
             <Sparkles className="h-4 w-4 flex-shrink-0" />
             <span>Alhamdulillah! Lengkap 5 waktu hari ini. Semoga istiqamah.</span>
@@ -175,10 +175,10 @@ export function IbadahTrackerView() {
       {recentDays.length > 0 && (
         <div
           className="rounded-2xl p-4"
-          style={{ background: 'rgba(42,42,106,0.35)', border: '1px solid rgba(74,74,166,0.18)' }}
+          style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-accent-border)' }}
         >
           <div className="flex items-center gap-2 mb-3">
-            <CalendarDays className="h-4 w-4" style={{ color: '#d4af37' }} />
+            <CalendarDays className="h-4 w-4" style={{ color: 'var(--qp-gold)' }} />
             <h4 className="text-xs font-semibold text-white">Konsistensi 7 Hari Terakhir</h4>
           </div>
           <div className="grid grid-cols-7 gap-1.5">
@@ -191,11 +191,11 @@ export function IbadahTrackerView() {
                   key={day.key}
                   className="rounded-xl py-2 px-1 flex flex-col items-center gap-1"
                   style={{
-                    background: isToday ? 'rgba(212,175,55,0.14)' : 'rgba(26,26,74,0.5)',
-                    border: `1px solid ${isToday ? 'rgba(212,175,55,0.35)' : 'rgba(74,74,166,0.12)'}`,
+                    background: isToday ? 'var(--qp-gold-bg)' : 'var(--qp-surface-elevated)',
+                    border: `1px solid ${isToday ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)'}`,
                   }}
                 >
-                  <span className="text-[10px]" style={{ color: isToday ? '#d4af37' : 'rgba(204,204,204,0.5)' }}>
+                  <span className="text-[10px]" style={{ color: isToday ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)' }}>
                     {day.label}
                   </span>
                   <div className="flex gap-0.5">
@@ -204,7 +204,7 @@ export function IbadahTrackerView() {
                         key={p.key}
                         className="h-1.5 w-1.5 rounded-full"
                         style={{
-                          background: log[p.key] ? '#4ade80' : 'rgba(204,204,204,0.18)',
+                          background: log[p.key] ? 'var(--qp-emerald)' : 'var(--qp-ink-muted)',
                         }}
                       />
                     ))}
@@ -221,8 +221,8 @@ export function IbadahTrackerView() {
       <div
         className="rounded-2xl p-4"
         style={{
-          background: menstruationPause ? 'rgba(236,72,153,0.1)' : 'rgba(42,42,106,0.35)',
-          border: `1px solid ${menstruationPause ? 'rgba(236,72,153,0.35)' : 'rgba(74,74,166,0.18)'}`,
+          background: menstruationPause ? 'rgba(236,72,153,0.1)' : 'var(--qp-surface)',
+          border: `1px solid ${menstruationPause ? 'rgba(236,72,153,0.35)' : 'var(--qp-accent-bg)'}`,
         }}
       >
         <div className="flex items-start justify-between gap-3">
@@ -235,7 +235,7 @@ export function IbadahTrackerView() {
             </div>
             <div>
               <h4 className="text-xs font-bold text-white">Mod Uzur / Haid (Muslimah)</h4>
-              <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: 'rgba(204,204,204,0.6)' }}>
+              <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: 'var(--qp-ink-secondary)' }}>
                 Rehatkan semakan solat fardu tanpa menjejaskan rekod istiqamah. Anda masih boleh berzikir, berdoa, dan mendengar al-Quran.
               </p>
             </div>
@@ -247,7 +247,7 @@ export function IbadahTrackerView() {
             aria-label="Aktifkan Mod Uzur atau Haid"
             onClick={() => setMenstruationPause(!menstruationPause)}
             className="relative h-6 w-11 rounded-full flex-shrink-0 transition-colors"
-            style={{ background: menstruationPause ? '#ec4899' : 'rgba(74,74,166,0.35)' }}
+            style={{ background: menstruationPause ? '#ec4899' : 'var(--qp-accent-bg)' }}
           >
             <span
               className="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all"
@@ -276,41 +276,41 @@ export function IbadahTrackerView() {
       {/* Penjejak Puasa Qada' */}
       <div
         className="rounded-2xl p-4"
-        style={{ background: 'rgba(42,42,106,0.35)', border: '1px solid rgba(74,74,166,0.18)' }}
+        style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-accent-border)' }}
       >
         <div className="flex items-center justify-between mb-3">
           <div>
             <h4 className="text-xs font-bold text-white">Penjejak Puasa Qada&apos; (Ganti)</h4>
-            <p className="text-[11px]" style={{ color: 'rgba(204,204,204,0.55)' }}>
+            <p className="text-[11px]" style={{ color: 'var(--qp-ink-secondary)' }}>
               {remainingQada === 0 && qadaFastingOwed > 0
                 ? 'Tahniah! Semua hari puasa qada telah selesai diganti.'
                 : `Baki perlu diganti: ${remainingQada} hari`}
             </p>
           </div>
-          <span className="text-xs font-bold" style={{ color: '#d4af37' }}>
+          <span className="text-xs font-bold" style={{ color: 'var(--qp-gold)' }}>
             {qadaFastingDone}/{qadaFastingOwed}
           </span>
         </div>
 
         {qadaFastingOwed > 0 && (
-          <div className="h-2 rounded-full overflow-hidden mb-3" style={{ background: 'rgba(74,74,166,0.2)' }}>
+          <div className="h-2 rounded-full overflow-hidden mb-3" style={{ background: 'var(--qp-accent-bg)' }}>
             <div
               className="h-full rounded-full transition-all duration-300"
-              style={{ width: `${qadaPct}%`, background: 'linear-gradient(90deg, #4a4aa6, #4ade80)' }}
+              style={{ width: `${qadaPct}%`, background: 'linear-gradient(90deg, var(--qp-accent), var(--qp-emerald))' }}
             />
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="rounded-xl p-3" style={{ background: 'rgba(26,26,74,0.55)', border: '1px solid rgba(74,74,166,0.15)' }}>
-            <div className="text-[10px] mb-1.5" style={{ color: 'rgba(204,204,204,0.55)' }}>Jumlah Hari Qada&apos;</div>
+          <div className="rounded-xl p-3" style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-accent-border)' }}>
+            <div className="text-[10px] mb-1.5" style={{ color: 'var(--qp-ink-secondary)' }}>Jumlah Hari Qada&apos;</div>
             <div className="flex items-center justify-between">
               <button
                 type="button"
                 aria-label="Kurangkan jumlah hari qada"
                 onClick={() => setQadaFasting(Math.max(0, qadaFastingOwed - 1), qadaFastingDone)}
                 className="h-7 w-7 rounded-lg flex items-center justify-center"
-                style={{ background: 'rgba(74,74,166,0.25)', color: '#ffffff' }}
+                style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-ink)' }}
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -320,32 +320,32 @@ export function IbadahTrackerView() {
                 aria-label="Tambahkan jumlah hari qada"
                 onClick={() => setQadaFasting(qadaFastingOwed + 1, qadaFastingDone)}
                 className="h-7 w-7 rounded-lg flex items-center justify-center"
-                style={{ background: 'rgba(74,74,166,0.25)', color: '#ffffff' }}
+                style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-ink)' }}
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          <div className="rounded-xl p-3" style={{ background: 'rgba(26,26,74,0.55)', border: '1px solid rgba(34,197,94,0.2)' }}>
-            <div className="text-[10px] mb-1.5" style={{ color: 'rgba(204,204,204,0.55)' }}>Telah Diganti</div>
+          <div className="rounded-xl p-3" style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-emerald-border)' }}>
+            <div className="text-[10px] mb-1.5" style={{ color: 'var(--qp-ink-secondary)' }}>Telah Diganti</div>
             <div className="flex items-center justify-between">
               <button
                 type="button"
                 aria-label="Kurangkan hari telah diganti"
                 onClick={() => setQadaFasting(qadaFastingOwed, Math.max(0, qadaFastingDone - 1))}
                 className="h-7 w-7 rounded-lg flex items-center justify-center"
-                style={{ background: 'rgba(34,197,94,0.18)', color: '#4ade80' }}
+                style={{ background: 'var(--qp-emerald-bg)', color: 'var(--qp-emerald)' }}
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="text-base font-bold" style={{ color: '#4ade80' }}>{qadaFastingDone}</span>
+              <span className="text-base font-bold" style={{ color: 'var(--qp-emerald)' }}>{qadaFastingDone}</span>
               <button
                 type="button"
                 aria-label="Tambahkan hari telah diganti"
                 onClick={() => setQadaFasting(qadaFastingOwed, Math.min(qadaFastingOwed, qadaFastingDone + 1))}
                 className="h-7 w-7 rounded-lg flex items-center justify-center"
-                style={{ background: 'rgba(34,197,94,0.18)', color: '#4ade80' }}
+                style={{ background: 'var(--qp-emerald-bg)', color: 'var(--qp-emerald)' }}
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -355,7 +355,7 @@ export function IbadahTrackerView() {
       </div>
 
       {/* Privacy Notice */}
-      <div className="flex items-center justify-center gap-1.5 text-[10px] py-1" style={{ color: 'rgba(204,204,204,0.45)' }}>
+      <div className="flex items-center justify-center gap-1.5 text-[10px] py-1" style={{ color: 'var(--qp-ink-muted)' }}>
         <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
         <span>Semua rekod ibadah &amp; Mod Uzur disimpan secara peribadi di peranti anda sahaja.</span>
       </div>

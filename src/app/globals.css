@@ -5,8 +5,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans-ui), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-mono-ui), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--qp-font-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--qp-font-mono), ui-monospace, SFMono-Regular, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -30,13 +30,22 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Semantic Design Tokens — Qaasid × Nusantara Editorial System
-   Dark (Deep Pine-Teal), Sepia Mushaf (Warm Parchment), Light (Crisp Ivory)
+   Semantic Design Tokens — Unified 4-Theme Color + Typography System
+   Dark (Nocturnal Sanctuary) · Sepia (Mushaf Klasik) · Light (Daylight) · Contrast (OLED AAA)
    All foreground/background pairs verified >= 4.5:1 WCAG AA
    ═══════════════════════════════════════════════════════════════ */
 :root,
 .qp-theme-dark {
   --radius: 0.875rem;
+  /* Theme 1 Typography: Fraunces + Plus Jakarta Sans + Amiri + IBM Plex Mono */
+  --qp-font-sans: var(--font-sans-dark), system-ui, -apple-system, sans-serif;
+  --qp-font-display: var(--font-display-dark), Georgia, serif;
+  --qp-font-arabic: var(--font-arabic-dark), 'Amiri', 'Noto Naskh Arabic', serif;
+  --qp-font-mono: var(--font-mono-classic), ui-monospace, monospace;
+  --qp-display-tracking: -0.02em;
+  --qp-body-tracking: 0.005em;
+  --qp-arabic-lh: 2.1;
+
   --background: #0a1f1d;
   --foreground: #f7f1e3;
   --card: #12312e;
@@ -56,10 +65,9 @@
   --input: rgba(163, 214, 204, 0.24);
   --ring: #e2b34e;
 
-  /* QuranPulse Qaasid × Nusantara Semantic Palette */
   --qp-canvas: #0a1f1d;
   --qp-canvas-subtle: #0d2724;
-  --qp-surface: rgba(18, 49, 46, 0.9);
+  --qp-surface: rgba(18, 49, 46, 0.92);
   --qp-surface-solid: #12312e;
   --qp-surface-elevated: #18423d;
   --qp-surface-nav: rgba(9, 28, 26, 0.95);
@@ -73,6 +81,7 @@
 
   --qp-accent: #6cd6c8;
   --qp-accent-strong: #2ea89a;
+  --qp-accent-ink: #091a18;
   --qp-accent-bg: rgba(46, 168, 154, 0.18);
   --qp-accent-soft: rgba(46, 168, 154, 0.16);
   --qp-accent-border: rgba(108, 214, 200, 0.32);
@@ -92,16 +101,52 @@
   --qp-sand-ink: #0b2220;
 
   --qp-emerald: #6ee7b7;
+  --qp-emerald-ink: #062119;
   --qp-emerald-soft: rgba(16, 185, 129, 0.16);
   --qp-emerald-bg: rgba(16, 185, 129, 0.15);
   --qp-emerald-border: rgba(52, 211, 153, 0.32);
 
   --qp-rose: #fda4af;
+  --qp-rose-ink: #2b0710;
   --qp-rose-bg: rgba(244, 63, 94, 0.16);
   --qp-rose-border: rgba(251, 113, 133, 0.32);
 
   --qp-purple: #d8b4fe;
   --qp-purple-bg: rgba(139, 92, 246, 0.18);
+  --qp-purple-border: rgba(196, 181, 253, 0.32);
+
+  --qp-info: #7dd3fc;
+  --qp-info-bg: rgba(56, 189, 248, 0.16);
+  --qp-info-border: rgba(125, 211, 252, 0.32);
+
+  /* Tasbih Stage Tokens */
+  --qp-tasbih-stage: linear-gradient(165deg, #123632 0%, #0a1f1d 62%, #081816 100%);
+  --qp-tasbih-ink: #f7f1e3;
+  --qp-tasbih-secondary: #c9dfd9;
+  --qp-tasbih-muted: #87aba2;
+  --qp-tasbih-gold: #ecc46c;
+  --qp-tasbih-control-bg: rgba(247, 241, 227, 0.08);
+  --qp-tasbih-control-border: rgba(163, 214, 204, 0.24);
+  --qp-tasbih-track-bg: rgba(247, 241, 227, 0.12);
+  --qp-tasbih-dome-bg: linear-gradient(180deg, #faf3e6 0%, #efe0c4 100%);
+  --qp-tasbih-dome-done-bg: linear-gradient(180deg, #f4d582 0%, #e2b34e 100%);
+  --qp-tasbih-dome-ink: #0a1f1d;
+  --qp-tasbih-dome-muted: #31524c;
+  --qp-tasbih-badge-bg: #0a1f1d;
+  --qp-tasbih-badge-ink: #f5e9d3;
+
+  /* Editorial Hikmah Card Tokens */
+  --qp-hikmah-bg: linear-gradient(155deg, #f0c451 0%, #dfa230 58%, #ce8b22 100%);
+  --qp-hikmah-border: rgba(226, 179, 78, 0.45);
+  --qp-hikmah-ink: #0a1f1d;
+  --qp-hikmah-secondary: #102a27;
+  --qp-hikmah-muted: #27443f;
+  --qp-hikmah-dock-bg: #0b1f1d;
+  --qp-hikmah-dock-ink: #f7f1e3;
+  --qp-hikmah-dock-btn-bg: rgba(247, 241, 227, 0.08);
+  --qp-hikmah-dock-btn-border: rgba(247, 241, 227, 0.18);
+
+  --qp-modal-backdrop: rgba(4, 14, 13, 0.78);
 
   /* Legacy compatibility vars */
   --qp-bg-deep: #0a1f1d;
@@ -115,6 +160,15 @@
 }
 
 .qp-theme-sepia {
+  /* Theme 2 Typography: Cormorant Garamond + Lora + Scheherazade New + IBM Plex Mono */
+  --qp-font-sans: var(--font-sans-sepia), Georgia, serif;
+  --qp-font-display: var(--font-display-sepia), Georgia, serif;
+  --qp-font-arabic: var(--font-arabic-sepia), 'Amiri', serif;
+  --qp-font-mono: var(--font-mono-classic), ui-monospace, monospace;
+  --qp-display-tracking: -0.01em;
+  --qp-body-tracking: 0em;
+  --qp-arabic-lh: 2.22;
+
   --background: #f6efe0;
   --foreground: #152926;
   --card: #fcf8ef;
@@ -139,7 +193,7 @@
   --qp-surface-solid: #fcf8ef;
   --qp-surface-elevated: #f1e8d5;
   --qp-surface-nav: rgba(246, 239, 224, 0.96);
-  --qp-surface-hero: linear-gradient(150deg, #133b36 0%, #0d2a27 100%);
+  --qp-surface-hero: linear-gradient(150deg, #f1e4c7 0%, #e5d2ab 100%);
   --qp-border: rgba(18, 56, 51, 0.14);
   --qp-border-strong: rgba(138, 88, 5, 0.36);
 
@@ -149,6 +203,7 @@
 
   --qp-accent: #0f6b60;
   --qp-accent-strong: #0c584f;
+  --qp-accent-ink: #fffdf7;
   --qp-accent-bg: rgba(15, 107, 96, 0.1);
   --qp-accent-soft: rgba(15, 107, 96, 0.1);
   --qp-accent-border: rgba(15, 107, 96, 0.26);
@@ -168,19 +223,74 @@
   --qp-sand-ink: #122825;
 
   --qp-emerald: #13684c;
+  --qp-emerald-ink: #fffdf7;
   --qp-emerald-soft: rgba(19, 104, 76, 0.1);
   --qp-emerald-bg: rgba(19, 104, 76, 0.1);
   --qp-emerald-border: rgba(19, 104, 76, 0.26);
 
   --qp-rose: #9f1239;
+  --qp-rose-ink: #fffdf7;
   --qp-rose-bg: rgba(159, 18, 57, 0.1);
   --qp-rose-border: rgba(159, 18, 57, 0.25);
 
   --qp-purple: #6b21a8;
   --qp-purple-bg: rgba(107, 33, 168, 0.1);
+  --qp-purple-border: rgba(107, 33, 168, 0.25);
+
+  --qp-info: #1d4ed8;
+  --qp-info-bg: rgba(29, 78, 216, 0.1);
+  --qp-info-border: rgba(29, 78, 216, 0.24);
+
+  /* Tasbih Stage Tokens — Illuminated Warm Parchment */
+  --qp-tasbih-stage: linear-gradient(165deg, #f3e6cb 0%, #e9d7b3 62%, #e1ca9f 100%);
+  --qp-tasbih-ink: #152926;
+  --qp-tasbih-secondary: #2d423e;
+  --qp-tasbih-muted: #4b5e59;
+  --qp-tasbih-gold: #845606;
+  --qp-tasbih-control-bg: rgba(252, 248, 239, 0.78);
+  --qp-tasbih-control-border: rgba(138, 88, 5, 0.26);
+  --qp-tasbih-track-bg: rgba(21, 41, 38, 0.14);
+  --qp-tasbih-dome-bg: linear-gradient(180deg, #fcf8ef 0%, #f1e6cf 100%);
+  --qp-tasbih-dome-done-bg: linear-gradient(180deg, #d7a645 0%, #b57c14 100%);
+  --qp-tasbih-dome-ink: #152926;
+  --qp-tasbih-dome-muted: #4b5e59;
+  --qp-tasbih-badge-bg: #8a5805;
+  --qp-tasbih-badge-ink: #fffdf7;
+
+  /* Editorial Hikmah Card Tokens — Antique Manuscript */
+  --qp-hikmah-bg: linear-gradient(155deg, #f4e6c4 0%, #e9d3a3 58%, #dfc185 100%);
+  --qp-hikmah-border: rgba(138, 88, 5, 0.34);
+  --qp-hikmah-ink: #152926;
+  --qp-hikmah-secondary: #2d423e;
+  --qp-hikmah-muted: #4b5e59;
+  --qp-hikmah-dock-bg: #2a2115;
+  --qp-hikmah-dock-ink: #fcf8ef;
+  --qp-hikmah-dock-btn-bg: rgba(252, 248, 239, 0.1);
+  --qp-hikmah-dock-btn-border: rgba(252, 248, 239, 0.22);
+
+  --qp-modal-backdrop: rgba(28, 22, 14, 0.56);
+
+  /* Legacy compatibility vars */
+  --qp-bg-deep: #f6efe0;
+  --qp-bg-medium: #fcf8ef;
+  --qp-bg-light: #f1e8d5;
+  --qp-gold-light: #8a5805;
+  --qp-silver: #4b5e59;
+  --qp-text: #152926;
+  --qp-text-secondary: #2d423e;
+  --qp-text-muted: #4b5e59;
 }
 
 .qp-theme-light {
+  /* Theme 3 Typography: Outfit + DM Sans + Noto Naskh Arabic + JetBrains Mono */
+  --qp-font-sans: var(--font-sans-light), system-ui, -apple-system, sans-serif;
+  --qp-font-display: var(--font-display-light), system-ui, sans-serif;
+  --qp-font-arabic: var(--font-arabic-light), 'Amiri', serif;
+  --qp-font-mono: var(--font-mono-modern), ui-monospace, monospace;
+  --qp-display-tracking: -0.025em;
+  --qp-body-tracking: -0.005em;
+  --qp-arabic-lh: 2.08;
+
   --background: #f6f8f7;
   --foreground: #0d2422;
   --card: #ffffff;
@@ -205,9 +315,9 @@
   --qp-surface-solid: #ffffff;
   --qp-surface-elevated: #eff5f3;
   --qp-surface-nav: rgba(255, 255, 255, 0.96);
-  --qp-surface-hero: linear-gradient(150deg, #123c37 0%, #0b2623 100%);
-  --qp-border: rgba(13, 36, 34, 0.1);
-  --qp-border-strong: rgba(15, 107, 96, 0.26);
+  --qp-surface-hero: linear-gradient(150deg, #e2f2ee 0%, #f1f8f6 100%);
+  --qp-border: rgba(13, 36, 34, 0.11);
+  --qp-border-strong: rgba(15, 107, 96, 0.28);
 
   --qp-ink: #0d2422;
   --qp-ink-secondary: #2e4844;
@@ -215,6 +325,7 @@
 
   --qp-accent: #0f6b60;
   --qp-accent-strong: #0b544b;
+  --qp-accent-ink: #ffffff;
   --qp-accent-bg: rgba(15, 107, 96, 0.09);
   --qp-accent-soft: rgba(15, 107, 96, 0.09);
   --qp-accent-border: rgba(15, 107, 96, 0.24);
@@ -234,20 +345,75 @@
   --qp-sand-ink: #0d2422;
 
   --qp-emerald: #047857;
+  --qp-emerald-ink: #ffffff;
   --qp-emerald-soft: rgba(4, 120, 87, 0.1);
   --qp-emerald-bg: rgba(4, 120, 87, 0.1);
   --qp-emerald-border: rgba(4, 120, 87, 0.26);
 
   --qp-rose: #be123c;
+  --qp-rose-ink: #ffffff;
   --qp-rose-bg: rgba(190, 18, 60, 0.1);
   --qp-rose-border: rgba(190, 18, 60, 0.26);
 
   --qp-purple: #6d28d9;
   --qp-purple-bg: rgba(109, 40, 217, 0.1);
+  --qp-purple-border: rgba(109, 40, 217, 0.24);
+
+  --qp-info: #0369a1;
+  --qp-info-bg: rgba(3, 105, 161, 0.1);
+  --qp-info-border: rgba(3, 105, 161, 0.24);
+
+  /* Tasbih Stage Tokens — Daylight Porcelain & Sage */
+  --qp-tasbih-stage: linear-gradient(165deg, #e3f2ee 0%, #eff7f5 62%, #f8fbfa 100%);
+  --qp-tasbih-ink: #0d2422;
+  --qp-tasbih-secondary: #2e4844;
+  --qp-tasbih-muted: #465d59;
+  --qp-tasbih-gold: #8a5600;
+  --qp-tasbih-control-bg: rgba(255, 255, 255, 0.88);
+  --qp-tasbih-control-border: rgba(15, 107, 96, 0.22);
+  --qp-tasbih-track-bg: rgba(13, 36, 34, 0.12);
+  --qp-tasbih-dome-bg: linear-gradient(180deg, #ffffff 0%, #ebf3f0 100%);
+  --qp-tasbih-dome-done-bg: linear-gradient(180deg, #0f6b60 0%, #0b544b 100%);
+  --qp-tasbih-dome-ink: #0d2422;
+  --qp-tasbih-dome-muted: #465d59;
+  --qp-tasbih-badge-bg: #0f6b60;
+  --qp-tasbih-badge-ink: #ffffff;
+
+  /* Editorial Hikmah Card Tokens — Daylight Sunlit Ivory */
+  --qp-hikmah-bg: linear-gradient(155deg, #fef6e4 0%, #f9e8c3 58%, #f3daa5 100%);
+  --qp-hikmah-border: rgba(138, 86, 0, 0.26);
+  --qp-hikmah-ink: #0d2422;
+  --qp-hikmah-secondary: #2e4844;
+  --qp-hikmah-muted: #465d59;
+  --qp-hikmah-dock-bg: #0f2c29;
+  --qp-hikmah-dock-ink: #ffffff;
+  --qp-hikmah-dock-btn-bg: rgba(255, 255, 255, 0.1);
+  --qp-hikmah-dock-btn-border: rgba(255, 255, 255, 0.22);
+
+  --qp-modal-backdrop: rgba(13, 36, 34, 0.48);
+
+  /* Legacy compatibility vars */
+  --qp-bg-deep: #f6f8f7;
+  --qp-bg-medium: #ffffff;
+  --qp-bg-light: #eff5f3;
+  --qp-gold-light: #8a5600;
+  --qp-silver: #465d59;
+  --qp-text: #0d2422;
+  --qp-text-secondary: #2e4844;
+  --qp-text-muted: #465d59;
 }
 
 /* 4th Theme: Kontras Tinggi / Malam OLED (AAA Legibility >= 15:1) */
 .qp-theme-contrast {
+  /* Theme 4 Typography: Lexend + Noto Sans Arabic + JetBrains Mono (High-Legibility AAA) */
+  --qp-font-sans: var(--font-sans-contrast), system-ui, -apple-system, sans-serif;
+  --qp-font-display: var(--font-sans-contrast), system-ui, sans-serif;
+  --qp-font-arabic: var(--font-arabic-contrast), 'Noto Naskh Arabic', sans-serif;
+  --qp-font-mono: var(--font-mono-modern), ui-monospace, monospace;
+  --qp-display-tracking: 0em;
+  --qp-body-tracking: 0.015em;
+  --qp-arabic-lh: 2.2;
+
   --background: #05110f;
   --foreground: #ffffff;
   --card: #0a1d1b;
@@ -282,6 +448,7 @@
 
   --qp-accent: #52f2df;
   --qp-accent-strong: #2fd6c2;
+  --qp-accent-ink: #05110f;
   --qp-accent-bg: rgba(82, 242, 223, 0.18);
   --qp-accent-soft: rgba(82, 242, 223, 0.18);
   --qp-accent-border: rgba(82, 242, 223, 0.55);
@@ -301,16 +468,62 @@
   --qp-sand-ink: #05110f;
 
   --qp-emerald: #6ee7b7;
+  --qp-emerald-ink: #05110f;
   --qp-emerald-soft: rgba(110, 231, 183, 0.2);
   --qp-emerald-bg: rgba(110, 231, 183, 0.2);
   --qp-emerald-border: rgba(110, 231, 183, 0.55);
 
   --qp-rose: #fda4af;
+  --qp-rose-ink: #05110f;
   --qp-rose-bg: rgba(253, 164, 175, 0.2);
   --qp-rose-border: rgba(253, 164, 175, 0.55);
 
   --qp-purple: #e9d5ff;
   --qp-purple-bg: rgba(192, 132, 252, 0.22);
+  --qp-purple-border: rgba(233, 213, 255, 0.55);
+
+  --qp-info: #7dd3fc;
+  --qp-info-bg: rgba(125, 211, 252, 0.2);
+  --qp-info-border: rgba(125, 211, 252, 0.55);
+
+  /* Tasbih Stage Tokens — OLED AAA Contrast */
+  --qp-tasbih-stage: linear-gradient(165deg, #0b2421 0%, #05110f 65%, #020807 100%);
+  --qp-tasbih-ink: #ffffff;
+  --qp-tasbih-secondary: #e8f4f1;
+  --qp-tasbih-muted: #bdd4ce;
+  --qp-tasbih-gold: #ffd666;
+  --qp-tasbih-control-bg: rgba(255, 255, 255, 0.1);
+  --qp-tasbih-control-border: rgba(255, 255, 255, 0.36);
+  --qp-tasbih-track-bg: rgba(255, 255, 255, 0.2);
+  --qp-tasbih-dome-bg: linear-gradient(180deg, #ffffff 0%, #fff4d6 100%);
+  --qp-tasbih-dome-done-bg: linear-gradient(180deg, #ffe082 0%, #ffd666 100%);
+  --qp-tasbih-dome-ink: #05110f;
+  --qp-tasbih-dome-muted: #1b3632;
+  --qp-tasbih-badge-bg: #05110f;
+  --qp-tasbih-badge-ink: #ffffff;
+
+  /* Editorial Hikmah Card Tokens — OLED AAA Contrast */
+  --qp-hikmah-bg: linear-gradient(155deg, #ffe082 0%, #ffd666 58%, #f5be3b 100%);
+  --qp-hikmah-border: rgba(255, 214, 102, 0.8);
+  --qp-hikmah-ink: #05110f;
+  --qp-hikmah-secondary: #05110f;
+  --qp-hikmah-muted: #132c29;
+  --qp-hikmah-dock-bg: #05110f;
+  --qp-hikmah-dock-ink: #ffffff;
+  --qp-hikmah-dock-btn-bg: rgba(255, 255, 255, 0.12);
+  --qp-hikmah-dock-btn-border: rgba(255, 255, 255, 0.36);
+
+  --qp-modal-backdrop: rgba(0, 0, 0, 0.86);
+
+  /* Legacy compatibility vars */
+  --qp-bg-deep: #05110f;
+  --qp-bg-medium: #0a1d1b;
+  --qp-bg-light: #112b28;
+  --qp-gold-light: #ffd666;
+  --qp-silver: #e8f4f1;
+  --qp-text: #ffffff;
+  --qp-text-secondary: #e8f4f1;
+  --qp-text-muted: #bdd4ce;
 }
 
 @layer base {
@@ -325,9 +538,16 @@
   body {
     background-color: var(--qp-canvas);
     color: var(--qp-ink);
-    font-family: var(--font-sans-ui), system-ui, -apple-system, sans-serif;
+    font-family: var(--qp-font-sans);
+    letter-spacing: var(--qp-body-tracking);
     overflow-x: clip;
     overscroll-behavior-y: contain;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
   }
   button:focus-visible,
   a:focus-visible,
@@ -340,26 +560,37 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Semantic Helper Classes
+   Semantic Helper Classes — Always Inherit Active Theme Font & Palette
    ═══════════════════════════════════════════════════════════════ */
-.qp-shell {
-  font-family: var(--font-sans-ui), system-ui, sans-serif;
+.qp-shell,
+.qp-theme-dark,
+.qp-theme-sepia,
+.qp-theme-light,
+.qp-theme-contrast {
+  font-family: var(--qp-font-sans);
+  letter-spacing: var(--qp-body-tracking);
   background-color: var(--qp-canvas);
   color: var(--qp-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+.font-arabic,
 .qp-shell .font-arabic {
-  font-family: var(--font-amiri), 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
-  line-height: 2.1;
+  font-family: var(--qp-font-arabic);
+  line-height: var(--qp-arabic-lh);
+  letter-spacing: 0;
 }
 
-.qp-shell .font-display,
-.font-display {
-  font-family: var(--font-display-ui), Georgia, 'Times New Roman', serif;
-  letter-spacing: -0.02em;
+.font-display,
+.qp-shell .font-display {
+  font-family: var(--qp-font-display);
+  letter-spacing: var(--qp-display-tracking);
   text-wrap: balance;
+}
+
+.font-mono {
+  font-family: var(--qp-font-mono);
 }
 
 .qp-card {
@@ -371,7 +602,7 @@
 .qp-card-hero {
   background: var(--qp-surface-hero);
   border: 1px solid var(--qp-border-strong);
-  color: #f7f1e3;
+  color: var(--qp-ink);
 }
 
 /* Mobile horizontal peeking card deck (Qaasid pattern) */
@@ -390,32 +621,11 @@
 .qp-text-gold { color: var(--qp-gold); }
 .qp-text-accent { color: var(--qp-accent); }
 
-/* Keep legacy secondary views legible in Light & Sepia without CSS invert hacks */
-.qp-theme-light .qp-legacy-scope,
-.qp-theme-sepia .qp-legacy-scope {
-  color: var(--qp-ink);
-}
-
-.qp-theme-light .qp-legacy-scope .text-white,
-.qp-theme-sepia .qp-legacy-scope .text-white {
-  color: var(--qp-ink);
-}
-
-.qp-theme-light .qp-legacy-scope [class*="text-white/"],
-.qp-theme-sepia .qp-legacy-scope [class*="text-white/"] {
-  color: var(--qp-ink-muted);
-}
-
-.qp-theme-light .qp-legacy-scope [class*="text-indigo-"],
-.qp-theme-sepia .qp-legacy-scope [class*="text-indigo-"] {
-  color: var(--qp-accent);
-}
-
-/* Subtle Nusantara pine-teal & brushed-gold glow */
+/* Subtle Nusantara ambient tint using active theme tokens */
 .qp-geometric-bg {
   background-image:
-    radial-gradient(circle at 18% 18%, rgba(46, 168, 154, 0.09) 0%, transparent 48%),
-    radial-gradient(circle at 82% 82%, rgba(226, 179, 78, 0.07) 0%, transparent 48%);
+    radial-gradient(circle at 18% 18%, var(--qp-accent-bg) 0%, transparent 48%),
+    radial-gradient(circle at 82% 82%, var(--qp-gold-bg) 0%, transparent 48%);
 }
 
 /* Virtualized list item optimization for long Surah / Verse lists */

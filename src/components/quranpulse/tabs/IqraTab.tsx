@@ -14,7 +14,7 @@ import {
   type IqraSubTab, type PracticeMode, type LetterFilter, type ChatMsg, type BadgeCtx,
   IQRA_BOOKS, ENHANCED_LETTERS, BADGES, DAILY_CHALLENGES,
   HAFAZAN_SURAHS, TAJWID_CATEGORIES,
-  MAKHRAJ_DATA, SIFAT_HURUF, QURAN_VERSES_PER_BOOK,
+  MAKHRAJ_DATA, SIFAT_HURUF,
   TAFSIR_HURUF_FUNGSI, HARAKAT_COLORS,
   HARAKAT_DATA, TANWIN_MAD_DATA, MAD_DETAIL,
 } from './iqra/types'
@@ -41,13 +41,8 @@ const IqraQalqalahPractice = dynamic(() => import('./iqra/IqraQalqalahPractice')
 const IqraSpeedReading = dynamic(() => import('./iqra/IqraSpeedReading').then((m) => m.IqraSpeedReading), { ssr: false, loading: () => <IqraSubLoading /> })
 const IqraIkhfaIqlabPractice = dynamic(() => import('./iqra/IqraIkhfaIqlabPractice').then((m) => m.IqraIkhfaIqlabPractice), { ssr: false, loading: () => <IqraSubLoading /> })
 const IqraLamJalalahPractice = dynamic(() => import('./iqra/IqraLamJalalahPractice').then((m) => m.IqraLamJalalahPractice), { ssr: false, loading: () => <IqraSubLoading /> })
-const IqraMakhrajDiagram = dynamic(() => import('./iqra/IqraMakhrajDiagram'), { ssr: false, loading: () => <IqraSubLoading /> })
-const IqraConnectedForms = dynamic(() => import('./iqra/IqraConnectedForms').then((m) => m.IqraConnectedForms), { ssr: false, loading: () => <IqraSubLoading /> })
-const IqraTafsirHuruf = dynamic(() => import('./iqra/IqraTafsirHuruf').then((m) => m.IqraTafsirHuruf), { ssr: false, loading: () => <IqraSubLoading /> })
 const IqraTajwidReadingView = dynamic(() => import('./iqra/IqraTajwidReadingView').then((m) => m.IqraTajwidReadingView), { ssr: false, loading: () => <IqraSubLoading /> })
 const IqraWeakAreaDashboard = dynamic(() => import('./iqra/IqraWeakAreaDashboard').then((m) => m.IqraWeakAreaDashboard), { ssr: false, loading: () => <IqraSubLoading /> })
-const IqraGeniusView = dynamic(() => import('./iqra/IqraGeniusView').then((m) => m.IqraGeniusView), { ssr: false, loading: () => <IqraSubLoading /> })
-const IqraStrokeAnimation = dynamic(() => import('./iqra/IqraStrokeAnimation').then((m) => m.IqraStrokeAnimation), { ssr: false, loading: () => <IqraSubLoading /> })
 const IqraFamilyPanel = dynamic(() => import('./iqra/IqraFamilyPanel').then((m) => m.IqraFamilyPanel), { ssr: false })
 
 // ============ Main Component ============
@@ -131,15 +126,8 @@ export function IqraTab() {
   const [audioSpeed, setAudioSpeed] = useState<number>(1.0)
   const [isAutoPlaying, setIsAutoPlaying] = useState(false)
   const [learningMode, setLearningMode] = useState<'kids' | 'adult'>('kids')
-  const [assessmentActive, setAssessmentActive] = useState(false)
-  const [assessmentIdx, setAssessmentIdx] = useState(0)
-  const [assessmentScore, setAssessmentScore] = useState(0)
-  const [assessmentLetters, setAssessmentLetters] = useState<typeof ENHANCED_LETTERS[number][]>([])
-  const [assessmentDone, setAssessmentDone] = useState(false)
-  const [assessmentOptions, setAssessmentOptions] = useState<string[][]>([])
   const [view, setView] = useState<'books' | 'reader' | 'letters' | 'tajwid' | 'combined' | 'makhraj' | 'connected' | 'tafsir' | 'genius' | 'stroke' | 'weak-area' | 'tajwid-reading' | 'explorer'>('books')
   const [geniusMode, setGeniusMode] = useState(false)
-  const [showMakhraj, setShowMakhraj] = useState<string | null>(null)
   const autoPlayRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // ASR pronunciation practice state
@@ -221,15 +209,6 @@ export function IqraTab() {
     }
   }, [earnedBadges, addXp])
 
-  // Learning path progress
-  const pathProgress = [
-    Math.min(100, Math.round((completedLettersCount / 29) * 100)),
-    bookProgress(2),
-    bookProgress(3),
-    Math.round((tajwidMastered.size / totalTajwidRules) * 100),
-    Math.round(((bookProgress(4) + bookProgress(5) + bookProgress(6)) / 3)),
-  ]
-
   // Daily challenge
   const dailySeed = Math.floor(Date.now() / 86400000)
   const dailyChallengeIdx = dailySeed % DAILY_CHALLENGES.length
@@ -238,31 +217,16 @@ export function IqraTab() {
 
   // JAKIM skill level
   const overallMastery = Math.round((overallProgress + (tajwidMastered.size / totalTajwidRules) * 100 + (hafazanVersesDone / totalHafazanVerses) * 100) / 3)
-  const jakimLevel: { level: string; color: string } = overallMastery >= 75 ? { level: 'Lanjutan (Advanced)', color: '#d4af37' } : overallMastery >= 40 ? { level: 'Pertengahan (Intermediate)', color: '#4a4aa6' } : { level: 'Pemula (Beginner)', color: '#6a6ab6' }
-
-  // Weekly activity
-  const weeklyActivity = Array.from({ length: 7 }, (_, i) => {
-    const dayOffset = (6 - i)
-    const base = dayOffset === 0 ? xp % 50 : ((xp + dayOffset * 7) % 40) + 10
-    return Math.min(100, base)
-  })
-  const dayNames = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab']
-
-  // Strongest/weakest areas
-  const areaScores = [
-    { name: 'Huruf Hijaiyah', score: Math.min(100, Math.round((completedLettersCount / 29) * 100)) },
-    { name: 'Harakat', score: bookProgress(2) },
-    { name: 'Tanwin & Mad', score: bookProgress(3) },
-    { name: 'Tajwid', score: Math.round((tajwidMastered.size / totalTajwidRules) * 100) },
-    { name: 'Hafazan', score: Math.round((hafazanVersesDone / totalHafazanVerses) * 100) },
-  ]
-  const strongest = areaScores.reduce((a, b) => a.score >= b.score ? a : b)
-  const weakest = areaScores.reduce((a, b) => a.score <= b.score ? a : b)
+  const jakimLevel: { level: string; color: string } = overallMastery >= 75 ? { level: 'Lanjutan (Advanced)', color: 'var(--qp-gold)' } : overallMastery >= 40 ? { level: 'Pertengahan (Intermediate)', color: 'var(--qp-accent)' } : { level: 'Pemula (Beginner)', color: 'var(--qp-accent)' }
 
   // Filtered letters
-  const filteredLetters = letterFilter === 'harakat' || letterFilter === 'tanwin' || letterFilter === 'mad'
-    ? []
-    : ENHANCED_LETTERS.filter(() => letterFilter === 'all' || letterFilter === 'hijaiyah')
+  const filteredLetters = useMemo(
+    () =>
+      letterFilter === 'harakat' || letterFilter === 'tanwin' || letterFilter === 'mad'
+        ? []
+        : ENHANCED_LETTERS.filter(() => letterFilter === 'all' || letterFilter === 'hijaiyah'),
+    [letterFilter]
+  )
 
   // Active HTMLAudioElement ref so tapping a new lesson stops prior sound cleanly
   const activeAudioRef = useRef<HTMLAudioElement | null>(null)
@@ -427,26 +391,6 @@ export function IqraTab() {
     setMatchScore(0)
   }, [])
 
-  const startAssessment = useCallback(() => {
-    const shuffled = ENHANCED_LETTERS.toSorted(() => Math.random() - 0.5)
-    const picked = shuffled.slice(0, 5)
-    setAssessmentLetters(picked)
-    setAssessmentIdx(0)
-    setAssessmentScore(0)
-    setAssessmentDone(false)
-    setAssessmentActive(true)
-    const opts = picked.map(letter => {
-      const correct = letter.name
-      const options = [correct]
-      while (options.length < 4) {
-        const r = ENHANCED_LETTERS[Math.floor(Math.random() * ENHANCED_LETTERS.length)].name
-        if (!options.includes(r)) options.push(r)
-      }
-      return options.sort(() => Math.random() - 0.5)
-    })
-    setAssessmentOptions(opts)
-  }, [])
-
   // Effects
   useEffect(() => { if (practiceMode === 'quiz' && !quizQuestion) generateQuiz() }, [practiceMode, quizQuestion, generateQuiz])
   useEffect(() => { if (practiceMode === 'matching' && matchingPairs.length === 0) initMatching() }, [practiceMode, matchingPairs.length, initMatching])
@@ -474,14 +418,14 @@ export function IqraTab() {
         <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold" style={{ color: '#ffffff' }}>Iqra Digital</h2>
+              <h2 className="text-lg font-bold" style={{ color: 'var(--qp-ink)' }}>Iqra Digital</h2>
               {playingAudio && (
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium" style={{ color: '#e5c158' }}>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium" style={{ color: 'var(--qp-gold)' }}>
                   <AudioWaveform
                     active
                     bars={4}
                     size="xs"
-                    color="#e5c158"
+                    color="var(--qp-gold)"
                     speed={audioSpeed}
                     seed={playingAudio}
                     testId="iqra-header-waveform"
@@ -490,7 +434,7 @@ export function IqraTab() {
                 </span>
               )}
             </div>
-            <p className="text-[11px]" style={{ color: 'rgba(204,204,204,0.72)' }}>Kaedah Iqra&rsquo; 1–6 · Rasm Uthmani (Inisiatif Bebas)</p>
+            <p className="text-[11px]" style={{ color: 'var(--qp-ink-secondary)' }}>Kaedah Iqra&rsquo; 1–6 · Rasm Uthmani (Inisiatif Bebas)</p>
             {/* Learning Mode Toggle */}
             <div className="flex flex-wrap gap-1 mt-1">
               {(['kids', 'adult'] as const).map(mode => (
@@ -498,9 +442,9 @@ export function IqraTab() {
                   key={mode}
                   className="px-2.5 py-1 rounded-full text-[10px] font-medium transition-all whitespace-nowrap"
                   style={{
-                    background: learningMode === mode ? 'rgba(212,175,55,0.15)' : 'transparent',
-                    color: learningMode === mode ? '#d4af37' : 'rgba(204,204,204,0.55)',
-                    border: learningMode === mode ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
+                    background: learningMode === mode ? 'var(--qp-gold-bg)' : 'transparent',
+                    color: learningMode === mode ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
+                    border: learningMode === mode ? '1px solid var(--qp-gold-border)' : '1px solid transparent',
                   }}
                   onClick={() => setLearningMode(mode)}
                 >{mode === 'kids' ? '🧒 Kanak-kanak' : '👨 Dewasa'}</button>
@@ -508,9 +452,9 @@ export function IqraTab() {
               <button
                 className="px-2.5 py-1 rounded-full text-[10px] font-medium transition-all whitespace-nowrap"
                 style={{
-                  background: geniusMode ? 'rgba(139,92,246,0.15)' : 'transparent',
-                  color: geniusMode ? '#c4b5fd' : 'rgba(204,204,204,0.55)',
-                  border: geniusMode ? '1px solid rgba(139,92,246,0.3)' : '1px solid transparent',
+                  background: geniusMode ? 'var(--qp-purple-bg)' : 'transparent',
+                  color: geniusMode ? 'var(--qp-purple)' : 'var(--qp-ink-secondary)',
+                  border: geniusMode ? '1px solid var(--qp-purple-border)' : '1px solid transparent',
                 }}
                 onClick={() => setGeniusMode(!geniusMode)}
               >🧬 Genius</button>
@@ -519,26 +463,26 @@ export function IqraTab() {
 
           <div className="flex flex-col items-end gap-1 shrink-0">
             <div className="flex items-center gap-1.5">
-              <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'rgba(212,175,55,0.14)' }}>
-                <Flame className="h-3 w-3" style={{ color: '#d4af37' }} />
-                <span className="text-[10px] font-bold" style={{ color: '#d4af37' }}>{streak}</span>
+              <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
+                <Flame className="h-3 w-3" style={{ color: 'var(--qp-gold)' }} />
+                <span className="text-[10px] font-bold" style={{ color: 'var(--qp-gold)' }}>{streak}</span>
               </div>
-              <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'rgba(99,102,241,0.18)' }}>
-                <Zap className="h-3 w-3" style={{ color: '#a5b4fc' }} />
-                <span className="text-[10px] font-bold" style={{ color: '#c7d2fe' }}>{xp}</span>
+              <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-accent-border)' }}>
+                <Zap className="h-3 w-3" style={{ color: 'var(--qp-accent)' }} />
+                <span className="text-[10px] font-bold" style={{ color: 'var(--qp-accent)' }}>{xp}</span>
               </div>
             </div>
             {/* Audio Speed */}
             <div className="flex items-center gap-1">
-              <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.55)' }}>Laju:</span>
+              <span className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>Laju:</span>
               {[{ label: '🐢', speed: 0.6 }, { label: '🔄', speed: 1.0 }, { label: '🚀', speed: 1.3 }].map(s => (
                 <button
                   key={s.speed}
                   className="px-1.5 py-1 rounded text-[10px]"
                   style={{
-                    background: Math.abs(audioSpeed - s.speed) < 0.01 ? 'rgba(212,175,55,0.15)' : 'transparent',
-                    border: Math.abs(audioSpeed - s.speed) < 0.01 ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
-                    color: Math.abs(audioSpeed - s.speed) < 0.01 ? '#d4af37' : 'rgba(204,204,204,0.55)',
+                    background: Math.abs(audioSpeed - s.speed) < 0.01 ? 'var(--qp-gold-bg)' : 'transparent',
+                    border: Math.abs(audioSpeed - s.speed) < 0.01 ? '1px solid var(--qp-gold-border)' : '1px solid transparent',
+                    color: Math.abs(audioSpeed - s.speed) < 0.01 ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
                   }}
                   onClick={() => setAudioSpeed(s.speed)}
                 >{s.label}</button>
@@ -548,15 +492,15 @@ export function IqraTab() {
         </div>
 
         {/* Sub-tab Navigation */}
-        <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'rgba(42,42,106,0.4)' }}>
+        <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'var(--qp-surface)' }}>
           {SUB_TABS.map(tab => (
             <button
               key={tab.key}
               className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg text-[11px] font-medium transition-all"
               style={{
-                background: subTab === tab.key ? 'rgba(74,74,166,0.25)' : 'transparent',
-                color: subTab === tab.key ? '#ffffff' : 'rgba(204,204,204,0.5)',
-                border: subTab === tab.key ? '1px solid rgba(74,74,166,0.3)' : '1px solid transparent',
+                background: subTab === tab.key ? 'var(--qp-accent-bg)' : 'transparent',
+                color: subTab === tab.key ? 'var(--qp-ink)' : 'var(--qp-ink-muted)',
+                border: subTab === tab.key ? '1px solid var(--qp-accent-border)' : '1px solid transparent',
               }}
               onClick={() => { setSubTab(tab.key); setView('books') }}
             >
@@ -588,64 +532,64 @@ export function IqraTab() {
       {/* AI Tutor FAB */}
       <button
         className="fixed bottom-24 right-4 z-30 h-12 w-12 rounded-full flex items-center justify-center shadow-lg"
-        style={{ background: 'linear-gradient(135deg, #4a4aa6, #6a6ab6)', boxShadow: '0 4px 15px rgba(74,74,166,0.4)' }}
+        style={{ background: 'linear-gradient(135deg, var(--qp-accent), var(--qp-accent))', boxShadow: '0 4px 15px var(--qp-accent-bg)' }}
         onClick={() => setShowAITutor(true)}
       >
-        <MessageCircle className="h-5 w-5 text-white" />
+        <MessageCircle className="h-5 w-5 text-[var(--qp-ink)]" />
       </button>
 
       {/* AI Tutor Bottom Sheet */}
       <AnimatePresence>
         {showAITutor && (
           <motion.div className="fixed inset-0 z-50 flex items-end justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0 bg-black/60" onClick={() => setShowAITutor(false)} />
+            <div className="absolute inset-0" style={{ background: 'var(--qp-modal-backdrop)' }} onClick={() => setShowAITutor(false)} />
             <motion.div
               className="relative w-full max-w-lg sm:max-w-xl md:max-w-2xl rounded-t-2xl flex flex-col"
-              style={{ background: '#1a1a4a', border: '1px solid rgba(74,74,166,0.2)', maxHeight: '70vh' }}
+              style={{ background: 'var(--qp-surface-solid)', border: '1px solid var(--qp-border)', maxHeight: '70vh' }}
               initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 25 }}
             >
-              <div className="px-4 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(74,74,166,0.1)' }}>
+              <div className="px-4 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid var(--qp-border)' }}>
                 <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(74,74,166,0.2)' }}>
-                    <GraduationCap className="h-4 w-4" style={{ color: '#4a4aa6' }} />
+                  <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: 'var(--qp-accent-bg)' }}>
+                    <GraduationCap className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} />
                   </div>
                   <div>
-                    <div className="text-xs font-semibold" style={{ color: '#ffffff' }}>Tanya Cikgu</div>
-                    <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>Guru Iqra AI</div>
+                    <div className="text-xs font-semibold" style={{ color: 'var(--qp-ink)' }}>Tanya Cikgu</div>
+                    <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>Guru Iqra AI</div>
                   </div>
                 </div>
-                <button onClick={() => setShowAITutor(false)}><X className="h-5 w-5" style={{ color: 'rgba(204,204,204,0.5)' }} /></button>
+                <button onClick={() => setShowAITutor(false)}><X className="h-5 w-5" style={{ color: 'var(--qp-ink-muted)' }} /></button>
               </div>
               <div className="flex-1 overflow-y-auto p-4 space-y-3 qp-scroll" style={{ maxHeight: '40vh' }}>
                 {aiMessages.length === 0 && (
                   <div className="text-center py-4">
                     <div className="text-2xl mb-2">🤲</div>
-                    <div className="text-xs" style={{ color: 'rgba(204,204,204,0.6)' }}>Tanya apa-apa tentang tajwid, harakat, atau Iqra</div>
+                    <div className="text-xs" style={{ color: 'var(--qp-ink-secondary)' }}>Tanya apa-apa tentang tajwid, harakat, atau Iqra</div>
                     <div className="flex flex-wrap gap-1.5 mt-3 justify-center">
                       {['Apa itu Idgham?', 'Bila guna Mad Wajib?', 'Cara baca Tanwin', 'Apa itu Qalqalah?'].map(q => (
-                        <button key={q} className="px-2.5 py-1 rounded-full text-[10px]" style={{ background: 'rgba(74,74,166,0.12)', color: '#4a4aa6', border: '1px solid rgba(74,74,166,0.2)' }} onClick={() => setAiInput(q)}>{q}</button>
+                        <button key={q} className="px-2.5 py-1 rounded-full text-[10px]" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-border)' }} onClick={() => setAiInput(q)}>{q}</button>
                       ))}
                     </div>
                   </div>
                 )}
                 {aiMessages.map((msg, i) => (
                   <motion.div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-                    <div className="max-w-[80%] rounded-xl px-3 py-2 text-xs" style={{ background: msg.role === 'user' ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.6)', border: `1px solid ${msg.role === 'user' ? 'rgba(74,74,166,0.3)' : 'rgba(74,74,166,0.1)'}`, color: '#ffffff' }}>{msg.text}</div>
+                    <div className="max-w-[80%] rounded-xl px-3 py-2 text-xs" style={{ background: msg.role === 'user' ? 'var(--qp-accent-bg)' : 'var(--qp-surface)', border: `1px solid ${msg.role === 'user' ? 'var(--qp-accent-bg)' : 'var(--qp-accent-bg)'}`, color: 'var(--qp-ink)' }}>{msg.text}</div>
                   </motion.div>
                 ))}
                 {aiLoading && (
                   <div className="flex gap-1 px-3 py-2">
                     {[0, 1, 2].map(i => (
-                      <motion.div key={i} className="h-2 w-2 rounded-full" style={{ background: '#4a4aa6' }} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ type: 'tween', duration: 1, repeat: Infinity, delay: i * 0.2 }} />
+                      <motion.div key={i} className="h-2 w-2 rounded-full" style={{ background: 'var(--qp-accent)' }} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ type: 'tween', duration: 1, repeat: Infinity, delay: i * 0.2 }} />
                     ))}
                   </div>
                 )}
                 <div ref={chatEndRef} />
               </div>
-              <div className="px-3 py-2 flex items-center gap-2" style={{ borderTop: '1px solid rgba(74,74,166,0.1)' }}>
-                <button className="p-2 rounded-lg" style={{ background: 'rgba(74,74,166,0.12)' }} onClick={() => playAudio('Sila baca selepas ini', 'voice-input')}><Mic className="h-4 w-4" style={{ color: '#4a4aa6' }} /></button>
-                <input className="flex-1 rounded-lg px-3 py-2 text-xs outline-none" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.15)', color: '#ffffff' }} placeholder="Tanya soalan..." value={aiInput} onChange={e => setAiInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendAI()} />
-                <button className="p-2 rounded-lg" style={{ background: 'rgba(74,74,166,0.3)' }} onClick={sendAI} disabled={aiLoading}><Send className="h-4 w-4" style={{ color: '#4a4aa6' }} /></button>
+              <div className="px-3 py-2 flex items-center gap-2" style={{ borderTop: '1px solid var(--qp-border)' }}>
+                <button className="p-2 rounded-lg" style={{ background: 'var(--qp-accent-bg)' }} onClick={() => playAudio('Sila baca selepas ini', 'voice-input')}><Mic className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>
+                <input className="flex-1 rounded-lg px-3 py-2 text-xs outline-none" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink)' }} placeholder="Tanya soalan..." value={aiInput} onChange={e => setAiInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendAI()} />
+                <button className="p-2 rounded-lg" style={{ background: 'var(--qp-accent-bg)' }} onClick={sendAI} disabled={aiLoading}><Send className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>
               </div>
             </motion.div>
           </motion.div>
@@ -751,16 +695,16 @@ export function IqraTab() {
       return (
         <div>
           <div className="flex items-center justify-between mb-3">
-            <button className="flex items-center gap-1 text-xs" style={{ color: '#4a4aa6' }} onClick={() => setView('books')}><ChevronLeft className="h-4 w-4" /> Kembali</button>
-            <span className="text-xs font-semibold" style={{ color: '#ffffff' }}>Huruf Hijaiyah</span>
+            <button className="flex items-center gap-1 text-xs" style={{ color: 'var(--qp-accent)' }} onClick={() => setView('books')}><ChevronLeft className="h-4 w-4" /> Kembali</button>
+            <span className="text-xs font-semibold" style={{ color: 'var(--qp-ink)' }}>Huruf Hijaiyah</span>
             <div style={{ width: 60 }} />
           </div>
           <div className="flex gap-1.5 mb-3 overflow-x-auto">
             {(['all', 'hijaiyah', 'harakat', 'tanwin', 'mad'] as LetterFilter[]).map(f => (
-              <button key={f} className="px-3 py-1 rounded-full text-[10px] capitalize whitespace-nowrap" style={{ background: letterFilter === f ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.4)', color: letterFilter === f ? '#ffffff' : 'rgba(204,204,204,0.5)', border: `1px solid ${letterFilter === f ? 'rgba(74,74,166,0.3)' : 'transparent'}` }} onClick={() => setLetterFilter(f)}>{f === 'all' ? 'Semua' : f === 'hijaiyah' ? 'Huruf' : f === 'harakat' ? 'Baris' : f === 'tanwin' ? 'Tanwin' : 'Mad'}</button>
+              <button key={f} className="px-3 py-1 rounded-full text-[10px] capitalize whitespace-nowrap" style={{ background: letterFilter === f ? 'var(--qp-accent-bg)' : 'var(--qp-surface)', color: letterFilter === f ? 'var(--qp-ink)' : 'var(--qp-ink-muted)', border: `1px solid ${letterFilter === f ? 'var(--qp-accent-bg)' : 'transparent'}` }} onClick={() => setLetterFilter(f)}>{f === 'all' ? 'Semua' : f === 'hijaiyah' ? 'Huruf' : f === 'harakat' ? 'Baris' : f === 'tanwin' ? 'Tanwin' : 'Mad'}</button>
             ))}
             {(letterFilter === 'all' || letterFilter === 'hijaiyah') && filteredLetters.length > 0 && (
-              <button className="px-2.5 py-1 rounded-full text-[10px] whitespace-nowrap flex items-center gap-1" style={{ background: isAutoPlaying ? 'rgba(212,175,55,0.15)' : 'rgba(42,42,106,0.4)', border: `1px solid ${isAutoPlaying ? 'rgba(212,175,55,0.3)' : 'transparent'}`, color: isAutoPlaying ? '#d4af37' : 'rgba(204,204,204,0.5)' }} onClick={startAutoPlay}>
+              <button className="px-2.5 py-1 rounded-full text-[10px] whitespace-nowrap flex items-center gap-1" style={{ background: isAutoPlaying ? 'var(--qp-gold-bg)' : 'var(--qp-surface)', border: `1px solid ${isAutoPlaying ? 'var(--qp-gold-bg)' : 'transparent'}`, color: isAutoPlaying ? 'var(--qp-gold)' : 'var(--qp-ink-muted)' }} onClick={startAutoPlay}>
                 {isAutoPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                 {isAutoPlaying ? 'Henti' : 'Auto'}
               </button>
@@ -773,32 +717,32 @@ export function IqraTab() {
                 const isQalqalah = tafsir?.isQalqalah ?? false
                 const isThick = tafsir?.isThick ?? false
                 const isMadd = tafsir?.isMadd ?? false
-                const dotColor = isQalqalah ? '#ef4444' : isThick ? '#d4af37' : isMadd ? '#3b82f6' : null
+                const dotColor = isQalqalah ? 'var(--qp-rose)' : isThick ? 'var(--qp-gold)' : isMadd ? 'var(--qp-info)' : null
                 const isLetterPlaying = playingAudio === `letter-grid-${letter.id}`
                 return (
                   <motion.button
                     key={letter.id}
                     className="aspect-square rounded-xl flex flex-col items-center justify-center relative"
                     style={{
-                      background: isLetterPlaying ? 'rgba(229,193,88,0.16)' : 'rgba(42,42,106,0.5)',
-                      border: isLetterPlaying ? '2px solid #e5c158' : isThick && geniusMode ? '1px solid rgba(212,175,55,0.3)' : '1px solid rgba(74,74,166,0.1)',
+                      background: isLetterPlaying ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
+                      border: isLetterPlaying ? '2px solid #e5c158' : isThick && geniusMode ? '1px solid var(--qp-gold-border)' : '1px solid var(--qp-border)',
                     }}
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: i * 0.015 }}
                     onClick={() => { setShowLetterDetail(i); playAudio(letter.name, `letter-grid-${letter.id}`) }}
                   >
-                    <AudioPulseRing active={isLetterPlaying} color="rgba(229,193,88,0.8)" speed={audioSpeed} rounded="xl" subtle />
-                    <span className={`${learningMode === 'kids' ? 'text-3xl' : 'text-lg'} relative z-10`} style={{ color: isThick && geniusMode ? '#d4af37' : '#ffffff' }}>{letter.letter}</span>
-                    <span className={`${learningMode === 'kids' ? 'text-[10px]' : 'text-[9px]'} mt-0.5 relative z-10`} style={{ color: 'rgba(204,204,204,0.5)' }}>{letter.name}</span>
+                    <AudioPulseRing active={isLetterPlaying} color="var(--qp-gold-bg)" speed={audioSpeed} rounded="xl" subtle />
+                    <span className={`${learningMode === 'kids' ? 'text-3xl' : 'text-lg'} relative z-10`} style={{ color: isThick && geniusMode ? 'var(--qp-gold)' : 'var(--qp-ink)' }}>{letter.letter}</span>
+                    <span className={`${learningMode === 'kids' ? 'text-[10px]' : 'text-[9px]'} mt-0.5 relative z-10`} style={{ color: 'var(--qp-ink-muted)' }}>{letter.name}</span>
                     {isLetterPlaying && (
                       <span className="absolute top-1.5 right-1.5 z-10">
-                        <AudioWaveform active bars={3} size="xs" color="#e5c158" speed={audioSpeed} seed={`letter-${letter.id}`} />
+                        <AudioWaveform active bars={3} size="xs" color="var(--qp-gold)" speed={audioSpeed} seed={`letter-${letter.id}`} />
                       </span>
                     )}
                     {!isLetterPlaying && dotColor && geniusMode && <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full" style={{ background: dotColor }} />}
-                    {geniusMode && tafsir && tafsir.categories.length > 0 && <span className="absolute bottom-0.5 left-0.5 text-[7px] px-0.5 rounded" style={{ background: 'rgba(139,92,246,0.2)', color: '#8b5cf6' }}>{tafsir.categories[0]}</span>}
-                    {learningMode === 'kids' && !geniusMode && !isLetterPlaying && <Volume2 className="h-3 w-3 absolute bottom-1.5 right-1.5" style={{ color: 'rgba(212,175,55,0.65)' }} aria-hidden="true" />}
+                    {geniusMode && tafsir && tafsir.categories.length > 0 && <span className="absolute bottom-0.5 left-0.5 text-[7px] px-0.5 rounded" style={{ background: 'var(--qp-purple-bg)', color: 'var(--qp-purple)' }}>{tafsir.categories[0]}</span>}
+                    {learningMode === 'kids' && !geniusMode && !isLetterPlaying && <Volume2 className="h-3 w-3 absolute bottom-1.5 right-1.5" style={{ color: 'var(--qp-gold-bg)' }} aria-hidden="true" />}
                   </motion.button>
                 )
               })}
@@ -807,21 +751,21 @@ export function IqraTab() {
           {letterFilter === 'harakat' && (
             <div className="grid grid-cols-2 gap-2.5">
               {[...HARAKAT_DATA, { id: 'sukun', name: 'Sukun', nameAr: 'سُكُون', symbol: 'ْ', desc: 'Tanpa baris — huruf mati', example: 'بْ (b)', color: HARAKAT_COLORS.sukun }, { id: 'shaddah', name: 'Syaddah', nameAr: 'شَدَّة', symbol: 'ّ', desc: 'Gandaan — bunyi berulang', example: 'بّ (bb)', color: HARAKAT_COLORS.shaddah }].map(h => {
-                const hColor = h.id === 'fathah' ? HARAKAT_COLORS.fathah : h.id === 'kasrah' ? HARAKAT_COLORS.kasrah : h.id === 'dhammah' ? HARAKAT_COLORS.dhammah : (h as { color?: string }).color || '#d4af37'
+                const hColor = h.id === 'fathah' ? HARAKAT_COLORS.fathah : h.id === 'kasrah' ? HARAKAT_COLORS.kasrah : h.id === 'dhammah' ? HARAKAT_COLORS.dhammah : (h as { color?: string }).color || 'var(--qp-gold)'
                 const isHarakatPlaying = playingAudio === `harakat-${h.id}`
                 return (
-                  <motion.button key={h.id} className="relative rounded-xl p-4 text-center" style={{ background: `${hColor}10`, border: `1px solid ${isHarakatPlaying ? hColor : `${hColor}25`}` }} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} onClick={() => playAudio(h.example.replace(/[()]/g, '').trim(), `harakat-${h.id}`, 0.7)}>
+                  <motion.button key={h.id} className="relative rounded-xl p-4 text-center" style={{ background: `color-mix(in srgb, ${hColor} 8%, transparent)`, border: `1px solid ${isHarakatPlaying ? hColor : `color-mix(in srgb, ${hColor} 16%, transparent)`}` }} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} onClick={() => playAudio(h.example.replace(/[()]/g, '').trim(), `harakat-${h.id}`, 0.7)}>
                     <AudioPulseRing active={isHarakatPlaying} color={hColor} speed={audioSpeed} rounded="xl" subtle />
                     <div className="text-4xl font-arabic mb-1 relative z-10" style={{ color: hColor }}>{h.symbol}</div>
-                    <div className="text-[11px] font-semibold relative z-10" style={{ color: '#ffffff' }}>{h.name}</div>
+                    <div className="text-[11px] font-semibold relative z-10" style={{ color: 'var(--qp-ink)' }}>{h.name}</div>
                     <div className="text-2xl font-arabic my-1 relative z-10" style={{ color: 'rgba(255,255,255,0.7)' }}>{h.nameAr}</div>
-                    <div className="text-[9px] mb-1.5 relative z-10" style={{ color: 'rgba(204,204,204,0.5)' }}>{h.desc}</div>
+                    <div className="text-[9px] mb-1.5 relative z-10" style={{ color: 'var(--qp-ink-muted)' }}>{h.desc}</div>
                     <div className="text-lg font-arabic relative z-10" style={{ color: hColor }}>{h.example}</div>
                     <div className="mt-1.5 flex justify-center relative z-10">
                       {isHarakatPlaying ? (
                         <AudioWaveform active bars={4} size="xs" color={hColor} speed={audioSpeed} seed={`harakat-${h.id}`} />
                       ) : (
-                        <Volume2 className="h-3.5 w-3.5" style={{ color: `${hColor}90` }} />
+                        <Volume2 className="h-3.5 w-3.5" style={{ color: `color-mix(in srgb, ${hColor} 60%, transparent)` }} />
                       )}
                     </div>
                   </motion.button>
@@ -835,17 +779,17 @@ export function IqraTab() {
                 const tColor = t.id === 'tanwin-fath' ? HARAKAT_COLORS.tanwinFath : t.id === 'tanwin-kasr' ? HARAKAT_COLORS.tanwinKasr : HARAKAT_COLORS.tanwinDham
                 const isTanwinPlaying = playingAudio === `tanwin-${t.id}`
                 return (
-                  <motion.div key={t.id} className="rounded-xl p-4" style={{ background: `${tColor}10`, border: `1px solid ${isTanwinPlaying ? tColor : `${tColor}25`}` }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
+                  <motion.div key={t.id} className="rounded-xl p-4" style={{ background: `color-mix(in srgb, ${tColor} 8%, transparent)`, border: `1px solid ${isTanwinPlaying ? tColor : `color-mix(in srgb, ${tColor} 16%, transparent)`}` }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
                     <div className="flex items-center gap-3">
                       <div className="text-4xl font-arabic" style={{ color: tColor }}>{t.symbol}</div>
                       <div className="flex-1">
-                        <div className="text-[11px] font-semibold" style={{ color: '#ffffff' }}>{t.name}</div>
+                        <div className="text-[11px] font-semibold" style={{ color: 'var(--qp-ink)' }}>{t.name}</div>
                         <div className="text-xl font-arabic" style={{ color: 'rgba(255,255,255,0.6)' }}>{t.nameAr}</div>
-                        <div className="text-[9px]" style={{ color: 'rgba(204,204,204,0.5)' }}>{t.desc}</div>
+                        <div className="text-[9px]" style={{ color: 'var(--qp-ink-muted)' }}>{t.desc}</div>
                       </div>
                       <div className="text-2xl font-arabic" style={{ color: tColor }}>{t.example}</div>
                     </div>
-                    <button className="relative mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-medium" style={{ background: `${tColor}15`, border: `1px solid ${tColor}35`, color: tColor }} onClick={() => playAudio(t.example.replace(/[()]/g, '').trim(), `tanwin-${t.id}`, 0.7)}>
+                    <button className="relative mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-medium" style={{ background: `color-mix(in srgb, ${tColor} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${tColor} 24%, transparent)`, color: tColor }} onClick={() => playAudio(t.example.replace(/[()]/g, '').trim(), `tanwin-${t.id}`, 0.7)}>
                       <AudioPulseRing active={isTanwinPlaying} color={tColor} rounded="lg" subtle />
                       {isTanwinPlaying ? (
                         <AudioWaveform active bars={4} size="xs" color={tColor} speed={audioSpeed} seed={`tanwin-${t.id}`} />
@@ -864,26 +808,26 @@ export function IqraTab() {
               {MAD_DETAIL.map((m, i) => {
                 const isMadPlaying = playingAudio === `mad-${m.id}`
                 return (
-                <motion.div key={m.id} className="rounded-xl p-3" style={{ background: `${m.color}08`, border: `1px solid ${isMadPlaying ? m.color : `${m.color}20`}` }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
+                <motion.div key={m.id} className="rounded-xl p-3" style={{ background: `color-mix(in srgb, ${m.color} 6%, transparent)`, border: `1px solid ${isMadPlaying ? m.color : `color-mix(in srgb, ${m.color} 14%, transparent)`}` }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
                   <div className="flex items-center gap-2 mb-1.5">
                     <div className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: m.color }} />
-                    <div className="text-[11px] font-semibold" style={{ color: '#ffffff' }}>{m.name}</div>
-                    <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.4)', direction: 'rtl' as const }}>{m.nameAr}</div>
+                    <div className="text-[11px] font-semibold" style={{ color: 'var(--qp-ink)' }}>{m.name}</div>
+                    <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)', direction: 'rtl' as const }}>{m.nameAr}</div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 mb-2">
-                    <div className="rounded-lg p-2" style={{ background: 'rgba(42,42,106,0.4)' }}>
-                      <div className="text-[8px] uppercase tracking-wide" style={{ color: 'rgba(204,204,204,0.4)' }}>Panjang</div>
+                    <div className="rounded-lg p-2" style={{ background: 'var(--qp-surface)' }}>
+                      <div className="text-[8px] uppercase tracking-wide" style={{ color: 'var(--qp-ink-muted)' }}>Panjang</div>
                       <div className="text-[11px] font-semibold" style={{ color: m.color }}>{m.length}</div>
                     </div>
-                    <div className="rounded-lg p-2" style={{ background: 'rgba(42,42,106,0.4)' }}>
-                      <div className="text-[8px] uppercase tracking-wide" style={{ color: 'rgba(204,204,204,0.4)' }}>Iqra&apos; Buku</div>
-                      <div className="text-[11px] font-semibold" style={{ color: '#ffffff' }}>{m.book}</div>
+                    <div className="rounded-lg p-2" style={{ background: 'var(--qp-surface)' }}>
+                      <div className="text-[8px] uppercase tracking-wide" style={{ color: 'var(--qp-ink-muted)' }}>Iqra&apos; Buku</div>
+                      <div className="text-[11px] font-semibold" style={{ color: 'var(--qp-ink)' }}>{m.book}</div>
                     </div>
                   </div>
-                  <div className="rounded-lg p-2 text-center" style={{ background: 'rgba(26,26,74,0.5)' }}>
-                    <div className="text-lg font-arabic" style={{ color: '#d4af37', direction: 'rtl' as const }}>{m.example}</div>
+                  <div className="rounded-lg p-2 text-center" style={{ background: 'var(--qp-surface-2)' }}>
+                    <div className="text-lg font-arabic" style={{ color: 'var(--qp-gold)', direction: 'rtl' as const }}>{m.example}</div>
                   </div>
-                  <button className="relative mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-medium" style={{ background: `${m.color}15`, border: `1px solid ${m.color}35`, color: m.color }} onClick={() => playAudio(m.example, `mad-${m.id}`)}>
+                  <button className="relative mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-medium" style={{ background: `color-mix(in srgb, ${m.color} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${m.color} 24%, transparent)`, color: m.color }} onClick={() => playAudio(m.example, `mad-${m.id}`)}>
                     <AudioPulseRing active={isMadPlaying} color={m.color} rounded="lg" subtle />
                     {isMadPlaying ? (
                       <AudioWaveform active bars={4} size="xs" color={m.color} speed={audioSpeed} seed={`mad-${m.id}`} />
@@ -922,17 +866,17 @@ export function IqraTab() {
 
         {/* Quick access buttons */}
         <div className="grid grid-cols-3 gap-2 mt-3">
-          <button className="rounded-xl p-2.5 text-center" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.1)' }} onClick={() => setView('letters')}>
+          <button className="rounded-xl p-2.5 text-center" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }} onClick={() => setView('letters')}>
             <div className="text-lg">🔤</div>
-            <div className="text-[9px] font-medium" style={{ color: '#ffffff' }}>Huruf</div>
+            <div className="text-[9px] font-medium" style={{ color: 'var(--qp-ink)' }}>Huruf</div>
           </button>
-          <button className="rounded-xl p-2.5 text-center" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.1)' }} onClick={() => setSubTab('latihan')}>
+          <button className="rounded-xl p-2.5 text-center" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }} onClick={() => setSubTab('latihan')}>
             <div className="text-lg">🧠</div>
-            <div className="text-[9px] font-medium" style={{ color: '#ffffff' }}>Latihan</div>
+            <div className="text-[9px] font-medium" style={{ color: 'var(--qp-ink)' }}>Latihan</div>
           </button>
-          <button className="rounded-xl p-2.5 text-center" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.1)' }} onClick={() => setShowAITutor(true)}>
+          <button className="rounded-xl p-2.5 text-center" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }} onClick={() => setShowAITutor(true)}>
             <div className="text-lg">🙋</div>
-            <div className="text-[9px] font-medium" style={{ color: '#ffffff' }}>Tanya Cikgu</div>
+            <div className="text-[9px] font-medium" style={{ color: 'var(--qp-ink)' }}>Tanya Cikgu</div>
           </button>
         </div>
 
@@ -968,7 +912,7 @@ export function IqraTab() {
         }))
       }
       return items
-    }, [iqraBook, currentBook.pages])
+    }, [])
 
     const currentItem = practiceItems[asrCurrentIdx % practiceItems.length]
 
@@ -1110,7 +1054,7 @@ export function IqraTab() {
           setAsrError('Tidak dapat mengakses mikrofon. Sila pastikan peranti anda menyokong rakaman audio.')
         }
       }
-    }, [currentItem, blobToBase64, comparePronunciation, addXp])
+    }, [currentItem, blobToBase64, comparePronunciation])
 
     // Stop recording manually
     const stopRecording = useCallback(() => {
@@ -1143,7 +1087,7 @@ export function IqraTab() {
     const circumference = 2 * Math.PI * 36
     const scorePct = asrScore ? Math.round((asrScore.correct / asrScore.total) * 100) : 0
     const scoreOffset = asrScore ? circumference - (scorePct / 100) * circumference : circumference
-    const scoreColor = scorePct >= 80 ? '#22c55e' : scorePct >= 50 ? '#d4af37' : '#ef4444'
+    const scoreColor = scorePct >= 80 ? 'var(--qp-emerald)' : scorePct >= 50 ? 'var(--qp-gold)' : 'var(--qp-rose)'
 
     return (
       <div className="flex flex-col gap-4">
@@ -1155,16 +1099,16 @@ export function IqraTab() {
               <div className="text-xs font-semibold" style={{ color: currentBook.color }}>
                 {currentBook.title}
               </div>
-              <div className="text-[9px]" style={{ color: 'rgba(204,204,204,0.5)' }}>
+              <div className="text-[9px]" style={{ color: 'var(--qp-ink-muted)' }}>
                 Sebutan — {currentBook.focus}
               </div>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.4)' }}>
+            <span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>
               {asrCurrentIdx + 1}/{practiceItems.length}
             </span>
-            <div className="h-1.5 w-16 rounded-full overflow-hidden" style={{ background: 'rgba(74,74,166,0.15)' }}>
+            <div className="h-1.5 w-16 rounded-full overflow-hidden" style={{ background: 'var(--qp-accent-bg)' }}>
               <motion.div
                 className="h-full rounded-full"
                 style={{ background: currentBook.color }}
@@ -1178,20 +1122,20 @@ export function IqraTab() {
         <motion.div
           className="rounded-2xl p-6 text-center"
           style={{
-            background: 'rgba(42,42,106,0.3)',
-            border: `1px solid ${currentBook.color}25`,
+            background: 'var(--qp-surface-2)',
+            border: `1px solid color-mix(in srgb, ${currentBook.color} 16%, transparent)`,
           }}
           key={asrCurrentIdx}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.2 }}
         >
-          <div className="text-[10px] mb-2" style={{ color: 'rgba(204,204,204,0.5)' }}>
+          <div className="text-[10px] mb-2" style={{ color: 'var(--qp-ink-muted)' }}>
             Baca dengan kuat:
           </div>
           <div
             className={`${learningMode === 'kids' ? 'text-5xl' : 'text-4xl'} font-arabic leading-loose`}
-            style={{ color: '#ffffff', direction: 'rtl' }}
+            style={{ color: 'var(--qp-ink)', direction: 'rtl' }}
           >
             {currentItem?.arabic}
           </div>
@@ -1208,15 +1152,15 @@ export function IqraTab() {
           <button
             className="h-11 w-11 rounded-full flex items-center justify-center"
             style={{
-              background: 'rgba(74,74,166,0.15)',
-              border: '1px solid rgba(74,74,166,0.25)',
+              background: 'var(--qp-accent-bg)',
+              border: '1px solid var(--qp-accent-border)',
             }}
             onClick={() => playAudio(currentItem?.transliteration || currentItem?.arabic || '', `sebut-${asrCurrentIdx}`)}
             title="Dengar sebutan yang betul"
           >
             {playingAudio === `sebut-${asrCurrentIdx}`
-              ? <Pause className="h-4 w-4" style={{ color: '#4a4aa6' }} />
-              : <Volume2 className="h-4 w-4" style={{ color: '#4a4aa6' }} />
+              ? <Pause className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} />
+              : <Volume2 className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} />
             }
           </button>
 
@@ -1228,12 +1172,12 @@ export function IqraTab() {
                 ? 'linear-gradient(135deg, #ef4444, #dc2626)'
                 : asrProcessing
                   ? 'linear-gradient(135deg, #d4af37, #b8941f)'
-                  : 'linear-gradient(135deg, #4a4aa6, #6a6ab6)',
+                  : 'linear-gradient(135deg, var(--qp-accent), var(--qp-accent))',
               boxShadow: asrRecording
-                ? '0 0 20px rgba(239,68,68,0.4)'
+                ? '0 0 20px var(--qp-rose-bg)'
                 : asrProcessing
-                  ? '0 0 20px rgba(212,175,55,0.4)'
-                  : '0 0 15px rgba(74,74,166,0.3)',
+                  ? '0 0 20px var(--qp-gold-bg)'
+                  : '0 0 15px var(--qp-accent-bg)',
             }}
             onClick={asrRecording ? stopRecording : startRecording}
             disabled={asrProcessing}
@@ -1241,9 +1185,9 @@ export function IqraTab() {
             animate={asrRecording ? {
               scale: [1, 1.1, 1],
               boxShadow: [
-                '0 0 15px rgba(239,68,68,0.3)',
-                '0 0 30px rgba(239,68,68,0.5)',
-                '0 0 15px rgba(239,68,68,0.3)',
+                '0 0 15px var(--qp-rose-bg)',
+                '0 0 30px var(--qp-rose-bg)',
+                '0 0 15px var(--qp-rose-bg)',
               ],
             } : {}}
             transition={asrRecording ? {
@@ -1268,13 +1212,13 @@ export function IqraTab() {
               <>
                 <motion.div
                   className="absolute inset-0 rounded-full"
-                  style={{ border: '2px solid rgba(239,68,68,0.3)' }}
+                  style={{ border: '2px solid var(--qp-rose-border)' }}
                   animate={{ scale: [1, 1.5], opacity: [0.6, 0] }}
                   transition={{ duration: 1.5, repeat: Infinity }}
                 />
                 <motion.div
                   className="absolute inset-0 rounded-full"
-                  style={{ border: '2px solid rgba(239,68,68,0.2)' }}
+                  style={{ border: '2px solid var(--qp-rose-border)' }}
                   animate={{ scale: [1, 1.8], opacity: [0.4, 0] }}
                   transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
                 />
@@ -1286,15 +1230,15 @@ export function IqraTab() {
           <button
             className="h-11 w-11 rounded-full flex items-center justify-center"
             style={{
-              background: asrScore !== null ? 'rgba(212,175,55,0.15)' : 'rgba(42,42,106,0.3)',
-              border: `1px solid ${asrScore !== null ? 'rgba(212,175,55,0.25)' : 'rgba(74,74,166,0.1)'}`,
+              background: asrScore !== null ? 'var(--qp-gold-bg)' : 'var(--qp-surface-2)',
+              border: `1px solid ${asrScore !== null ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)'}`,
             }}
             onClick={asrScore !== null ? goNext : resetAttempt}
             title={asrScore !== null ? 'Seterusnya' : 'Set semula'}
           >
             {asrScore !== null
-              ? <ChevronRight className="h-4 w-4" style={{ color: '#d4af37' }} />
-              : <RotateCcw className="h-4 w-4" style={{ color: 'rgba(204,204,204,0.4)' }} />
+              ? <ChevronRight className="h-4 w-4" style={{ color: 'var(--qp-gold)' }} />
+              : <RotateCcw className="h-4 w-4" style={{ color: 'var(--qp-ink-muted)' }} />
             }
           </button>
         </div>
@@ -1308,14 +1252,14 @@ export function IqraTab() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -5 }}
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)' }}>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: 'var(--qp-rose-bg)', border: '1px solid var(--qp-rose-border)' }}>
                 <motion.div
                   className="h-2 w-2 rounded-full"
-                  style={{ background: '#ef4444' }}
+                  style={{ background: 'var(--qp-rose)' }}
                   animate={{ opacity: [1, 0.3, 1] }}
                   transition={{ duration: 0.8, repeat: Infinity }}
                 />
-                <span className="text-[11px]" style={{ color: '#ef4444' }}>
+                <span className="text-[11px]" style={{ color: 'var(--qp-rose)' }}>
                   Merakam... Sila baca dengan kuat
                 </span>
               </div>
@@ -1332,14 +1276,14 @@ export function IqraTab() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -5 }}
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: 'rgba(212,175,55,0.1)', border: '1px solid rgba(212,175,55,0.2)' }}>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
                 <motion.div
                   className="h-2 w-2 rounded-full"
-                  style={{ background: '#d4af37' }}
+                  style={{ background: 'var(--qp-gold)' }}
                   animate={{ opacity: [1, 0.3, 1] }}
                   transition={{ duration: 0.6, repeat: Infinity }}
                 />
-                <span className="text-[11px]" style={{ color: '#d4af37' }}>
+                <span className="text-[11px]" style={{ color: 'var(--qp-gold)' }}>
                   Menganalisis sebutan...
                 </span>
               </div>
@@ -1349,13 +1293,13 @@ export function IqraTab() {
 
         {/* Mic permission denied */}
         {asrMicPermission === 'denied' && (
-          <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>
-            <div className="h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(239,68,68,0.15)' }}>
-              <MicOff className="h-4 w-4" style={{ color: '#ef4444' }} />
+          <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'var(--qp-rose-bg)', border: '1px solid var(--qp-rose-border)' }}>
+            <div className="h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'var(--qp-rose-bg)' }}>
+              <MicOff className="h-4 w-4" style={{ color: 'var(--qp-rose)' }} />
             </div>
             <div>
-              <div className="text-[11px] font-semibold" style={{ color: '#ef4444' }}>Mikrofon ditolak</div>
-              <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>
+              <div className="text-[11px] font-semibold" style={{ color: 'var(--qp-rose)' }}>Mikrofon ditolak</div>
+              <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>
                 Sila benarkan akses mikrofon dalam tetapan penyemak imbas untuk menggunakan ciri sebutan.
               </div>
             </div>
@@ -1366,16 +1310,16 @@ export function IqraTab() {
         {asrError && asrMicPermission !== 'denied' && (
           <motion.div
             className="rounded-xl p-3 flex items-center gap-3"
-            style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}
+            style={{ background: 'var(--qp-rose-bg)', border: '1px solid var(--qp-rose-border)' }}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div className="h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(239,68,68,0.15)' }}>
-              <AlertCircle className="h-4 w-4" style={{ color: '#ef4444' }} />
+            <div className="h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'var(--qp-rose-bg)' }}>
+              <AlertCircle className="h-4 w-4" style={{ color: 'var(--qp-rose)' }} />
             </div>
             <div>
-              <div className="text-[11px] font-semibold" style={{ color: '#ef4444' }}>Ralat</div>
-              <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>{asrError}</div>
+              <div className="text-[11px] font-semibold" style={{ color: 'var(--qp-rose)' }}>Ralat</div>
+              <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>{asrError}</div>
             </div>
           </motion.div>
         )}
@@ -1390,7 +1334,7 @@ export function IqraTab() {
               transition={{ type: 'spring', damping: 20 }}
             >
               {/* Circular Progress + Score */}
-              <div className="rounded-2xl p-5 text-center" style={{ background: 'rgba(42,42,106,0.3)', border: `1px solid ${scoreColor}20` }}>
+              <div className="rounded-2xl p-5 text-center" style={{ background: 'var(--qp-surface-2)', border: `1px solid color-mix(in srgb, ${scoreColor} 14%, transparent)` }}>
                 <div className="flex items-center justify-center gap-5">
                   {/* Circular progress */}
                   <div className="relative">
@@ -1398,7 +1342,7 @@ export function IqraTab() {
                       <circle
                         cx="44" cy="44" r="36"
                         fill="none"
-                        stroke="rgba(74,74,166,0.15)"
+                        stroke="var(--qp-accent-bg)"
                         strokeWidth="5"
                       />
                       <motion.circle
@@ -1418,7 +1362,7 @@ export function IqraTab() {
                       <span className="text-xl font-bold" style={{ color: scoreColor }}>
                         {asrScore.correct}/{asrScore.total}
                       </span>
-                      <span className="text-[8px]" style={{ color: 'rgba(204,204,204,0.5)' }}>
+                      <span className="text-[8px]" style={{ color: 'var(--qp-ink-muted)' }}>
                         huruf betul
                       </span>
                     </div>
@@ -1435,7 +1379,7 @@ export function IqraTab() {
                     >
                       {scorePct >= 80 ? 'Bagus! 🌟' : scorePct >= 50 ? 'Hampir! ✨' : 'Cuba Lagi! 💪'}
                     </motion.div>
-                    <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>
+                    <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>
                       {scorePct >= 80 ? 'Sebutan anda sangat baik!' : scorePct >= 50 ? 'Teruskan berlatih untuk lebih baik.' : 'Dengar sebutan yang betul dan cuba lagi.'}
                     </div>
                     {scorePct >= 50 && (
@@ -1445,8 +1389,8 @@ export function IqraTab() {
                         animate={{ opacity: 1 }}
                         transition={{ delay: 0.5 }}
                       >
-                        <Star className="h-3 w-3" style={{ color: '#d4af37' }} />
-                        <span className="text-[10px] font-medium" style={{ color: '#d4af37' }}>
+                        <Star className="h-3 w-3" style={{ color: 'var(--qp-gold)' }} />
+                        <span className="text-[10px] font-medium" style={{ color: 'var(--qp-gold)' }}>
                           +{scorePct >= 80 ? '15' : '5'} XP
                         </span>
                       </motion.div>
@@ -1456,8 +1400,8 @@ export function IqraTab() {
 
                 {/* ASR transcript display */}
                 {asrResult && (
-                  <div className="mt-3 pt-3" style={{ borderTop: '1px solid rgba(74,74,166,0.1)' }}>
-                    <div className="text-[9px] mb-1" style={{ color: 'rgba(204,204,204,0.4)' }}>
+                  <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--qp-border)' }}>
+                    <div className="text-[9px] mb-1" style={{ color: 'var(--qp-ink-muted)' }}>
                       Anda sebut:
                     </div>
                     <div className="text-lg font-arabic" style={{ color: 'rgba(255,255,255,0.7)', direction: 'rtl' }}>
@@ -1468,8 +1412,8 @@ export function IqraTab() {
 
                 {/* Per-letter breakdown */}
                 {asrScore.details.length > 0 && asrScore.details.length <= 12 && (
-                  <div className="mt-3 pt-3" style={{ borderTop: '1px solid rgba(74,74,166,0.1)' }}>
-                    <div className="text-[10px] mb-2" style={{ color: 'rgba(204,204,204,0.5)' }}>
+                  <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--qp-border)' }}>
+                    <div className="text-[10px] mb-2" style={{ color: 'var(--qp-ink-muted)' }}>
                       Kecermasan per-huruf:
                     </div>
                     <div className="flex flex-wrap gap-1.5 justify-center" style={{ direction: 'rtl' }}>
@@ -1478,14 +1422,14 @@ export function IqraTab() {
                           key={`detail-${i}`}
                           className="flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-lg"
                           style={{
-                            background: d.match ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)',
-                            border: `1px solid ${d.match ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)'}`,
+                            background: d.match ? 'var(--qp-emerald-bg)' : 'var(--qp-rose-bg)',
+                            border: `1px solid ${d.match ? 'var(--qp-emerald-bg)' : 'var(--qp-rose-bg)'}`,
                           }}
                           initial={{ opacity: 0, scale: 0.5 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ delay: 0.3 + i * 0.06 }}
                         >
-                          <span className="text-lg font-arabic" style={{ color: d.match ? '#22c55e' : '#ef4444' }}>
+                          <span className="text-lg font-arabic" style={{ color: d.match ? 'var(--qp-emerald)' : 'var(--qp-rose)' }}>
                             {d.expected || d.char}
                           </span>
                           <span className="text-[10px]">
@@ -1506,48 +1450,48 @@ export function IqraTab() {
                 transition={{ delay: 0.5 }}
               >
                 {scorePct >= 80 ? (
-                  <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)' }}>
-                    <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(34,197,94,0.15)' }}>
-                      <Check className="h-5 w-5" style={{ color: '#22c55e' }} />
+                  <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'var(--qp-emerald-bg)', border: '1px solid var(--qp-emerald-border)' }}>
+                    <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'var(--qp-emerald-bg)' }}>
+                      <Check className="h-5 w-5" style={{ color: 'var(--qp-emerald)' }} />
                     </div>
                     <div>
-                      <div className="text-[11px] font-semibold" style={{ color: '#22c55e' }}>Sebutan Tepat! 🎉</div>
-                      <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>Anda membaca dengan baik. Teruskan!</div>
+                      <div className="text-[11px] font-semibold" style={{ color: 'var(--qp-emerald)' }}>Sebutan Tepat! 🎉</div>
+                      <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>Anda membaca dengan baik. Teruskan!</div>
                     </div>
                   </div>
                 ) : scorePct < 50 ? (
-                  <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>
-                    <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(239,68,68,0.15)' }}>
-                      <AlertCircle className="h-5 w-5" style={{ color: '#ef4444' }} />
+                  <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'var(--qp-rose-bg)', border: '1px solid var(--qp-rose-border)' }}>
+                    <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'var(--qp-rose-bg)' }}>
+                      <AlertCircle className="h-5 w-5" style={{ color: 'var(--qp-rose)' }} />
                     </div>
                     <div>
-                      <div className="text-[11px] font-semibold" style={{ color: '#ef4444' }}>Jangan berputus asa! 🤲</div>
-                      <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>Dengar sebutan yang betul dan cuba sekali lagi.</div>
+                      <div className="text-[11px] font-semibold" style={{ color: 'var(--qp-rose)' }}>Jangan berputus asa! 🤲</div>
+                      <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>Dengar sebutan yang betul dan cuba sekali lagi.</div>
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.2)' }}>
-                    <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(212,175,55,0.15)' }}>
-                      <Star className="h-5 w-5" style={{ color: '#d4af37' }} />
+                  <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
+                    <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'var(--qp-gold-bg)' }}>
+                      <Star className="h-5 w-5" style={{ color: 'var(--qp-gold)' }} />
                     </div>
                     <div>
-                      <div className="text-[11px] font-semibold" style={{ color: '#d4af37' }}>Hampir! ✨</div>
-                      <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>Sedikit lagi untuk mencapai tahap yang baik.</div>
+                      <div className="text-[11px] font-semibold" style={{ color: 'var(--qp-gold)' }}>Hampir! ✨</div>
+                      <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>Sedikit lagi untuk mencapai tahap yang baik.</div>
                     </div>
                   </div>
                 )}
 
                 {/* Makhraj tips for wrong letters */}
                 {asrScore.details.some(d => !d.match && d.expected) && (
-                  <div className="mt-2 rounded-xl p-3" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.1)' }}>
-                    <div className="text-[10px] font-semibold mb-1.5" style={{ color: '#d4af37' }}>
+                  <div className="mt-2 rounded-xl p-3" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
+                    <div className="text-[10px] font-semibold mb-1.5" style={{ color: 'var(--qp-gold)' }}>
                       💡 Petunjuk Makhraj:
                     </div>
                     {asrScore.details.filter(d => !d.match && d.expected).slice(0, 4).map((d, i) => {
                       const makhraj = MAKHRAJ_DATA.find(m => m.letter === d.expected)
                       return makhraj ? (
-                        <div key={`tip-${i}`} className="text-[10px] mb-1" style={{ color: 'rgba(204,204,204,0.6)' }}>
-                          <span className="font-arabic text-sm" style={{ color: '#ffffff' }}>{d.expected}</span> — {makhraj.name}: {makhraj.makhraj} ({makhraj.group})
+                        <div key={`tip-${i}`} className="text-[10px] mb-1" style={{ color: 'var(--qp-ink-secondary)' }}>
+                          <span className="font-arabic text-sm" style={{ color: 'var(--qp-ink)' }}>{d.expected}</span> — {makhraj.name}: {makhraj.makhraj} ({makhraj.group})
                         </div>
                       ) : null
                     })}
@@ -1562,7 +1506,7 @@ export function IqraTab() {
         <div className="flex items-center justify-between mt-2">
           <button
             className="flex items-center gap-1 px-3 py-2 rounded-xl text-[11px]"
-            style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.12)', color: '#4a4aa6' }}
+            style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-accent)' }}
             onClick={goPrev}
           >
             <ChevronLeft className="h-3.5 w-3.5" /> Sebelum
@@ -1571,20 +1515,20 @@ export function IqraTab() {
             {asrRecording ? (
               <motion.div
                 className="h-2 w-2 rounded-full"
-                style={{ background: '#ef4444' }}
+                style={{ background: 'var(--qp-rose)' }}
                 animate={{ opacity: [1, 0.3, 1] }}
                 transition={{ duration: 0.8, repeat: Infinity }}
               />
             ) : (
-              <Mic className="h-3 w-3" style={{ color: 'rgba(204,204,204,0.3)' }} />
+              <Mic className="h-3 w-3" style={{ color: 'var(--qp-ink-muted)' }} />
             )}
-            <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.4)' }}>
+            <span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>
               {asrRecording ? 'Merakam...' : asrProcessing ? 'Memproses...' : 'Tekan mikrofon untuk mula'}
             </span>
           </div>
           <button
             className="flex items-center gap-1 px-3 py-2 rounded-xl text-[11px]"
-            style={{ background: `${currentBook.color}15`, border: `1px solid ${currentBook.color}25`, color: currentBook.color }}
+            style={{ background: `color-mix(in srgb, ${currentBook.color} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${currentBook.color} 16%, transparent)`, color: currentBook.color }}
             onClick={goNext}
           >
             Seterusnya <ChevronRight className="h-3.5 w-3.5" />
@@ -1599,7 +1543,7 @@ export function IqraTab() {
       <div>
         <div className="flex gap-1.5 mb-4 flex-wrap">
           {(['flashcard', 'quiz', 'matching', 'tulis', 'sebut', 'qalqalah', 'speed', 'ikhfa-iqlab', 'lam-jalalah'] as const).map(mode => (
-            <button key={mode} className="px-3 py-1.5 rounded-full text-[10px] capitalize whitespace-nowrap" style={{ background: practiceMode === mode ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.4)', color: practiceMode === mode ? '#ffffff' : 'rgba(204,204,204,0.5)', border: `1px solid ${practiceMode === mode ? 'rgba(74,74,166,0.3)' : 'transparent'}` }} onClick={() => setPracticeMode(mode)}>
+            <button key={mode} className="px-3 py-1.5 rounded-full text-[10px] capitalize whitespace-nowrap" style={{ background: practiceMode === mode ? 'var(--qp-accent-bg)' : 'var(--qp-surface)', color: practiceMode === mode ? 'var(--qp-ink)' : 'var(--qp-ink-muted)', border: `1px solid ${practiceMode === mode ? 'var(--qp-accent-bg)' : 'transparent'}` }} onClick={() => setPracticeMode(mode)}>
               {mode === 'tulis' ? '✏️ Tulis' : mode === 'sebut' ? '🎤 Sebut' : mode === 'flashcard' ? '🃏 Kad' : mode === 'quiz' ? '❓ Kuiz' : mode === 'matching' ? '🔗 Padan' : mode === 'qalqalah' ? '💥 Qalqalah' : mode === 'speed' ? '⚡ Pantas' : mode === 'ikhfa-iqlab' ? '🫧 Ikhfa/Iqlab' : '🕌 Lam Jalalah'}
             </button>
           ))}
@@ -1631,48 +1575,48 @@ export function IqraTab() {
 
         {practiceMode === 'flashcard' && filteredLetters.length > 0 && (
           <div className="flex flex-col items-center">
-            <div className="text-[10px] mb-2" style={{ color: 'rgba(204,204,204,0.5)' }}>{flashcardIdx + 1} / {filteredLetters.length}</div>
-            <motion.div className="w-full max-w-[280px] aspect-[3/2] rounded-2xl flex flex-col items-center justify-center cursor-pointer" style={{ background: 'rgba(42,42,106,0.4)', border: '1px solid rgba(74,74,166,0.15)' }} onClick={() => setFlashcardFlipped(!flashcardFlipped)} layout>
+            <div className="text-[10px] mb-2" style={{ color: 'var(--qp-ink-muted)' }}>{flashcardIdx + 1} / {filteredLetters.length}</div>
+            <motion.div className="w-full max-w-[280px] aspect-[3/2] rounded-2xl flex flex-col items-center justify-center cursor-pointer" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }} onClick={() => setFlashcardFlipped(!flashcardFlipped)} layout>
               <AnimatePresence mode="wait">
                 {!flashcardFlipped ? (
                   <motion.div key="front" className="flex flex-col items-center" initial={{ rotateY: 0 }} animate={{ rotateY: 0 }} exit={{ rotateY: 90 }} transition={{ duration: 0.15 }}>
-                    <span className="text-5xl" style={{ color: '#ffffff' }}>{filteredLetters[flashcardIdx]?.letter}</span>
+                    <span className="text-5xl" style={{ color: 'var(--qp-ink)' }}>{filteredLetters[flashcardIdx]?.letter}</span>
                   </motion.div>
                 ) : (
                   <motion.div key="back" className="flex flex-col items-center gap-2" initial={{ rotateY: -90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.15 }}>
-                    <span className="text-2xl font-semibold" style={{ color: '#d4af37' }}>{filteredLetters[flashcardIdx]?.name}</span>
-                    <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>{filteredLetters[flashcardIdx]?.nameMs}</span>
-                    <button className="mt-2 p-2 rounded-full" style={{ background: 'rgba(74,74,166,0.15)' }} onClick={(e) => { e.stopPropagation(); playAudio(filteredLetters[flashcardIdx]?.name || '', `fc-${flashcardIdx}`) }}><Volume2 className="h-4 w-4" style={{ color: '#4a4aa6' }} /></button>
+                    <span className="text-2xl font-semibold" style={{ color: 'var(--qp-gold)' }}>{filteredLetters[flashcardIdx]?.name}</span>
+                    <span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>{filteredLetters[flashcardIdx]?.nameMs}</span>
+                    <button className="mt-2 p-2 rounded-full" style={{ background: 'var(--qp-accent-bg)' }} onClick={(e) => { e.stopPropagation(); playAudio(filteredLetters[flashcardIdx]?.name || '', `fc-${flashcardIdx}`) }}><Volume2 className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>
                   </motion.div>
                 )}
               </AnimatePresence>
             </motion.div>
             <div className="flex gap-3 mt-3">
-              <button className="px-4 py-2 rounded-xl text-[11px]" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.12)', color: '#4a4aa6' }} onClick={() => { setFlashcardIdx(prev => (prev - 1 + filteredLetters.length) % filteredLetters.length); setFlashcardFlipped(false) }}>← Sebelum</button>
-              <button className="px-4 py-2 rounded-xl text-[11px]" style={{ background: 'rgba(74,74,166,0.15)', border: '1px solid rgba(74,74,166,0.25)', color: '#4a4aa6' }} onClick={() => { setFlashcardIdx(prev => (prev + 1) % filteredLetters.length); setFlashcardFlipped(false) }}>Seterusnya →</button>
+              <button className="px-4 py-2 rounded-xl text-[11px]" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-accent)' }} onClick={() => { setFlashcardIdx(prev => (prev - 1 + filteredLetters.length) % filteredLetters.length); setFlashcardFlipped(false) }}>← Sebelum</button>
+              <button className="px-4 py-2 rounded-xl text-[11px]" style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-accent-border)', color: 'var(--qp-accent)' }} onClick={() => { setFlashcardIdx(prev => (prev + 1) % filteredLetters.length); setFlashcardFlipped(false) }}>Seterusnya →</button>
             </div>
           </div>
         )}
 
         {practiceMode === 'quiz' && quizQuestion && (
           <div className="flex flex-col items-center">
-            <div className="text-5xl mb-4" style={{ color: '#ffffff' }}>{quizQuestion.letter}</div>
-            <div className="text-[10px] mb-3" style={{ color: 'rgba(204,204,204,0.5)' }}>Apakah nama huruf ini?</div>
+            <div className="text-5xl mb-4" style={{ color: 'var(--qp-ink)' }}>{quizQuestion.letter}</div>
+            <div className="text-[10px] mb-3" style={{ color: 'var(--qp-ink-muted)' }}>Apakah nama huruf ini?</div>
             <div className="grid grid-cols-2 gap-2.5 w-full max-w-[320px]">
               {quizQuestion.options.map((opt, i) => (
-                <motion.button key={i} className="py-3 rounded-xl text-[11px] font-medium" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.15)', color: '#ffffff' }} whileTap={{ scale: 0.95 }} onClick={() => { if (opt === quizQuestion.answer) { setQuizScore(prev => prev + 1); addXp(10) } generateQuiz() }}>{opt}</motion.button>
+                <motion.button key={i} className="py-3 rounded-xl text-[11px] font-medium" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink)' }} whileTap={{ scale: 0.95 }} onClick={() => { if (opt === quizQuestion.answer) { setQuizScore(prev => prev + 1); addXp(10) } generateQuiz() }}>{opt}</motion.button>
               ))}
             </div>
-            <div className="mt-3 text-[10px]" style={{ color: '#d4af37' }}>Skor: {quizScore}</div>
+            <div className="mt-3 text-[10px]" style={{ color: 'var(--qp-gold)' }}>Skor: {quizScore}</div>
           </div>
         )}
 
         {practiceMode === 'matching' && matchingPairs.length > 0 && (
           <div>
-            <div className="text-center mb-3"><span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>Padankan huruf dengan nama — Skor: {matchScore}</span></div>
+            <div className="text-center mb-3"><span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>Padankan huruf dengan nama — Skor: {matchScore}</span></div>
             <div className="grid grid-cols-3 gap-2">
               {matchingPairs.map(pair => (
-                <motion.button key={pair.id} className="py-3 rounded-xl text-center" style={{ background: pair.matched ? 'rgba(34,197,94,0.1)' : selectedMatch === pair.id ? 'rgba(212,175,55,0.15)' : 'rgba(42,42,106,0.5)', border: `1px solid ${pair.matched ? 'rgba(34,197,94,0.2)' : selectedMatch === pair.id ? 'rgba(212,175,55,0.3)' : 'rgba(74,74,166,0.1)'}`, opacity: pair.matched ? 0.5 : 1 }} disabled={pair.matched} onClick={() => {
+                <motion.button key={pair.id} className="py-3 rounded-xl text-center" style={{ background: pair.matched ? 'var(--qp-emerald-bg)' : selectedMatch === pair.id ? 'var(--qp-gold-bg)' : 'var(--qp-surface)', border: `1px solid ${pair.matched ? 'var(--qp-emerald-bg)' : selectedMatch === pair.id ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)'}`, opacity: pair.matched ? 0.5 : 1 }} disabled={pair.matched} onClick={() => {
                   if (selectedMatch === null) { setSelectedMatch(pair.id) }
                   else if (selectedMatch === pair.id) { setSelectedMatch(null) }
                   else {
@@ -1685,8 +1629,8 @@ export function IqraTab() {
                     setSelectedMatch(null)
                   }
                 }}>
-                  <span className="text-xl" style={{ color: '#ffffff', direction: 'rtl' }}>{pair.arabic}</span>
-                  <span className="text-[9px] block mt-1" style={{ color: 'rgba(204,204,204,0.5)' }}>{pair.name}</span>
+                  <span className="text-xl" style={{ color: 'var(--qp-ink)', direction: 'rtl' }}>{pair.arabic}</span>
+                  <span className="text-[9px] block mt-1" style={{ color: 'var(--qp-ink-muted)' }}>{pair.name}</span>
                 </motion.button>
               ))}
             </div>
@@ -1710,9 +1654,9 @@ export function IqraTab() {
               key={tab.key}
               className="px-3 py-1.5 rounded-full text-[10px] whitespace-nowrap font-medium transition-all"
               style={{
-                background: view === tab.viewKey || (tab.key === 'explorer' && view === 'books') ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.4)',
-                color: view === tab.viewKey || (tab.key === 'explorer' && view === 'books') ? '#ffffff' : 'rgba(204,204,204,0.5)',
-                border: `1px solid ${view === tab.viewKey || (tab.key === 'explorer' && view === 'books') ? 'rgba(74,74,166,0.3)' : 'transparent'}`,
+                background: view === tab.viewKey || (tab.key === 'explorer' && view === 'books') ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
+                color: view === tab.viewKey || (tab.key === 'explorer' && view === 'books') ? 'var(--qp-ink)' : 'var(--qp-ink-muted)',
+                border: `1px solid ${view === tab.viewKey || (tab.key === 'explorer' && view === 'books') ? 'var(--qp-accent-bg)' : 'transparent'}`,
               }}
               onClick={() => setView(tab.viewKey)}
             >{tab.label}</button>
@@ -1736,32 +1680,32 @@ export function IqraTab() {
     return (
       <div>
         <div className="flex items-center gap-1.5 mb-3">
-          <GraduationCap className="h-3.5 w-3.5" style={{ color: '#d4af37' }} />
-          <span className="text-[11px] font-semibold" style={{ color: '#ffffff' }}>Hafazan Surah</span>
-          <span className="text-[9px] ml-auto" style={{ color: 'rgba(204,204,204,0.4)' }}>{hafazanVersesDone}/{totalHafazanVerses} ayat</span>
+          <GraduationCap className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} />
+          <span className="text-[11px] font-semibold" style={{ color: 'var(--qp-ink)' }}>Hafazan Surah</span>
+          <span className="text-[9px] ml-auto" style={{ color: 'var(--qp-ink-muted)' }}>{hafazanVersesDone}/{totalHafazanVerses} ayat</span>
         </div>
         <div className="space-y-2">
           {HAFAZAN_SURAHS.map(surah => {
             const progress = hafazanProgress[surah.id] || 0
             const isComplete = progress >= surah.verses
             return (
-              <motion.div key={surah.id} className="rounded-xl p-3" style={{ background: isComplete ? 'rgba(34,197,94,0.06)' : 'rgba(42,42,106,0.3)', border: `1px solid ${isComplete ? 'rgba(34,197,94,0.15)' : 'rgba(74,74,166,0.1)'}` }} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
+              <motion.div key={surah.id} className="rounded-xl p-3" style={{ background: isComplete ? 'var(--qp-emerald-bg)' : 'var(--qp-surface-2)', border: `1px solid ${isComplete ? 'var(--qp-emerald-bg)' : 'var(--qp-accent-bg)'}` }} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-lg font-arabic" style={{ color: isComplete ? '#22c55e' : '#ffffff' }}>{surah.name}</span>
-                    <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>{surah.nameMs}</span>
+                    <span className="text-lg font-arabic" style={{ color: isComplete ? 'var(--qp-emerald)' : 'var(--qp-ink)' }}>{surah.name}</span>
+                    <span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>{surah.nameMs}</span>
                   </div>
-                  {isComplete && <CheckCircle className="h-3.5 w-3.5" style={{ color: '#22c55e' }} />}
+                  {isComplete && <CheckCircle className="h-3.5 w-3.5" style={{ color: 'var(--qp-emerald)' }} />}
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(74,74,166,0.1)' }}>
-                    <motion.div className="h-full rounded-full" style={{ background: isComplete ? '#22c55e' : '#4a4aa6' }} animate={{ width: `${(progress / surah.verses) * 100}%` }} />
+                  <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--qp-accent-bg)' }}>
+                    <motion.div className="h-full rounded-full" style={{ background: isComplete ? 'var(--qp-emerald)' : 'var(--qp-accent)' }} animate={{ width: `${(progress / surah.verses) * 100}%` }} />
                   </div>
-                  <span className="text-[9px]" style={{ color: isComplete ? '#22c55e' : 'rgba(204,204,204,0.4)' }}>{progress}/{surah.verses}</span>
+                  <span className="text-[9px]" style={{ color: isComplete ? 'var(--qp-emerald)' : 'var(--qp-ink-muted)' }}>{progress}/{surah.verses}</span>
                 </div>
                 <div className="flex gap-1.5 mt-2">
-                  <button className="px-2 py-1 rounded-lg text-[9px]" style={{ background: 'rgba(74,74,166,0.1)', color: '#4a4aa6', border: '1px solid rgba(74,74,166,0.15)' }} onClick={() => playAudio(surah.nameMs, `hafazan-${surah.id}`)}><Volume2 className="h-3 w-3 inline mr-1" />Dengar</button>
-                  <button className="px-2 py-1 rounded-lg text-[9px]" style={{ background: 'rgba(212,175,55,0.08)', color: '#d4af37', border: '1px solid rgba(212,175,55,0.15)' }} onClick={() => { updateIqraHafazanProgress(surah.id, Math.min(surah.verses, (iqraHafazanProgress[surah.id] || 0) + 1)); addXp(15) }}>+1 Ayat</button>
+                  <button className="px-2 py-1 rounded-lg text-[9px]" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-border)' }} onClick={() => playAudio(surah.nameMs, `hafazan-${surah.id}`)}><Volume2 className="h-3 w-3 inline mr-1" />Dengar</button>
+                  <button className="px-2 py-1 rounded-lg text-[9px]" style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)', border: '1px solid var(--qp-gold-border)' }} onClick={() => { updateIqraHafazanProgress(surah.id, Math.min(surah.verses, (iqraHafazanProgress[surah.id] || 0) + 1)); addXp(15) }}>+1 Ayat</button>
                 </div>
               </motion.div>
             )
@@ -1775,37 +1719,37 @@ export function IqraTab() {
     return (
       <div className="mt-3 space-y-2.5">
         {/* Overall progress */}
-        <div className="rounded-xl p-3" style={{ background: 'linear-gradient(135deg, rgba(74,74,166,0.1), rgba(212,175,55,0.05))', border: '1px solid rgba(74,74,166,0.12)' }}>
+        <div className="rounded-xl p-3" style={{ background: 'linear-gradient(135deg, var(--qp-accent-bg), var(--qp-gold-bg))', border: '1px solid var(--qp-border)' }}>
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] font-medium" style={{ color: '#ffffff' }}>Progres Keseluruhan</span>
-            <span className="text-[10px] font-semibold" style={{ color: '#a5b4fc' }}>{overallProgress}%</span>
+            <span className="text-[10px] font-medium" style={{ color: 'var(--qp-ink)' }}>Progres Keseluruhan</span>
+            <span className="text-[10px] font-semibold" style={{ color: 'var(--qp-accent)' }}>{overallProgress}%</span>
           </div>
-          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(74,74,166,0.1)' }}>
-            <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, #4a4aa6, #d4af37)' }} animate={{ width: `${overallProgress}%` }} />
+          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--qp-accent-bg)' }}>
+            <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, var(--qp-accent), #d4af37)' }} animate={{ width: `${overallProgress}%` }} />
           </div>
           <div className="flex justify-between mt-2">
-            <div className="text-center"><div className="text-xs font-bold" style={{ color: '#a5b4fc' }}>{totalPagesCompleted}</div><div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.65)' }}>Halaman</div></div>
-            <div className="text-center"><div className="text-xs font-bold" style={{ color: '#d4af37' }}>{tajwidMastered.size}/{totalTajwidRules}</div><div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.65)' }}>Tajwid</div></div>
-            <div className="text-center"><div className="text-xs font-bold" style={{ color: '#c4b5fd' }}>{hafazanVersesDone}/{totalHafazanVerses}</div><div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.65)' }}>Hafazan</div></div>
+            <div className="text-center"><div className="text-xs font-bold" style={{ color: 'var(--qp-accent)' }}>{totalPagesCompleted}</div><div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>Halaman</div></div>
+            <div className="text-center"><div className="text-xs font-bold" style={{ color: 'var(--qp-gold)' }}>{tajwidMastered.size}/{totalTajwidRules}</div><div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>Tajwid</div></div>
+            <div className="text-center"><div className="text-xs font-bold" style={{ color: 'var(--qp-purple)' }}>{hafazanVersesDone}/{totalHafazanVerses}</div><div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>Hafazan</div></div>
           </div>
         </div>
 
         {/* Badges */}
-        <div className="rounded-xl p-3" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.1)' }}>
+        <div className="rounded-xl p-3" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
           <div className="flex items-center gap-1.5 mb-2">
-            <Award className="h-3.5 w-3.5" style={{ color: '#d4af37' }} />
-            <span className="text-[10px] font-semibold" style={{ color: '#d4af37' }}>Pencapaian</span>
-            <span className="text-[9px] ml-auto" style={{ color: 'rgba(204,204,204,0.4)' }}>{earnedBadges.length}/{BADGES.length}</span>
+            <Award className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} />
+            <span className="text-[10px] font-semibold" style={{ color: 'var(--qp-gold)' }}>Pencapaian</span>
+            <span className="text-[9px] ml-auto" style={{ color: 'var(--qp-ink-muted)' }}>{earnedBadges.length}/{BADGES.length}</span>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {BADGES.map(badge => {
               const earned = earnedBadges.includes(badge.id)
               return (
                 <div key={badge.id} className="flex flex-col items-center gap-1 flex-shrink-0">
-                  <div className="h-10 w-10 rounded-full flex items-center justify-center text-sm" style={{ background: earned ? 'rgba(212,175,55,0.15)' : 'rgba(42,42,106,0.5)', border: `2px solid ${earned ? '#d4af37' : 'rgba(74,74,166,0.15)'}`, boxShadow: earned ? '0 0 8px rgba(212,175,55,0.3)' : 'none' }}>
-                    {earned ? badge.icon : <Lock className="h-3.5 w-3.5" style={{ color: 'rgba(204,204,204,0.25)' }} />}
+                  <div className="h-10 w-10 rounded-full flex items-center justify-center text-sm" style={{ background: earned ? 'var(--qp-gold-bg)' : 'var(--qp-surface)', border: `2px solid ${earned ? 'var(--qp-gold)' : 'var(--qp-accent-bg)'}`, boxShadow: earned ? '0 0 8px var(--qp-gold-bg)' : 'none' }}>
+                    {earned ? badge.icon : <Lock className="h-3.5 w-3.5" style={{ color: 'var(--qp-ink-muted)' }} />}
                   </div>
-                  <span className="text-[9px] text-center max-w-[64px]" style={{ color: earned ? '#d4af37' : 'rgba(204,204,204,0.3)' }}>{badge.name}</span>
+                  <span className="text-[9px] text-center max-w-[64px]" style={{ color: earned ? 'var(--qp-gold)' : 'var(--qp-ink-muted)' }}>{badge.name}</span>
                 </div>
               )
             })}
@@ -1813,13 +1757,13 @@ export function IqraTab() {
         </div>
 
         {/* JAKIM Skill Level */}
-        <div className="rounded-xl p-3" style={{ background: 'rgba(42,42,106,0.25)', border: '1px solid rgba(74,74,166,0.08)' }}>
+        <div className="rounded-xl p-3" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
           <div className="flex items-center gap-1.5 mb-1.5">
             <Shield className="h-3.5 w-3.5" style={{ color: jakimLevel.color }} />
-            <span className="text-[10px] font-semibold" style={{ color: '#ffffff' }}>Tahap Kemahiran JAKIM</span>
+            <span className="text-[10px] font-semibold" style={{ color: 'var(--qp-ink)' }}>Tahap Kemahiran JAKIM</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="h-1.5 flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(74,74,166,0.1)' }}>
+            <div className="h-1.5 flex-1 rounded-full overflow-hidden" style={{ background: 'var(--qp-accent-bg)' }}>
               <div className="h-full rounded-full" style={{ width: `${overallMastery}%`, background: jakimLevel.color }} />
             </div>
             <span className="text-[9px] font-semibold" style={{ color: jakimLevel.color }}>{jakimLevel.level}</span>
@@ -1827,18 +1771,18 @@ export function IqraTab() {
         </div>
 
         {/* Daily Challenge */}
-        <div className="rounded-xl p-3" style={{ background: 'rgba(212,175,55,0.05)', border: '1px solid rgba(212,175,55,0.12)' }}>
+        <div className="rounded-xl p-3" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
           <div className="flex items-center gap-1.5 mb-2">
-            <Calendar className="h-3.5 w-3.5" style={{ color: '#d4af37' }} />
-            <span className="text-[10px] font-semibold" style={{ color: '#d4af37' }}>Cabaran Harian</span>
-            <span className="text-[10px] ml-auto px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(212,175,55,0.1)', color: '#d4af37' }}>+20 XP</span>
+            <Calendar className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} />
+            <span className="text-[10px] font-semibold" style={{ color: 'var(--qp-gold)' }}>Cabaran Harian</span>
+            <span className="text-[10px] ml-auto px-1.5 py-0.5 rounded-full" style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}>+20 XP</span>
           </div>
-          <div className="rounded-lg p-3 text-center" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.08)' }}>
-            <div className="text-[10px] mb-2" style={{ color: 'rgba(204,204,204,0.6)' }}>{dailyChallenge.instruction}</div>
+          <div className="rounded-lg p-3 text-center" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
+            <div className="text-[10px] mb-2" style={{ color: 'var(--qp-ink-secondary)' }}>{dailyChallenge.instruction}</div>
             {dailyChallenge.type === 'sebut' ? (
               <>
-                <div className="text-5xl font-arabic mb-2" style={{ color: '#d4af37' }}>{dailyItem}</div>
-                <button className="flex items-center gap-1.5 mx-auto px-3 py-1.5 rounded-lg text-[10px]" style={{ background: 'rgba(74,74,166,0.12)', color: '#4a4aa6', border: '1px solid rgba(74,74,166,0.2)' }} onClick={() => { playAudio(dailyItem, 'daily-challenge'); addXp(20) }}><Volume2 className="h-3 w-3" /> Sebut & Dengar</button>
+                <div className="text-5xl font-arabic mb-2" style={{ color: 'var(--qp-gold)' }}>{dailyItem}</div>
+                <button className="flex items-center gap-1.5 mx-auto px-3 py-1.5 rounded-lg text-[10px]" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-border)' }} onClick={() => { playAudio(dailyItem, 'daily-challenge'); addXp(20) }}><Volume2 className="h-3 w-3" /> Sebut & Dengar</button>
               </>
             ) : (
               <div className="grid grid-cols-3 gap-1.5">
@@ -1846,16 +1790,16 @@ export function IqraTab() {
                   ? ['تَنْوِين فَتْحَة (an)', 'تَنْوِين كَسْرَة (in)', 'تَنْوِين ضَمَّة (un)']
                   : ['فَتْحَة (a)', 'كَسْرَة (i)', 'ضَمَّة (u)']
                 ).map((opt, i) => (
-                  <button key={i} className="py-2 rounded-lg text-[9px] font-medium" style={{ background: 'rgba(74,74,166,0.1)', border: '1px solid rgba(74,74,166,0.15)', color: '#ffffff' }} onClick={() => handleHarakatChallenge(opt)}>{opt}</button>
+                  <button key={i} className="py-2 rounded-lg text-[9px] font-medium" style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink)' }} onClick={() => handleHarakatChallenge(opt)}>{opt}</button>
                 ))}
               </div>
             )}
           </div>
-          {challengeXp > 0 && <div className="text-[9px] mt-1.5 text-right" style={{ color: '#d4af37' }}>+{challengeXp} XP hari ini</div>}
+          {challengeXp > 0 && <div className="text-[9px] mt-1.5 text-right" style={{ color: 'var(--qp-gold)' }}>+{challengeXp} XP hari ini</div>}
         </div>
 
-        <div className="text-center py-2" style={{ borderTop: '1px solid rgba(74,74,166,0.06)' }}>
-          <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.3)' }}>Sumber: Kementerian Pendidikan Malaysia & JAKIM</span>
+        <div className="text-center py-2" style={{ borderTop: '1px solid var(--qp-border)' }}>
+          <span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>Sumber: Kementerian Pendidikan Malaysia & JAKIM</span>
         </div>
       </div>
     )
@@ -1866,7 +1810,7 @@ export function IqraTab() {
 
 // HARAKAT_DATA is now imported from types.ts
 
-function LetterDetailModal({ letter, learningMode, playingAudio, playAudio, onClose, onPrev, onNext }: {
+function LetterDetailModal({ letter, learningMode, playAudio, onClose, onPrev, onNext }: {
   letter: typeof ENHANCED_LETTERS[number]
   learningMode: 'kids' | 'adult'
   playingAudio: string | null
@@ -1881,35 +1825,35 @@ function LetterDetailModal({ letter, learningMode, playingAudio, playAudio, onCl
 
   return (
     <motion.div className="fixed inset-0 z-50 flex items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <motion.div className="relative w-[90%] max-w-[420px] rounded-2xl p-5 max-h-[85vh] overflow-y-auto qp-scroll" style={{ background: '#1a1a4a', border: '1px solid rgba(74,74,166,0.25)' }} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}>
-        <button className="absolute top-3 right-3" onClick={onClose}><X className="h-4 w-4" style={{ color: 'rgba(204,204,204,0.5)' }} /></button>
-        {onPrev && <button className="absolute top-3 left-3 p-1 rounded-lg" style={{ background: 'rgba(74,74,166,0.12)' }} onClick={onPrev}><ChevronLeft className="h-4 w-4" style={{ color: '#4a4aa6' }} /></button>}
-        {onNext && <button className="absolute top-3 left-10 p-1 rounded-lg" style={{ background: 'rgba(74,74,166,0.12)' }} onClick={onNext}><ChevronRight className="h-4 w-4" style={{ color: '#4a4aa6' }} /></button>}
+      <div className="absolute inset-0" style={{ background: 'var(--qp-modal-backdrop)' }} onClick={onClose} />
+      <motion.div className="relative w-[90%] max-w-[420px] rounded-2xl p-5 max-h-[85vh] overflow-y-auto qp-scroll" style={{ background: 'var(--qp-surface-solid)', border: '1px solid var(--qp-accent-border)' }} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}>
+        <button className="absolute top-3 right-3" onClick={onClose}><X className="h-4 w-4" style={{ color: 'var(--qp-ink-muted)' }} /></button>
+        {onPrev && <button className="absolute top-3 left-3 p-1 rounded-lg" style={{ background: 'var(--qp-accent-bg)' }} onClick={onPrev}><ChevronLeft className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>}
+        {onNext && <button className="absolute top-3 left-10 p-1 rounded-lg" style={{ background: 'var(--qp-accent-bg)' }} onClick={onNext}><ChevronRight className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>}
 
         {/* Letter display */}
         <div className="text-center mb-3">
-          <div className={`${learningMode === 'kids' ? 'text-7xl' : 'text-5xl'} font-arabic`} style={{ color: sifat?.thick ? '#d4af37' : '#ffffff' }}>{letter.letter}</div>
-          <div className="text-sm font-semibold mt-1" style={{ color: '#d4af37' }}>{letter.name}</div>
+          <div className={`${learningMode === 'kids' ? 'text-7xl' : 'text-5xl'} font-arabic`} style={{ color: sifat?.thick ? 'var(--qp-gold)' : 'var(--qp-ink)' }}>{letter.letter}</div>
+          <div className="text-sm font-semibold mt-1" style={{ color: 'var(--qp-gold)' }}>{letter.name}</div>
           {tafsir && <div className="flex flex-wrap gap-1 mt-1.5 justify-center">
             {tafsir.categories.map((cat, i) => (
               <span key={i} className="px-1.5 py-0.5 rounded-full text-[7px] font-bold" style={{
-                background: cat === 'Qalqalah' ? 'rgba(239,68,68,0.12)' : cat === 'Huruf Madd' || cat === 'Madd' ? 'rgba(59,130,246,0.12)' : cat === 'Syamsiyyah' ? 'rgba(212,175,55,0.12)' : cat === 'Qamariyyah' ? 'rgba(106,106,182,0.12)' : 'rgba(139,92,246,0.12)',
-                color: cat === 'Qalqalah' ? '#ef4444' : cat === 'Huruf Madd' || cat === 'Madd' ? '#3b82f6' : cat === 'Syamsiyyah' ? '#d4af37' : cat === 'Qamariyyah' ? '#6a6ab6' : '#8b5cf6',
-                border: `1px solid ${cat === 'Qalqalah' ? 'rgba(239,68,68,0.2)' : cat === 'Huruf Madd' || cat === 'Madd' ? 'rgba(59,130,246,0.2)' : 'rgba(139,92,246,0.2)'}`
+                background: cat === 'Qalqalah' ? 'var(--qp-rose-bg)' : cat === 'Huruf Madd' || cat === 'Madd' ? 'var(--qp-info-bg)' : cat === 'Syamsiyyah' ? 'var(--qp-gold-bg)' : cat === 'Qamariyyah' ? 'var(--qp-accent-bg)' : 'var(--qp-purple-bg)',
+                color: cat === 'Qalqalah' ? 'var(--qp-rose)' : cat === 'Huruf Madd' || cat === 'Madd' ? 'var(--qp-info)' : cat === 'Syamsiyyah' ? 'var(--qp-gold)' : cat === 'Qamariyyah' ? 'var(--qp-accent)' : 'var(--qp-purple)',
+                border: `1px solid ${cat === 'Qalqalah' ? 'var(--qp-rose-bg)' : cat === 'Huruf Madd' || cat === 'Madd' ? 'var(--qp-info-bg)' : 'var(--qp-purple-bg)'}`
               }}>{cat}</span>
             ))}
           </div>}
         </div>
 
         {/* All 4 Letter Forms */}
-        <div className="rounded-xl p-3 mb-3" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.12)' }}>
-          <div className="text-[10px] font-semibold mb-2" style={{ color: '#8b5cf6' }}>📝 Bentuk Huruf</div>
+        <div className="rounded-xl p-3 mb-3" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
+          <div className="text-[10px] font-semibold mb-2" style={{ color: 'var(--qp-purple)' }}>📝 Bentuk Huruf</div>
           <div className="grid grid-cols-4 gap-1.5">
             {(['isolated', 'initial', 'medial', 'final'] as const).map(form => (
-              <div key={form} className="rounded-lg p-2 text-center" style={{ background: 'rgba(26,26,74,0.5)', border: '1px solid rgba(74,74,166,0.08)' }}>
-                <div className="text-2xl font-arabic" style={{ color: '#ffffff', direction: 'rtl' }}>{letter.forms[form]}</div>
-                <div className="text-[7px] mt-0.5" style={{ color: 'rgba(204,204,204,0.4)' }}>{form === 'isolated' ? 'Tunggal' : form === 'initial' ? 'Depan' : form === 'medial' ? 'Tengah' : 'Belakang'}</div>
+              <div key={form} className="rounded-lg p-2 text-center" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
+                <div className="text-2xl font-arabic" style={{ color: 'var(--qp-ink)', direction: 'rtl' }}>{letter.forms[form]}</div>
+                <div className="text-[7px] mt-0.5" style={{ color: 'var(--qp-ink-muted)' }}>{form === 'isolated' ? 'Tunggal' : form === 'initial' ? 'Depan' : form === 'medial' ? 'Tengah' : 'Belakang'}</div>
               </div>
             ))}
           </div>
@@ -1920,7 +1864,7 @@ function LetterDetailModal({ letter, learningMode, playingAudio, playAudio, onCl
           {Object.entries(letter.harakat).map(([key, val]) => {
             const hColor = key === 'fathah' ? HARAKAT_COLORS.fathah : key === 'kasrah' ? HARAKAT_COLORS.kasrah : key === 'dhammah' ? HARAKAT_COLORS.dhammah : key === 'shaddah' ? HARAKAT_COLORS.shaddah : HARAKAT_COLORS.sukun
             return (
-              <button key={key} className="rounded-xl p-2 text-center" style={{ background: `${hColor}10`, border: `1px solid ${hColor}25` }} onClick={() => playAudio(val, `${letter.id}-${key}`)}>
+              <button key={key} className="rounded-xl p-2 text-center" style={{ background: `color-mix(in srgb, ${hColor} 8%, transparent)`, border: `1px solid color-mix(in srgb, ${hColor} 16%, transparent)` }} onClick={() => playAudio(val, `${letter.id}-${key}`)}>
                 <div className="text-2xl font-arabic" style={{ color: hColor }}>{val}</div>
                 <div className="text-[7px] capitalize" style={{ color: hColor }}>{key === 'fathah' ? 'Atas' : key === 'kasrah' ? 'Bawah' : key === 'dhammah' ? 'Depan' : key === 'shaddah' ? 'Ganda' : 'Mati'}</div>
               </button>
@@ -1930,37 +1874,37 @@ function LetterDetailModal({ letter, learningMode, playingAudio, playAudio, onCl
 
         {/* Makhraj info */}
         {makhraj && (
-          <div className="rounded-xl p-3 mb-3" style={{ background: 'rgba(74,74,166,0.08)', border: '1px solid rgba(74,74,166,0.15)' }}>
-            <div className="text-[10px] font-semibold mb-1" style={{ color: '#4a4aa6' }}>🗣️ Makhraj</div>
-            <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.6)' }}>{makhraj.makhraj}</div>
+          <div className="rounded-xl p-3 mb-3" style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-border)' }}>
+            <div className="text-[10px] font-semibold mb-1" style={{ color: 'var(--qp-accent)' }}>🗣️ Makhraj</div>
+            <div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>{makhraj.makhraj}</div>
             <div className="flex items-center gap-1 mt-1">
-              <span className="px-1.5 py-0.5 rounded-full text-[8px] font-bold" style={{ background: makhraj.group === 'Halqi' ? 'rgba(74,74,166,0.12)' : makhraj.group === 'Syafawi' ? 'rgba(34,197,94,0.12)' : 'rgba(128,90,182,0.12)', color: makhraj.group === 'Halqi' ? '#4a4aa6' : makhraj.group === 'Syafawi' ? '#22c55e' : '#6a6ab6' }}>{makhraj.group}</span>
-              <span className="text-[9px] font-arabic" style={{ color: 'rgba(204,204,204,0.4)' }}>{makhraj.makhrajAr}</span>
+              <span className="px-1.5 py-0.5 rounded-full text-[8px] font-bold" style={{ background: makhraj.group === 'Halqi' ? 'var(--qp-accent-bg)' : makhraj.group === 'Syafawi' ? 'var(--qp-emerald-bg)' : 'rgba(128,90,182,0.12)', color: makhraj.group === 'Halqi' ? 'var(--qp-accent)' : makhraj.group === 'Syafawi' ? 'var(--qp-emerald)' : 'var(--qp-accent)' }}>{makhraj.group}</span>
+              <span className="text-[9px] font-arabic" style={{ color: 'var(--qp-ink-muted)' }}>{makhraj.makhrajAr}</span>
             </div>
           </div>
         )}
 
         {/* Sifat info */}
         {sifat && (
-          <div className="rounded-xl p-3 mb-3" style={{ background: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.12)' }}>
-            <div className="text-[10px] font-semibold mb-1" style={{ color: '#d4af37' }}>✨ Sifat</div>
+          <div className="rounded-xl p-3 mb-3" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
+            <div className="text-[10px] font-semibold mb-1" style={{ color: 'var(--qp-gold)' }}>✨ Sifat</div>
             <div className="flex flex-wrap gap-1">
               {sifat.sifat.map((s, i) => (
-                <span key={i} className="px-1.5 py-0.5 rounded-full text-[8px]" style={{ background: 'rgba(212,175,55,0.08)', color: '#d4af37', border: '1px solid rgba(212,175,55,0.15)' }}>{s}</span>
+                <span key={i} className="px-1.5 py-0.5 rounded-full text-[8px]" style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)', border: '1px solid var(--qp-gold-border)' }}>{s}</span>
               ))}
-              <span className="px-1.5 py-0.5 rounded-full text-[8px] font-bold" style={{ background: sifat.thick ? 'rgba(239,68,68,0.1)' : 'rgba(74,74,166,0.1)', color: sifat.thick ? '#ef4444' : '#4a4aa6', border: `1px solid ${sifat.thick ? 'rgba(239,68,68,0.2)' : 'rgba(74,74,166,0.2)'}` }}>{sifat.thick ? 'Tebal (Tafkhim)' : 'Nipis (Tarqiq)'}</span>
+              <span className="px-1.5 py-0.5 rounded-full text-[8px] font-bold" style={{ background: sifat.thick ? 'var(--qp-rose-bg)' : 'var(--qp-accent-bg)', color: sifat.thick ? 'var(--qp-rose)' : 'var(--qp-accent)', border: `1px solid ${sifat.thick ? 'var(--qp-rose-bg)' : 'var(--qp-accent-bg)'}` }}>{sifat.thick ? 'Tebal (Tafkhim)' : 'Nipis (Tarqiq)'}</span>
             </div>
           </div>
         )}
 
         {/* Writing tip */}
-        <div className="rounded-xl p-3 mb-3" style={{ background: 'rgba(42,42,106,0.2)', border: '1px solid rgba(74,74,166,0.08)' }}>
-          <div className="text-[10px] font-semibold mb-1" style={{ color: '#ffffff' }}>✏️ Cara Menulis</div>
-          <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.6)' }}>{letter.writingTip}</div>
+        <div className="rounded-xl p-3 mb-3" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
+          <div className="text-[10px] font-semibold mb-1" style={{ color: 'var(--qp-ink)' }}>✏️ Cara Menulis</div>
+          <div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>{letter.writingTip}</div>
         </div>
 
         {/* Play all button */}
-        <button className="w-full py-2.5 rounded-xl text-[11px] font-medium flex items-center justify-center gap-2" style={{ background: 'rgba(74,74,166,0.15)', color: '#4a4aa6', border: '1px solid rgba(74,74,166,0.25)' }} onClick={() => {
+        <button className="w-full py-2.5 rounded-xl text-[11px] font-medium flex items-center justify-center gap-2" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-accent-border)' }} onClick={() => {
           const entries = Object.entries(letter.harakat)
           entries.forEach(([key, val], i) => { setTimeout(() => playAudio(val, `${letter.id}-all-${key}`), i * 1500) })
         }}>

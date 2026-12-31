@@ -162,7 +162,8 @@ export function IqraProgressCardModal({
           exit={{ opacity: 0 }}
         >
           <div
-            className="absolute inset-0 bg-black/75"
+            className="absolute inset-0"
+            style={{ background: 'var(--qp-modal-backdrop)' }}
             onClick={onClose}
           />
           <motion.div

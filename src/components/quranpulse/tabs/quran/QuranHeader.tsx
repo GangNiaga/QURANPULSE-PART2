@@ -1,11 +1,18 @@
 'use client'
 
-import React from 'react'
+import React, { useMemo, useState } from 'react'
 import {
   Search, BookOpen, Bookmark, Mic, X,
-  Clock, Star, Trophy, Target, Grid3X3, Brain,
+  Clock, Star, Trophy, Target, Grid3X3, Brain, SlidersHorizontal, Zap, BookMarked, ChevronRight,
 } from 'lucide-react'
 import type { ReadingMode, FilterType } from './types'
+import { MobileBottomSheet } from '@/components/quranpulse/MobileBottomSheet'
+import { SURAH_LIST } from '@/lib/quran-data'
+import {
+  BESPOKE_3D_ASSETS,
+  POPULAR_QUICK_JUMP_SURAHS,
+  parseQuranQuickJump,
+} from '@/lib/mobile-cockpit'
 
 interface QuranHeaderProps {
   readingMode: ReadingMode
@@ -26,15 +33,21 @@ interface QuranHeaderProps {
   khatamJuzCount: number
   streak: number
   showStatsBar: boolean
+  isReaderActive?: boolean
+  lastReadSurah?: number | null
+  lastReadSurahName?: string
+  lastReadAyah?: number
+  onQuickJump?: (surahId: number, ayahNumber?: number) => void
 }
 
 const MODE_TABS: { key: ReadingMode; label: string; icon: React.ReactNode }[] = [
-  { key: 'surah', label: 'Surah', icon: <BookOpen className="h-4 w-4" aria-hidden="true" /> },
-  { key: 'vocab', label: 'Fahami', icon: <Star className="h-4 w-4" aria-hidden="true" /> },
-  { key: 'juz', label: 'Juz', icon: <Grid3X3 className="h-4 w-4" aria-hidden="true" /> },
-  { key: 'bookmarks', label: 'Tanda', icon: <Bookmark className="h-4 w-4" aria-hidden="true" /> },
-  { key: 'hafazan', label: 'Hafazan', icon: <Brain className="h-4 w-4" aria-hidden="true" /> },
-  { key: 'recite', label: 'Baca', icon: <Mic className="h-4 w-4" aria-hidden="true" /> },
+  { key: 'surah', label: 'Surah', icon: <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'juz', label: 'Juzuk', icon: <Grid3X3 className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'bookmarks', label: 'Penanda', icon: <Bookmark className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'hafazan', label: 'Hafazan', icon: <Brain className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'mushaf', label: 'Mushaf', icon: <BookMarked className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'vocab', label: 'Fahami', icon: <Star className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'recite', label: 'Baca', icon: <Mic className="h-3.5 w-3.5" aria-hidden="true" /> },
 ]
 
 export function QuranHeader({
@@ -55,47 +68,173 @@ export function QuranHeader({
   khatamJuzCount,
   streak,
   showStatsBar,
+  isReaderActive = false,
+  lastReadSurah = null,
+  lastReadSurahName = 'Al-Fatihah',
+  lastReadAyah = 1,
+  onQuickJump,
 }: QuranHeaderProps) {
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+  const [statsSheetOpen, setStatsSheetOpen] = useState(false)
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false)
+  const [quickJumpQuery, setQuickJumpQuery] = useState('')
+
+  const quickJumpMatch = useMemo(
+    () => parseQuranQuickJump(quickJumpQuery, SURAH_LIST),
+    [quickJumpQuery]
+  )
+
+  const handleExecuteQuickJump = (surahId: number, ayahNumber = 1) => {
+    onQuickJump?.(surahId, ayahNumber)
+    setQuickJumpOpen(false)
+    setQuickJumpQuery('')
+  }
+
   const goalPct = Math.min((dailyGoalProgress / dailyGoal) * 100, 100)
   const khatamPct = Math.round((versesRead / totalQuranVerses) * 100)
 
+  // Auto-hide header chrome when inside full-screen Surah verse reader on mobile
+  if (isReaderActive && readingMode === 'surah') {
+    return null
+  }
+
   return (
-    <>
-      {/* Mode Tabs */}
-      <div
-        role="tablist"
-        aria-label="Mod bacaan Al-Quran"
-        className="flex gap-1.5 mb-3 overflow-x-auto pb-1"
-        style={{ scrollbarWidth: 'none' }}
-      >
-        {MODE_TABS.map((tab) => {
-          const active = readingMode === tab.key
-          return (
+    <div className="shrink-0">
+      {/* Compact 1-Row Mode Bar + Mobile Search & Stats Sheet Triggers */}
+      <div className="flex items-center gap-1.5 mb-2">
+        <div
+          role="tablist"
+          aria-label="Mod bacaan Al-Quran"
+          className="flex flex-1 min-w-0 gap-1 overflow-x-auto pb-0.5"
+          style={{ scrollbarWidth: 'none' }}
+        >
+          {MODE_TABS.map((tab) => {
+            const active = readingMode === tab.key
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className="flex min-h-[42px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors qp-touch"
+                style={{
+                  background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
+                  color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
+                  border: `1px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+                }}
+                onClick={() => {
+                  setReadingMode(tab.key)
+                  setView('list')
+                }}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Mobile Quick Search, Quick Jump & Stats/Filter Triggers (< lg) */}
+        <div className="flex lg:hidden items-center gap-1 shrink-0">
+          {onQuickJump && (
             <button
-              key={tab.key}
               type="button"
-              role="tab"
-              aria-selected={active}
-              className="flex min-h-[44px] items-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors qp-touch"
+              data-testid="quran-quick-jump-trigger"
+              onClick={() => setQuickJumpOpen(true)}
+              aria-label="Lompat Pantas ke Surah atau Ayat"
+              className="min-h-[42px] min-w-[42px] rounded-xl inline-flex items-center justify-center qp-touch"
               style={{
-                background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
-                color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
-                border: `1px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
-              }}
-              onClick={() => {
-                setReadingMode(tab.key)
-                setView('list')
+                background: 'var(--qp-gold-bg)',
+                color: 'var(--qp-gold)',
+                border: '1px solid var(--qp-gold-border)',
               }}
             >
-              {tab.icon}
-              <span>{tab.label}</span>
+              <Zap className="h-4 w-4" aria-hidden="true" />
             </button>
-          )
-        })}
+          )}
+          <button
+            type="button"
+            onClick={() => setMobileSearchOpen((v) => !v)}
+            aria-expanded={mobileSearchOpen}
+            aria-label={mobileSearchOpen ? 'Tutup carian Al-Quran' : 'Buka carian Al-Quran'}
+            className="min-h-[42px] min-w-[42px] rounded-xl inline-flex items-center justify-center qp-touch"
+            style={{
+              background: mobileSearchOpen || searchQuery ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
+              color: mobileSearchOpen || searchQuery ? 'var(--qp-accent)' : 'var(--qp-ink)',
+              border: `1px solid ${mobileSearchOpen || searchQuery ? 'var(--qp-accent-border)' : 'var(--qp-border)'}`,
+            }}
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          {showStatsBar && (
+            <button
+              type="button"
+              onClick={() => setStatsSheetOpen(true)}
+              aria-label="Buka sasaran harian, statistik khatam dan tapisan surah"
+              className="min-h-[42px] min-w-[42px] rounded-xl inline-flex items-center justify-center qp-touch"
+              style={{
+                background: filter !== 'all' ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
+                color: filter !== 'all' ? 'var(--qp-gold)' : 'var(--qp-ink)',
+                border: `1px solid ${filter !== 'all' ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
+              }}
+            >
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Search Bar */}
-      <div className="relative mb-3">
+      {/* Compact Sambung Baca + Quick Jump Banner (inspired by Senarai Surah mockup) */}
+      {showStatsBar && onQuickJump && (
+        <div
+          data-testid="quran-resume-banner"
+          className="qp-card mb-2 rounded-2xl p-2 sm:p-2.5 flex items-center justify-between gap-2"
+          style={{ borderColor: 'var(--qp-gold-border)' }}
+        >
+          <button
+            type="button"
+            onClick={() => handleExecuteQuickJump(lastReadSurah || 1, lastReadAyah || 1)}
+            className="flex flex-1 min-w-0 items-center gap-2.5 text-left rounded-xl px-1 py-0.5 qp-touch"
+          >
+            <img
+              src={BESPOKE_3D_ASSETS.quickJump}
+              alt=""
+              width={40}
+              height={40}
+              referrerPolicy="no-referrer"
+              className="h-10 w-10 shrink-0 object-contain drop-shadow-md"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="text-[10.5px] font-bold uppercase tracking-wide" style={{ color: 'var(--qp-gold)' }}>
+                Sambung Bacaan
+              </div>
+              <div className="text-xs sm:text-sm font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
+                {lastReadSurah ? lastReadSurahName : 'Al-Fatihah'} · Ayat {lastReadAyah || 1}
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-ink-muted)' }} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            data-testid="quran-quick-jump-banner-btn"
+            onClick={() => setQuickJumpOpen(true)}
+            aria-label="Buka Lompat Pantas Surah dan Ayat"
+            className="min-h-[40px] px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 qp-touch"
+            style={{
+              background: 'var(--qp-gold-solid)',
+              color: 'var(--qp-gold-ink)',
+            }}
+          >
+            <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Lompat</span>
+          </button>
+        </div>
+      )}
+
+      {/* Search Bar (always visible on desktop, expandable on mobile for maximum Surah list height) */}
+      <div className={`${mobileSearchOpen || searchQuery ? 'block' : 'hidden lg:block'} relative mb-2.5`}>
         <Search
           className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none"
           style={{ color: 'var(--qp-ink-muted)' }}
@@ -113,7 +252,7 @@ export function QuranHeader({
           onFocus={() => {
             if (searchQuery.length >= 2) setShowSearch(true)
           }}
-          className="w-full min-h-[46px] rounded-xl pl-10 pr-24 py-2.5 text-sm outline-none"
+          className="w-full min-h-[44px] rounded-xl pl-10 pr-24 py-2 text-sm"
           style={{
             background: 'var(--qp-surface)',
             border: '1px solid var(--qp-border)',
@@ -178,9 +317,9 @@ export function QuranHeader({
         </div>
       </div>
 
-      {/* Stats Bar */}
+      {/* Desktop Stats & Filter Bar (>= lg) */}
       {showStatsBar && (
-        <div className="space-y-2.5 mb-3">
+        <div className="hidden lg:block space-y-2.5 mb-3">
           <div className="qp-card rounded-2xl p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-1.5">
@@ -208,10 +347,7 @@ export function QuranHeader({
                 ))}
               </div>
             </div>
-            <div
-              className="h-2 rounded-full overflow-hidden"
-              style={{ background: 'var(--qp-surface-elevated)' }}
-            >
+            <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--qp-surface-elevated)' }}>
               <div
                 className="h-full rounded-full transition-all duration-300"
                 style={{ width: `${goalPct}%`, background: 'var(--qp-gold-solid)' }}
@@ -234,15 +370,10 @@ export function QuranHeader({
             <div className="qp-card rounded-xl p-3">
               <div className="flex items-center gap-1.5 mb-1">
                 <Trophy className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
-                <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>
-                  Khatam
-                </span>
+                <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>Khatam</span>
               </div>
               <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--qp-surface-elevated)' }}>
-                <div
-                  className="h-full rounded-full transition-all"
-                  style={{ width: `${khatamPct}%`, background: 'var(--qp-gold-solid)' }}
-                />
+                <div className="h-full rounded-full transition-all" style={{ width: `${khatamPct}%`, background: 'var(--qp-gold-solid)' }} />
               </div>
               <div className="text-xs mt-1 tabular-nums" style={{ color: 'var(--qp-ink-muted)' }}>
                 {khatamJuzCount}/30 Juz · {khatamPct}%
@@ -252,35 +383,22 @@ export function QuranHeader({
             <div className="qp-card rounded-xl p-3">
               <div className="flex items-center gap-1.5 mb-1">
                 <Star className="h-3.5 w-3.5" style={{ color: 'var(--qp-accent)' }} aria-hidden="true" />
-                <span className="text-xs font-semibold" style={{ color: 'var(--qp-accent)' }}>
-                  Hari Ini
-                </span>
+                <span className="text-xs font-semibold" style={{ color: 'var(--qp-accent)' }}>Hari Ini</span>
               </div>
-              <div className="text-base font-bold tabular-nums" style={{ color: 'var(--qp-ink)' }}>
-                {pagesReadToday}
-              </div>
-              <div className="text-xs" style={{ color: 'var(--qp-ink-muted)' }}>
-                muka dibaca
-              </div>
+              <div className="text-base font-bold tabular-nums" style={{ color: 'var(--qp-ink)' }}>{pagesReadToday}</div>
+              <div className="text-xs" style={{ color: 'var(--qp-ink-muted)' }}>muka dibaca</div>
             </div>
 
             <div className="qp-card rounded-xl p-3">
               <div className="flex items-center gap-1.5 mb-1">
                 <Clock className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
-                <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>
-                  Streak
-                </span>
+                <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>Streak</span>
               </div>
-              <div className="text-base font-bold tabular-nums" style={{ color: 'var(--qp-ink)' }}>
-                {streak} hari
-              </div>
-              <div className="text-xs" style={{ color: 'var(--qp-ink-muted)' }}>
-                berturut-turut
-              </div>
+              <div className="text-base font-bold tabular-nums" style={{ color: 'var(--qp-ink)' }}>{streak} hari</div>
+              <div className="text-xs" style={{ color: 'var(--qp-ink-muted)' }}>berturut-turut</div>
             </div>
           </div>
 
-          {/* Filter buttons */}
           <div className="flex gap-2" role="group" aria-label="Tapis jenis surah">
             {(['all', 'meccan', 'medinan'] as FilterType[]).map((f) => {
               const active = filter === f
@@ -304,6 +422,200 @@ export function QuranHeader({
           </div>
         </div>
       )}
-    </>
+
+      {/* Mobile Bottom Sheet: Sasaran Harian, Statistik & Tapisan Surah */}
+      <MobileBottomSheet
+        open={statsSheetOpen}
+        onClose={() => setStatsSheetOpen(false)}
+        title="Sasaran & Tapisan Al-Quran"
+        subtitle={`${dailyGoalProgress}/${dailyGoal} muka hari ini · ${khatamJuzCount}/30 Juz`}
+        icon={<Target className="h-5 w-5" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />}
+      >
+        {/* Filter Jenis Surah */}
+        <div>
+          <div className="text-xs font-bold mb-2" style={{ color: 'var(--qp-ink)' }}>
+            Tapis Jenis Surah
+          </div>
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Tapis jenis surah mudah alih">
+            {(['all', 'meccan', 'medinan'] as FilterType[]).map((f) => {
+              const active = filter === f
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={active}
+                  className="min-h-[44px] rounded-xl text-xs font-semibold transition-colors qp-touch"
+                  style={{
+                    background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface-elevated)',
+                    color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
+                    border: `1px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+                  }}
+                  onClick={() => setFilter(f)}
+                >
+                  {f === 'all' ? 'Semua' : f === 'meccan' ? 'Makkiyah' : 'Madaniyyah'}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Sasaran Harian */}
+        <div
+          className="rounded-2xl p-3.5 space-y-2.5"
+          style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-border)' }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>
+              Sasaran Harian (Muka)
+            </span>
+            <span className="text-xs font-bold tabular-nums" style={{ color: 'var(--qp-gold)' }}>
+              {Math.round(goalPct)}%
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {([5, 10, 20, 30] as const).map((g) => (
+              <button
+                key={g}
+                type="button"
+                aria-pressed={dailyGoal === g}
+                onClick={() => setDailyGoal(g)}
+                className="min-h-[44px] rounded-xl text-xs font-bold tabular-nums qp-touch"
+                style={{
+                  background: dailyGoal === g ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
+                  color: dailyGoal === g ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
+                  border: `1px solid ${dailyGoal === g ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+                }}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+          <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--qp-canvas)' }}>
+            <div className="h-full rounded-full" style={{ width: `${goalPct}%`, background: 'var(--qp-gold-solid)' }} />
+          </div>
+        </div>
+
+        {/* 3 Compact KPIs */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-xl p-3 text-center" style={{ background: 'var(--qp-surface-elevated)' }}>
+            <div className="text-base font-bold tabular-nums" style={{ color: 'var(--qp-gold)' }}>{khatamPct}%</div>
+            <div className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>{khatamJuzCount}/30 Juz</div>
+          </div>
+          <div className="rounded-xl p-3 text-center" style={{ background: 'var(--qp-surface-elevated)' }}>
+            <div className="text-base font-bold tabular-nums" style={{ color: 'var(--qp-ink)' }}>{pagesReadToday}</div>
+            <div className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>Hari Ini</div>
+          </div>
+          <div className="rounded-xl p-3 text-center" style={{ background: 'var(--qp-surface-elevated)' }}>
+            <div className="text-base font-bold tabular-nums" style={{ color: 'var(--qp-emerald)' }}>{streak}h</div>
+            <div className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>Streak</div>
+          </div>
+        </div>
+      </MobileBottomSheet>
+
+      {/* Bottom Sheet: Lompat Pantas (Quick Jump Surah & Ayat) */}
+      <MobileBottomSheet
+        open={quickJumpOpen}
+        onClose={() => setQuickJumpOpen(false)}
+        title="Lompat Pantas Al-Quran"
+        subtitle="Taip nombor Surah:Ayat (cth: 2:255) atau nama Surah"
+        icon={
+          <img
+            src={BESPOKE_3D_ASSETS.quickJump}
+            alt=""
+            width={44}
+            height={44}
+            referrerPolicy="no-referrer"
+            className="h-11 w-11 object-contain drop-shadow-md"
+          />
+        }
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (quickJumpMatch) {
+              handleExecuteQuickJump(quickJumpMatch.surahId, quickJumpMatch.ayahNumber)
+            }
+          }}
+          className="space-y-2.5"
+        >
+          <div className="flex gap-2">
+            <input
+              type="text"
+              data-testid="quick-jump-input"
+              aria-label="Masukkan surah dan ayat untuk lompat pantas"
+              placeholder="cth: 18:10, 2:255, Yasin..."
+              value={quickJumpQuery}
+              onChange={(e) => setQuickJumpQuery(e.target.value)}
+              className="flex-1 min-h-[44px] rounded-xl px-3.5 text-sm"
+              style={{
+                background: 'var(--qp-surface-elevated)',
+                border: '1px solid var(--qp-border-strong)',
+                color: 'var(--qp-ink)',
+              }}
+            />
+            <button
+              type="submit"
+              disabled={!quickJumpMatch}
+              className="min-h-[44px] px-4 rounded-xl text-xs font-bold disabled:opacity-45 qp-touch shrink-0"
+              style={{
+                background: 'var(--qp-gold-solid)',
+                color: 'var(--qp-gold-ink)',
+              }}
+            >
+              Pergi
+            </button>
+          </div>
+
+          {quickJumpMatch ? (
+            <button
+              type="button"
+              onClick={() => handleExecuteQuickJump(quickJumpMatch.surahId, quickJumpMatch.ayahNumber)}
+              className="w-full min-h-[46px] rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-left qp-touch"
+              style={{
+                background: 'var(--qp-gold-bg)',
+                border: '1px solid var(--qp-gold-border)',
+                color: 'var(--qp-gold)',
+              }}
+            >
+              <span className="text-xs font-bold">
+                Buka Surah {quickJumpMatch.surahId}. {quickJumpMatch.surahNameMs} · Ayat {quickJumpMatch.ayahNumber}
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
+          ) : quickJumpQuery.trim().length > 0 ? (
+            <p className="text-xs" style={{ color: 'var(--qp-rose)' }}>
+              Tiada padanan ditemui. Cuba format &ldquo;2:255&rdquo; atau nama seperti &ldquo;Al-Kahfi&rdquo;.
+            </p>
+          ) : null}
+        </form>
+
+        <div>
+          <div className="text-xs font-bold mb-2" style={{ color: 'var(--qp-ink)' }}>
+            Surah &amp; Ayat Pilihan Malaysia
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {POPULAR_QUICK_JUMP_SURAHS.map((preset) => (
+              <button
+                key={`${preset.surahId}-${preset.ayahNumber}`}
+                type="button"
+                onClick={() => handleExecuteQuickJump(preset.surahId, preset.ayahNumber)}
+                className="rounded-xl p-3 text-left min-h-[54px] flex flex-col justify-center qp-touch"
+                style={{
+                  background: 'var(--qp-surface-elevated)',
+                  border: '1px solid var(--qp-border)',
+                }}
+              >
+                <span className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>
+                  {preset.label}
+                </span>
+                <span className="text-[11px] mt-0.5 tabular-nums" style={{ color: 'var(--qp-gold)' }}>
+                  {preset.subtitle}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </MobileBottomSheet>
+    </div>
   )
 }

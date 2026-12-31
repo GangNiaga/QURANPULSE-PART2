@@ -76,10 +76,10 @@ const getArticulationPoint = (letter: string): MakhrajPosition => {
 // === Group color mapping ===
 const getGroupColor = (group: string): string => {
   switch (group) {
-    case 'Halqi': return '#ef4444'
-    case 'Syafawi': return '#3b82f6'
-    case 'Lisan': return '#22c55e'
-    default: return '#d4af37'
+    case 'Halqi': return 'var(--qp-rose)'
+    case 'Syafawi': return 'var(--qp-info)'
+    case 'Lisan': return 'var(--qp-emerald)'
+    default: return 'var(--qp-gold)'
   }
 }
 
@@ -119,13 +119,13 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md rounded-2xl overflow-hidden"
         style={{
-          background: 'linear-gradient(135deg, #1a1a4a 0%, #2a2a6a 100%)',
-          border: '1px solid rgba(74,74,166,0.3)',
-          boxShadow: `0 0 40px rgba(74,74,166,0.2), 0 0 80px ${groupColor}22`,
+          background: 'linear-gradient(135deg, var(--qp-surface-solid) 0%, #2a2a6a 100%)',
+          border: '1px solid var(--qp-accent-border)',
+          boxShadow: `0 0 40px var(--qp-accent-bg), 0 0 80px color-mix(in srgb, ${groupColor} 15%, transparent)`,
         }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid rgba(74,74,166,0.2)' }}>
+        <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--qp-border)' }}>
           <div className="flex items-center gap-3">
             <motion.div
               initial={{ scale: 0 }}
@@ -133,19 +133,19 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
               transition={{ delay: 0.2, type: 'spring', stiffness: 400 }}
               className="w-14 h-14 rounded-xl flex items-center justify-center"
               style={{
-                background: 'rgba(212,175,55,0.15)',
-                border: '2px solid rgba(212,175,55,0.4)',
+                background: 'var(--qp-gold-bg)',
+                border: '2px solid var(--qp-gold-border)',
               }}
             >
-              <span className="text-3xl font-bold" style={{ color: '#d4af37', fontFamily: "'Amiri', serif" }}>
+              <span className="text-3xl font-bold" style={{ color: 'var(--qp-gold)', fontFamily: 'var(--qp-font-arabic)' }}>
                 {letter}
               </span>
             </motion.div>
             <div>
-              <h2 className="text-lg font-bold text-white">{makhrajEntry.name}</h2>
+              <h2 className="text-lg font-bold text-[var(--qp-ink)]">{makhrajEntry.name}</h2>
               <span
                 className="text-xs px-2 py-0.5 rounded-full font-medium"
-                style={{ background: `${groupColor}22`, color: groupColor, border: `1px solid ${groupColor}44` }}
+                style={{ background: `color-mix(in srgb, ${groupColor} 15%, transparent)`, color: groupColor, border: `1px solid color-mix(in srgb, ${groupColor} 30%, transparent)` }}
               >
                 {getGroupLabel(makhrajEntry.group)}
               </span>
@@ -158,7 +158,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.2)')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')}
           >
-            <X className="w-4 h-4 text-white" />
+            <X className="w-4 h-4 text-[var(--qp-ink)]" />
           </button>
         </div>
 
@@ -187,13 +187,13 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
                 </filter>
                 {/* Gradient for the oral cavity fill */}
                 <linearGradient id="cavityGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="rgba(74,74,166,0.08)" />
-                  <stop offset="100%" stopColor="rgba(74,74,166,0.15)" />
+                  <stop offset="0%" stopColor="var(--qp-accent-bg)" />
+                  <stop offset="100%" stopColor="var(--qp-accent-bg)" />
                 </linearGradient>
                 {/* Pharynx gradient */}
                 <linearGradient id="pharynxGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="rgba(74,74,166,0.1)" />
-                  <stop offset="100%" stopColor="rgba(74,74,166,0.2)" />
+                  <stop offset="0%" stopColor="var(--qp-accent-bg)" />
+                  <stop offset="100%" stopColor="var(--qp-accent-bg)" />
                 </linearGradient>
                 {/* Tongue gradient */}
                 <linearGradient id="tongueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -202,9 +202,9 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
                 </linearGradient>
                 {/* Pulse animation for the dot */}
                 <radialGradient id="dotGrad" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#ef4444" stopOpacity="1" />
-                  <stop offset="60%" stopColor="#ef4444" stopOpacity="0.6" />
-                  <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
+                  <stop offset="0%" stopColor="var(--qp-rose)" stopOpacity="1" />
+                  <stop offset="60%" stopColor="var(--qp-rose)" stopOpacity="0.6" />
+                  <stop offset="100%" stopColor="var(--qp-rose)" stopOpacity="0" />
                 </radialGradient>
               </defs>
 
@@ -212,7 +212,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
               <path
                 d="M 40,85 C 35,100 30,150 30,200 C 30,240 35,270 40,295 L 50,295 C 45,270 42,240 42,200 C 42,150 46,100 50,85 Z"
                 fill="url(#pharynxGrad)"
-                stroke="#4a4aa6"
+                stroke="var(--qp-accent)"
                 strokeWidth="1.5"
                 strokeOpacity="0.5"
               />
@@ -220,48 +220,48 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
               {/* === LARYNX (Voice Box) === */}
               <path
                 d="M 42,270 C 42,280 50,300 65,305 C 80,310 95,305 100,295 L 95,290 C 90,298 80,302 68,298 C 56,294 50,285 50,275 Z"
-                fill="rgba(74,74,166,0.12)"
-                stroke="#4a4aa6"
+                fill="var(--qp-accent-bg)"
+                stroke="var(--qp-accent)"
                 strokeWidth="1.2"
                 strokeOpacity="0.5"
               />
-              <text x="65" y="296" fontSize="7" fill="#6a6ab6" textAnchor="middle" opacity="0.8">
+              <text x="65" y="296" fontSize="7" fill="var(--qp-accent)" textAnchor="middle" opacity="0.8">
                 Larynx
               </text>
 
               {/* === NASAL CAVITY === */}
               <path
                 d="M 95,55 L 260,55 L 260,75 C 230,78 180,82 140,78 C 120,75 105,70 95,65 Z"
-                fill="rgba(74,74,166,0.06)"
-                stroke="#4a4aa6"
+                fill="var(--qp-accent-bg)"
+                stroke="var(--qp-accent)"
                 strokeWidth="1"
                 strokeOpacity="0.3"
               />
-              <text x="175" y="67" fontSize="7" fill="#6a6ab6" textAnchor="middle" opacity="0.6">
+              <text x="175" y="67" fontSize="7" fill="var(--qp-accent)" textAnchor="middle" opacity="0.6">
                 Rongga Hidung
               </text>
 
               {/* === HARD PALATE (Roof of mouth) === */}
               <path
                 d="M 95,82 C 120,72 170,68 220,82 L 220,90 C 170,78 120,80 95,90 Z"
-                fill="rgba(74,74,166,0.1)"
-                stroke="#4a4aa6"
+                fill="var(--qp-accent-bg)"
+                stroke="var(--qp-accent)"
                 strokeWidth="1.5"
                 strokeOpacity="0.6"
               />
-              <text x="155" y="84" fontSize="7" fill="#8a8ac6" textAnchor="middle" opacity="0.7">
+              <text x="155" y="84" fontSize="7" fill="var(--qp-accent)" textAnchor="middle" opacity="0.7">
                 Lelangit Keras
               </text>
 
               {/* === SOFT PALATE (Velum) === */}
               <path
                 d="M 60,82 C 70,75 82,76 95,82 L 95,90 C 82,85 70,84 63,90 Z"
-                fill="rgba(74,74,166,0.12)"
-                stroke="#4a4aa6"
+                fill="var(--qp-accent-bg)"
+                stroke="var(--qp-accent)"
                 strokeWidth="1.5"
                 strokeOpacity="0.6"
               />
-              <text x="78" y="86" fontSize="6" fill="#8a8ac6" textAnchor="middle" opacity="0.7">
+              <text x="78" y="86" fontSize="6" fill="var(--qp-accent)" textAnchor="middle" opacity="0.7">
                 Lelangit Lembut
               </text>
 
@@ -271,12 +271,12 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
                 cy="108"
                 rx="7"
                 ry="14"
-                fill="rgba(74,74,166,0.15)"
-                stroke="#4a4aa6"
+                fill="var(--qp-accent-bg)"
+                stroke="var(--qp-accent)"
                 strokeWidth="1.2"
                 strokeOpacity="0.5"
               />
-              <text x="62" y="132" fontSize="6" fill="#8a8ac6" textAnchor="middle" opacity="0.6">
+              <text x="62" y="132" fontSize="6" fill="var(--qp-accent)" textAnchor="middle" opacity="0.6">
                 Uvula
               </text>
 
@@ -369,7 +369,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
               </text>
 
               {/* === PHARYNX LABEL === */}
-              <text x="20" y="200" fontSize="7" fill="#6a6ab6" textAnchor="middle" opacity="0.7"
+              <text x="20" y="200" fontSize="7" fill="var(--qp-accent)" textAnchor="middle" opacity="0.7"
                 transform="rotate(-90, 20, 200)">
                 Farinks (Tekak)
               </text>
@@ -377,8 +377,8 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
               {/* === EPIGLOTTIS === */}
               <path
                 d="M 55,255 C 50,248 52,238 58,235 C 64,232 68,238 65,245 Z"
-                fill="rgba(74,74,166,0.1)"
-                stroke="#4a4aa6"
+                fill="var(--qp-accent-bg)"
+                stroke="var(--qp-accent)"
                 strokeWidth="1"
                 strokeOpacity="0.4"
               />
@@ -387,7 +387,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
               <path
                 d="M 255,82 C 250,82 240,82 220,82 C 170,68 120,72 95,82 C 82,76 70,75 60,82 C 50,90 45,110 42,135 C 38,170 38,210 42,250 C 44,265 48,280 55,295"
                 fill="none"
-                stroke="#4a4aa6"
+                stroke="var(--qp-accent)"
                 strokeWidth="1.5"
                 strokeOpacity="0.3"
                 strokeDasharray="5,5"
@@ -395,7 +395,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
               <path
                 d="M 255,192 C 245,210 230,220 200,230 C 160,245 120,258 90,268 C 70,275 58,285 55,295"
                 fill="none"
-                stroke="#4a4aa6"
+                stroke="var(--qp-accent)"
                 strokeWidth="1.5"
                 strokeOpacity="0.3"
                 strokeDasharray="5,5"
@@ -403,13 +403,13 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
 
               {/* === AREA LABELS === */}
               {/* Throat areas */}
-              <text x="85" y="290" fontSize="6" fill="#6a6ab6" textAnchor="middle" opacity="0.5">
+              <text x="85" y="290" fontSize="6" fill="var(--qp-accent)" textAnchor="middle" opacity="0.5">
                 Bawah
               </text>
-              <text x="85" y="230" fontSize="6" fill="#6a6ab6" textAnchor="middle" opacity="0.5">
+              <text x="85" y="230" fontSize="6" fill="var(--qp-accent)" textAnchor="middle" opacity="0.5">
                 Tengah
               </text>
-              <text x="80" y="168" fontSize="6" fill="#6a6ab6" textAnchor="middle" opacity="0.5">
+              <text x="80" y="168" fontSize="6" fill="var(--qp-accent)" textAnchor="middle" opacity="0.5">
                 Atas
               </text>
 
@@ -454,7 +454,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
                 cx={articulationPoint.cx}
                 cy={articulationPoint.cy}
                 r="6"
-                fill="#ef4444"
+                fill="var(--qp-rose)"
                 stroke="white"
                 strokeWidth="1.5"
                 initial={{ scale: 0 }}
@@ -532,8 +532,8 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
                   cy="210"
                   rx="25"
                   ry="100"
-                  fill="rgba(239,68,68,0.06)"
-                  stroke="rgba(239,68,68,0.2)"
+                  fill="var(--qp-rose-bg)"
+                  stroke="var(--qp-rose-bg)"
                   strokeWidth="1"
                   strokeDasharray="4,3"
                   initial={{ opacity: 0 }}
@@ -547,8 +547,8 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
                   cy="140"
                   rx="18"
                   ry="30"
-                  fill="rgba(59,130,246,0.06)"
-                  stroke="rgba(59,130,246,0.2)"
+                  fill="var(--qp-info-bg)"
+                  stroke="var(--qp-info-bg)"
                   strokeWidth="1"
                   strokeDasharray="4,3"
                   initial={{ opacity: 0 }}
@@ -562,8 +562,8 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
                   cy="185"
                   rx="75"
                   ry="50"
-                  fill="rgba(34,197,94,0.04)"
-                  stroke="rgba(34,197,94,0.15)"
+                  fill="var(--qp-emerald-bg)"
+                  stroke="var(--qp-emerald-bg)"
                   strokeWidth="1"
                   strokeDasharray="4,3"
                   initial={{ opacity: 0 }}
@@ -587,16 +587,16 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             {/* Makhraj Name */}
             <div
               className="p-3 rounded-xl"
-              style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.2)' }}
+              style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}
             >
               <div className="flex items-center gap-1.5 mb-1">
                 <MapPin className="w-3 h-3" style={{ color: groupColor }} />
-                <span className="text-[10px] uppercase tracking-wider" style={{ color: '#8a8ac6' }}>
+                <span className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--qp-accent)' }}>
                   Makhraj
                 </span>
               </div>
-              <p className="text-sm text-white font-medium leading-tight">{makhrajEntry.makhraj}</p>
-              <p className="text-xs mt-0.5" style={{ color: '#d4af37', fontFamily: "'Amiri', serif" }}>
+              <p className="text-sm text-[var(--qp-ink)] font-medium leading-tight">{makhrajEntry.makhraj}</p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--qp-gold)', fontFamily: 'var(--qp-font-arabic)' }}>
                 {makhrajEntry.makhrajAr}
               </p>
             </div>
@@ -604,18 +604,18 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             {/* Group */}
             <div
               className="p-3 rounded-xl"
-              style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.2)' }}
+              style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}
             >
               <div className="flex items-center gap-1.5 mb-1">
                 <Tag className="w-3 h-3" style={{ color: groupColor }} />
-                <span className="text-[10px] uppercase tracking-wider" style={{ color: '#8a8ac6' }}>
+                <span className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--qp-accent)' }}>
                   Kumpulan
                 </span>
               </div>
-              <p className="text-sm text-white font-medium">{makhrajEntry.group}</p>
+              <p className="text-sm text-[var(--qp-ink)] font-medium">{makhrajEntry.group}</p>
               <span
                 className="text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 inline-block"
-                style={{ background: `${groupColor}22`, color: groupColor }}
+                style={{ background: `color-mix(in srgb, ${groupColor} 15%, transparent)`, color: groupColor }}
               >
                 {makhrajEntry.group === 'Halqi' ? '7 huruf' : makhrajEntry.group === 'Syafawi' ? '4 huruf' : '17 huruf'}
               </span>
@@ -628,17 +628,17 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35 }}
             className="p-3 rounded-xl"
-            style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.2)' }}
+            style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}
           >
-            <p className="text-[10px] uppercase tracking-wider mb-1" style={{ color: '#8a8ac6' }}>
+            <p className="text-[10px] uppercase tracking-wider mb-1" style={{ color: 'var(--qp-accent)' }}>
               Titik Sebutan
             </p>
             <div className="flex items-center gap-2">
               <div
                 className="w-2.5 h-2.5 rounded-full"
-                style={{ background: '#ef4444', boxShadow: '0 0 8px rgba(239,68,68,0.6)' }}
+                style={{ background: 'var(--qp-rose)', boxShadow: '0 0 8px var(--qp-rose-bg)' }}
               />
-              <p className="text-sm text-white">{articulationPoint.description}</p>
+              <p className="text-sm text-[var(--qp-ink)]">{articulationPoint.description}</p>
             </div>
           </motion.div>
 
@@ -648,9 +648,9 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
             className="p-3 rounded-xl"
-            style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.2)' }}
+            style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}
           >
-            <p className="text-[10px] uppercase tracking-wider mb-2" style={{ color: '#8a8ac6' }}>
+            <p className="text-[10px] uppercase tracking-wider mb-2" style={{ color: 'var(--qp-accent)' }}>
               Huruf {makhrajEntry.group} Lain
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -660,10 +660,10 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
                   onClick={() => playAudio(m.letter, `makhraj-${m.letter}`)}
                   className="w-9 h-9 rounded-lg flex items-center justify-center transition-all"
                   style={{
-                    background: m.letter === letter ? `${groupColor}33` : 'rgba(74,74,166,0.15)',
-                    border: m.letter === letter ? `1.5px solid ${groupColor}` : '1px solid rgba(74,74,166,0.2)',
-                    fontFamily: "'Amiri', serif",
-                    color: m.letter === letter ? groupColor : '#ccccee',
+                    background: m.letter === letter ? `color-mix(in srgb, ${groupColor} 22%, transparent)` : 'var(--qp-accent-bg)',
+                    border: m.letter === letter ? `1.5px solid ${groupColor}` : '1px solid var(--qp-border)',
+                    fontFamily: 'var(--qp-font-arabic)',
+                    color: m.letter === letter ? groupColor : 'var(--qp-ink-secondary)',
                   }}
                 >
                   <span className="text-base">{m.letter}</span>
@@ -676,7 +676,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
         {/* Bottom Action Bar */}
         <div
           className="p-4 flex gap-3"
-          style={{ borderTop: '1px solid rgba(74,74,166,0.2)' }}
+          style={{ borderTop: '1px solid var(--qp-border)' }}
         >
           <motion.button
             whileTap={{ scale: 0.95 }}
@@ -684,10 +684,10 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-medium text-sm transition-all"
             style={{
               background: isPlaying
-                ? 'linear-gradient(135deg, rgba(212,175,55,0.3), rgba(212,175,55,0.15))'
-                : 'linear-gradient(135deg, rgba(212,175,55,0.2), rgba(212,175,55,0.1))',
-              border: '1px solid rgba(212,175,55,0.4)',
-              color: '#d4af37',
+                ? 'linear-gradient(135deg, var(--qp-gold-bg), var(--qp-gold-bg))'
+                : 'linear-gradient(135deg, var(--qp-gold-bg), var(--qp-gold-bg))',
+              border: '1px solid var(--qp-gold-border)',
+              color: 'var(--qp-gold)',
             }}
           >
             <Volume2 className={`w-4 h-4 ${isPlaying ? 'animate-pulse' : ''}`} />
@@ -697,10 +697,10 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
           <motion.button
             whileTap={{ scale: 0.95 }}
             onClick={onClose}
-            className="px-6 py-3 rounded-xl font-medium text-sm text-white transition-all"
+            className="px-6 py-3 rounded-xl font-medium text-sm text-[var(--qp-ink)] transition-all"
             style={{
-              background: 'rgba(74,74,166,0.2)',
-              border: '1px solid rgba(74,74,166,0.3)',
+              background: 'var(--qp-accent-bg)',
+              border: '1px solid var(--qp-accent-border)',
             }}
           >
             Tutup

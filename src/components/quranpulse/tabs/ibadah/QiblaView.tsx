@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { Navigation, Shield } from 'lucide-react'
+import { BESPOKE_3D_ASSETS } from '@/lib/mobile-cockpit'
 import { useQibla } from './useQibla'
 
 export function QiblaView() {
@@ -17,13 +18,22 @@ export function QiblaView() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
-      <div className="text-center mb-4">
-        <h3 className="text-sm font-semibold" style={{ color: '#ffffff' }}>Arah Kiblat</h3>
-        <p className="text-xs" style={{ color: 'rgba(204,204,204,0.5)' }}>Kaabah, Makkah Al-Mukarramah</p>
+      <div className="flex flex-col items-center text-center mb-4">
+        <img
+          src={BESPOKE_3D_ASSETS.qibla}
+          alt="Lambang Kompas Kiblat QuranPulse"
+          data-testid="qibla-3d-emblem"
+          width={56}
+          height={56}
+          referrerPolicy="no-referrer"
+          className="h-14 w-14 object-contain drop-shadow-lg mb-1.5"
+        />
+        <h3 className="text-sm font-bold" style={{ color: 'var(--qp-ink)' }}>Arah Kiblat</h3>
+        <p className="text-xs" style={{ color: 'var(--qp-ink-secondary)' }}>Kaabah, Makkah Al-Mukarramah</p>
         {orientationSupported && (
           <div className="flex items-center justify-center gap-1 mt-1">
-            <Navigation className="h-3 w-3" style={{ color: '#4a4aa6' }} />
-            <span className="text-[10px]" style={{ color: '#4a4aa6' }}>Kompas Aktif</span>
+            <Navigation className="h-3 w-3" style={{ color: 'var(--qp-accent)' }} />
+            <span className="text-[10px]" style={{ color: 'var(--qp-accent)' }}>Kompas Aktif</span>
           </div>
         )}
       </div>
@@ -32,8 +42,8 @@ export function QiblaView() {
       <motion.div
         className="relative h-64 w-64 rounded-full flex items-center justify-center"
         style={{
-          background: 'radial-gradient(circle, rgba(74,74,166,0.1) 0%, rgba(26,26,74,0.5) 70%)',
-          border: '2px solid rgba(74,74,166,0.2)',
+          background: 'radial-gradient(circle, var(--qp-accent-bg) 0%, var(--qp-surface-elevated) 70%)',
+          border: '2px solid var(--qp-accent-border)',
           transform: `rotate(${compassRotation}deg)`,
           transition: deviceHeading !== null ? 'transform 0.1s ease-out' : 'none',
         }}
@@ -52,7 +62,7 @@ export function QiblaView() {
             key={dir.label}
             className="absolute text-xs font-bold"
             style={{
-              color: dir.label === 'U' ? '#4a4aa6' : 'rgba(204,204,204,0.3)',
+              color: dir.label === 'U' ? 'var(--qp-accent)' : 'var(--qp-ink-muted)',
               ...dir.style,
             }}
           >
@@ -70,7 +80,7 @@ export function QiblaView() {
               transformOrigin: '0 128px',
               width: i % 9 === 0 ? '2px' : '1px',
               height: i % 9 === 0 ? '10px' : '5px',
-              background: i % 9 === 0 ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.15)',
+              background: i % 9 === 0 ? 'var(--qp-accent-bg)' : 'var(--qp-accent-bg)',
               marginLeft: '-0.5px',
             }}
           />
@@ -83,11 +93,11 @@ export function QiblaView() {
           animate={!orientationSupported ? { rotate: [effectiveAngle - 2, effectiveAngle + 2, effectiveAngle - 2] } : {}}
           transition={{ type: 'tween', duration: 4, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <div className="h-24 w-0.5 mx-auto" style={{ background: 'linear-gradient(to top, transparent, #4a4aa6)' }} />
+          <div className="h-24 w-0.5 mx-auto" style={{ background: 'linear-gradient(to top, transparent, var(--qp-accent))' }} />
           <div
             className="h-3 w-3 mx-auto -mt-0.5"
             style={{
-              background: '#d4af37',
+              background: 'var(--qp-gold)',
               clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
             }}
           />
@@ -97,45 +107,45 @@ export function QiblaView() {
         <div
           className="absolute h-4 w-4 rounded-full"
           style={{
-            background: 'radial-gradient(circle, #4a4aa6, rgba(74,74,166,0.3))',
-            boxShadow: '0 0 10px rgba(74,74,166,0.5)',
+            background: 'radial-gradient(circle, var(--qp-accent), var(--qp-accent-bg))',
+            boxShadow: '0 0 10px var(--qp-accent-bg)',
           }}
         />
       </motion.div>
 
       {/* Degree info */}
       <div className="mt-4 text-center">
-        <div className="text-2xl font-bold" style={{ color: '#4a4aa6' }}>
+        <div className="text-2xl font-bold" style={{ color: 'var(--qp-accent)' }}>
           {qiblaAngle}°
         </div>
-        <p className="text-xs mt-1" style={{ color: 'rgba(204,204,204,0.5)' }}>
+        <p className="text-xs mt-1" style={{ color: 'var(--qp-ink-secondary)' }}>
           Dari utara mengikut arah jam
         </p>
         {deviceHeading !== null && (
-          <p className="text-[10px] mt-1" style={{ color: 'rgba(74,74,166,0.7)' }}>
+          <p className="text-[10px] mt-1" style={{ color: 'var(--qp-accent-bg)' }}>
             Arah peranti: {Math.round(deviceHeading)}°
           </p>
         )}
       </div>
 
       {/* Info */}
-      <div className="mt-4 rounded-xl p-3 w-full" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.1)' }}>
+      <div className="mt-4 rounded-xl p-3 w-full" style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-accent-border)' }}>
         <div className="flex items-center gap-2">
-          <Navigation className="h-4 w-4" style={{ color: '#4a4aa6' }} />
+          <Navigation className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} />
           <div>
-            <div className="text-xs font-medium" style={{ color: '#ffffff' }}>Lokasi: Kuala Lumpur</div>
-            <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>3.1390° N, 101.6869° E</div>
+            <div className="text-xs font-medium" style={{ color: 'var(--qp-ink)' }}>Lokasi: Kuala Lumpur</div>
+            <div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>3.1390° N, 101.6869° E</div>
           </div>
         </div>
       </div>
 
       {/* Improved info card */}
-      <div className="mt-3 rounded-xl p-3 w-full" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.08)' }}>
+      <div className="mt-3 rounded-xl p-3 w-full" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-accent-border)' }}>
         <div className="flex items-center gap-2 mb-1">
-          <Shield className="h-3 w-3" style={{ color: '#4a4aa6' }} />
-          <span className="text-[9px] font-semibold" style={{ color: '#4a4aa6' }}>Ketepatan JAKIM</span>
+          <Shield className="h-3 w-3" style={{ color: 'var(--qp-accent)' }} />
+          <span className="text-[9px] font-semibold" style={{ color: 'var(--qp-accent)' }}>Ketepatan JAKIM</span>
         </div>
-        <p className="text-[10px]" style={{ color: 'rgba(204,204,204,0.35)' }}>
+        <p className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>
           * Arah kiblat adalah anggaran berdasarkan koordinat. Untuk ketepatan, rujuk kompas kiblat di masjid. Kaedah Syafie digunakan.
         </p>
       </div>

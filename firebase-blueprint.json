@@ -27,7 +27,7 @@
         },
         "appTheme": {
           "type": "string",
-          "enum": ["dark", "sepia", "light"],
+          "enum": ["dark", "sepia", "light", "contrast"],
           "description": "Selected visual theme."
         },
         "xp": {
@@ -214,6 +214,32 @@
       },
       "required": ["ownerId", "dateKey", "subuh", "zohor", "asar", "maghrib", "isyak", "createdAt", "updatedAt"]
     },
+    "IbadahChecklistDoc": {
+      "title": "IbadahChecklistDoc",
+      "description": "Daily Malaysian Senarai Semak Ibadah Harian completion list keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (max 5) of completed daily checklist IDs (solat-5, tilawah, dhuha, zikir, mathurat)."
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "items", "createdAt", "updatedAt"]
+    },
     "WakafPledgeDoc": {
       "title": "WakafPledgeDoc",
       "description": "Private user Wakaf Al-Quran, Wakaf Tunai, Fidyah, or Infak pledge record stored under the owner's user document.",
@@ -363,6 +389,10 @@
     "/users/{userId}/prayerLogs/{dateKey}": {
       "schema": { "$ref": "#/entities/PrayerLogDoc" },
       "description": "Daily 5-prayer completion records owned by userId."
+    },
+    "/users/{userId}/ibadahChecklists/{dateKey}": {
+      "schema": { "$ref": "#/entities/IbadahChecklistDoc" },
+      "description": "Daily Senarai Semak Ibadah Harian completion logs owned by userId."
     },
     "/users/{userId}/wakafPledges/{pledgeId}": {
       "schema": { "$ref": "#/entities/WakafPledgeDoc" },

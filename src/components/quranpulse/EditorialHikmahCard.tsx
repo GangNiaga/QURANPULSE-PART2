@@ -15,7 +15,7 @@ export interface HikmahStory {
   reference: string
 }
 
-const DAILY_HIKMAH_STORIES: HikmahStory[] = [
+export const DAILY_HIKMAH_STORIES: HikmahStory[] = [
   {
     id: 'abu-bakar-siddiq',
     figure: 'Abu Bakar',
@@ -102,17 +102,17 @@ export function EditorialHikmahCard({
   return (
     <section
       aria-label="Hikmah & Teladan Sahabat Hari Ini"
-      className="relative overflow-hidden rounded-3xl shadow-sm"
+      className="relative overflow-hidden rounded-3xl shadow-sm transition-colors duration-200"
       style={{
-        background: 'linear-gradient(155deg, #F0C451 0%, #DFA230 58%, #CE8B22 100%)',
-        color: '#0D2422',
-        border: '1px solid rgba(226, 179, 78, 0.45)',
+        background: 'var(--qp-hikmah-bg)',
+        color: 'var(--qp-hikmah-ink)',
+        border: '1px solid var(--qp-hikmah-border)',
       }}
     >
       {/* Subtle carved geometric motif */}
       <IslamicGeometricPattern
         variant="lattice"
-        color="#0A1F1D"
+        color="var(--qp-hikmah-ink)"
         opacity={0.07}
         className="pointer-events-none"
       />
@@ -121,17 +121,17 @@ export function EditorialHikmahCard({
       <div className="relative z-10 p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: '#273D38' }}>
+            <div className="flex items-center gap-1.5 text-xs font-bold tracking-wide" style={{ color: 'var(--qp-hikmah-muted)' }}>
               <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Teladan &amp; Hikmah · {story.theme}</span>
             </div>
             <h2
               className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1 leading-tight"
-              style={{ color: '#0A1F1D' }}
+              style={{ color: 'var(--qp-hikmah-ink)' }}
             >
               {story.figure}
             </h2>
-            <p className="text-xs font-semibold italic" style={{ color: '#1F3A36' }}>
+            <p className="text-xs font-semibold italic" style={{ color: 'var(--qp-hikmah-secondary)' }}>
               {story.epithet}
             </p>
           </div>
@@ -143,7 +143,7 @@ export function EditorialHikmahCard({
               onClick={() => setOffset((n) => n - 1)}
               aria-label="Hikmah sebelumnya"
               className="h-11 w-11 rounded-full flex items-center justify-center transition-colors qp-touch"
-              style={{ background: 'rgba(10, 31, 29, 0.14)', color: '#0A1F1D' }}
+              style={{ background: 'rgba(10, 31, 29, 0.12)', color: 'var(--qp-hikmah-ink)' }}
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -152,7 +152,7 @@ export function EditorialHikmahCard({
               onClick={() => setOffset((n) => n + 1)}
               aria-label="Hikmah seterusnya"
               className="h-11 w-11 rounded-full flex items-center justify-center transition-colors qp-touch"
-              style={{ background: 'rgba(10, 31, 29, 0.14)', color: '#0A1F1D' }}
+              style={{ background: 'rgba(10, 31, 29, 0.12)', color: 'var(--qp-hikmah-ink)' }}
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -164,54 +164,54 @@ export function EditorialHikmahCard({
           <div className="md:col-span-9 space-y-2.5">
             <p
               className="font-arabic text-right text-xl sm:text-2xl leading-[2.05]"
-              style={{ color: '#0A1F1D', direction: 'rtl' }}
+              style={{ color: 'var(--qp-hikmah-ink)', direction: 'rtl' }}
               lang="ar"
             >
               {story.arabic}
             </p>
-            <div className="h-[2px] w-16 rounded-full" style={{ background: 'rgba(10, 31, 29, 0.35)' }} />
-            <p className="text-sm sm:text-[15px] font-medium leading-relaxed" style={{ color: '#102A27' }}>
+            <div className="h-[2px] w-16 rounded-full" style={{ background: 'var(--qp-hikmah-muted)', opacity: 0.45 }} />
+            <p className="text-sm sm:text-[15px] font-medium leading-relaxed" style={{ color: 'var(--qp-hikmah-secondary)' }}>
               &ldquo;{story.translationMs}&rdquo;
             </p>
-            <p className="text-xs font-semibold" style={{ color: '#27443F' }}>
+            <p className="text-xs font-semibold" style={{ color: 'var(--qp-hikmah-muted)' }}>
               — {story.reference}
             </p>
           </div>
 
           {/* Bespoke Nusantara Arch + Lantern Illustration */}
-          <div className="hidden md:flex md:col-span-3 justify-end pr-2" aria-hidden="true">
+          <div className="hidden md:flex md:col-span-3 justify-end pr-2" aria-hidden="true" style={{ color: 'var(--qp-hikmah-ink)' }}>
             <svg width="96" height="108" viewBox="0 0 96 108" fill="none">
               <path
                 d="M14 102V48C14 26 32 10 48 6C64 10 82 26 82 48V102H14Z"
-                fill="#0A1F1D"
+                fill="currentColor"
                 fillOpacity="0.12"
-                stroke="#0A1F1D"
+                stroke="currentColor"
                 strokeOpacity="0.28"
                 strokeWidth="1.5"
               />
-              <line x1="48" y1="6" x2="48" y2="28" stroke="#0A1F1D" strokeWidth="1.8" strokeOpacity="0.7" />
+              <line x1="48" y1="6" x2="48" y2="28" stroke="currentColor" strokeWidth="1.8" strokeOpacity="0.7" />
               <path
                 d="M36 34H60L64 46L48 66L32 46L36 34Z"
-                fill="#0A1F1D"
+                fill="currentColor"
                 fillOpacity="0.85"
               />
-              <circle cx="48" cy="48" r="5" fill="#F5E9D3" />
-              <path d="M36 86H60" stroke="#0A1F1D" strokeOpacity="0.4" strokeWidth="1.5" strokeLinecap="round" />
+              <circle cx="48" cy="48" r="5" fill="var(--qp-sand)" />
+              <path d="M36 86H60" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
           </div>
         </div>
       </div>
 
-      {/* Dark Charcoal-Teal Bottom Action Dock (inspired by Ash-Shiddiq APPLY THIS dock) */}
+      {/* Bottom Action Dock */}
       <div
         className="relative z-10 px-5 py-3.5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-        style={{ background: '#0B1F1D', color: '#F7F1E3' }}
+        style={{ background: 'var(--qp-hikmah-dock-bg)', color: 'var(--qp-hikmah-dock-ink)' }}
       >
         <div className="min-w-0 flex-1">
-          <p className="text-xs sm:text-sm font-medium leading-snug" style={{ color: '#F7F1E3' }}>
+          <p className="text-xs sm:text-sm font-medium leading-snug" style={{ color: 'var(--qp-hikmah-dock-ink)' }}>
             {story.actionPrompt}
           </p>
-          <div className="mt-1.5 h-[2px] w-20 rounded-full" style={{ background: '#E2B34E' }} />
+          <div className="mt-1.5 h-[2px] w-20 rounded-full" style={{ background: 'var(--qp-gold-solid)' }} />
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -224,9 +224,9 @@ export function EditorialHikmahCard({
             }
             className="min-h-[44px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 qp-touch"
             style={{
-              background: 'rgba(247, 241, 227, 0.08)',
-              color: '#F5E9D3',
-              border: '1px solid rgba(247, 241, 227, 0.16)',
+              background: 'var(--qp-hikmah-dock-btn-bg)',
+              color: 'var(--qp-hikmah-dock-ink)',
+              border: '1px solid var(--qp-hikmah-dock-btn-border)',
             }}
           >
             <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
@@ -237,10 +237,10 @@ export function EditorialHikmahCard({
             type="button"
             onClick={handleApply}
             aria-pressed={isApplied}
-            className="min-h-[44px] px-4 rounded-xl text-xs font-bold uppercase tracking-wide inline-flex items-center gap-1.5 transition-colors qp-touch"
+            className="min-h-[44px] px-4 rounded-xl text-xs font-bold tracking-wide inline-flex items-center gap-1.5 transition-colors qp-touch"
             style={{
-              background: isApplied ? '#38B88A' : '#E2B34E',
-              color: '#0A1F1D',
+              background: isApplied ? 'var(--qp-emerald)' : 'var(--qp-gold-solid)',
+              color: isApplied ? 'var(--qp-emerald-ink)' : 'var(--qp-gold-ink)',
             }}
           >
             {isApplied ? (

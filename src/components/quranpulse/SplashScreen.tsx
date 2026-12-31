@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
+import { QuranPulseEmblem } from '@/components/quranpulse/BrandMotifs'
 
 interface SplashScreenProps {
   isVisible: boolean
@@ -56,7 +57,7 @@ function GeometricPattern() {
             y1="100"
             x2={l.x2}
             y2={l.y2}
-            stroke="rgba(212,175,55,0.4)"
+            stroke="var(--qp-gold-bg)"
             strokeWidth="0.5"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
@@ -67,7 +68,7 @@ function GeometricPattern() {
         <motion.polygon
           points={INNER_OCT}
           fill="none"
-          stroke="rgba(212,175,55,0.3)"
+          stroke="var(--qp-gold-bg)"
           strokeWidth="0.5"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -77,7 +78,7 @@ function GeometricPattern() {
         <motion.polygon
           points={OUTER_OCT}
           fill="none"
-          stroke="rgba(212,175,55,0.2)"
+          stroke="var(--qp-gold-bg)"
           strokeWidth="0.5"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -91,7 +92,7 @@ function GeometricPattern() {
             y1={l.y1}
             x2={l.x2}
             y2={l.y2}
-            stroke="rgba(212,175,55,0.15)"
+            stroke="var(--qp-gold-bg)"
             strokeWidth="0.3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -102,7 +103,7 @@ function GeometricPattern() {
         <motion.polygon
           points="100,90 110,100 100,110 90,100"
           fill="none"
-          stroke="rgba(212,175,55,0.5)"
+          stroke="var(--qp-gold-bg)"
           strokeWidth="0.5"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
@@ -130,7 +131,7 @@ function GeometricPattern() {
             y1="50"
             x2={l.x2}
             y2={l.y2}
-            stroke="rgba(74,74,166,0.15)"
+            stroke="var(--qp-accent-bg)"
             strokeWidth="0.3"
           />
         ))}
@@ -163,7 +164,7 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
           {/* Dark overlay for better text readability */}
           <div
             className="absolute inset-0"
-            style={{ background: 'rgba(26, 26, 74, 0.4)' }}
+            style={{ background: 'var(--qp-surface-elevated)' }}
           />
 
           {/* Islamic geometric pattern animation */}
@@ -176,7 +177,7 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
               style={{
                 width: 'min(300px, 75vw)',
                 height: 'min(300px, 75vw)',
-                background: 'radial-gradient(circle, rgba(74,74,166,0.15) 0%, transparent 70%)',
+                background: 'radial-gradient(circle, var(--qp-accent-bg) 0%, transparent 70%)',
                 top: '20%',
                 left: '50%',
                 transform: 'translateX(-50%)',
@@ -197,7 +198,7 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
               style={{
                 width: 'min(200px, 50vw)',
                 height: 'min(200px, 50vw)',
-                background: 'radial-gradient(circle, rgba(212,175,55,0.12) 0%, transparent 70%)',
+                background: 'radial-gradient(circle, var(--qp-gold-bg) 0%, transparent 70%)',
                 top: '25%',
                 left: '50%',
                 transform: 'translateX(-50%)',
@@ -235,9 +236,9 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
               style={{ margin: '-8px' }}
               animate={{
                 boxShadow: [
-                  '0 0 20px rgba(212,175,55,0.15), 0 0 40px rgba(212,175,55,0.08)',
-                  '0 0 35px rgba(212,175,55,0.3), 0 0 60px rgba(212,175,55,0.15)',
-                  '0 0 20px rgba(212,175,55,0.15), 0 0 40px rgba(212,175,55,0.08)',
+                  '0 0 20px var(--qp-gold-bg), 0 0 40px var(--qp-gold-bg)',
+                  '0 0 35px var(--qp-gold-bg), 0 0 60px var(--qp-gold-bg)',
+                  '0 0 20px var(--qp-gold-bg), 0 0 40px var(--qp-gold-bg)',
                 ],
               }}
               transition={{
@@ -246,18 +247,18 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
                 ease: 'easeInOut',
               }}
             />
-            <Image
-              src="/icons/icon-512.png"
-              alt="QuranPulse"
-              width={100}
-              height={100}
-              className="rounded-2xl"
+            <div
+              className="relative flex h-[104px] w-[104px] items-center justify-center rounded-3xl"
               style={{
-                border: '1px solid rgba(212, 175, 55, 0.25)',
-                boxShadow: '0 0 30px rgba(74, 74, 166, 0.2), 0 0 60px rgba(212, 175, 55, 0.12)',
+                background: 'var(--qp-surface-solid)',
+                color: 'var(--qp-ink)',
+                border: '1.5px solid var(--qp-gold-border)',
+                boxShadow: '0 12px 36px var(--qp-accent-bg), 0 0 48px var(--qp-gold-bg)',
               }}
-              priority
-            />
+              aria-label="Logo QuranPulse"
+            >
+              <QuranPulseEmblem size={76} animated />
+            </div>
           </motion.div>
 
           {/* Logo text */}
@@ -267,14 +268,14 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.5, type: 'spring', stiffness: 180, damping: 18 }}
           >
-            <span style={{ color: '#4a4aa6' }}>QURAN</span>
-            <span style={{ color: '#d4af37' }}>PULSE</span>
+            <span style={{ color: 'var(--qp-accent)' }}>QURAN</span>
+            <span style={{ color: 'var(--qp-gold)' }}>PULSE</span>
           </motion.h1>
 
           {/* Tagline */}
           <motion.p
             className="relative z-10 mt-2 text-xs tracking-wider"
-            style={{ color: 'rgba(204,204,204,0.5)' }}
+            style={{ color: 'var(--qp-ink-secondary)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6, duration: 0.5 }}
@@ -291,26 +292,26 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
           >
             <span
               className="text-sm"
-              style={{ color: 'rgba(204,204,204,0.6)' }}
+              style={{ color: 'var(--qp-ink-secondary)' }}
             >
               Memuatkan
             </span>
             <motion.span
-              style={{ color: 'rgba(204,204,204,0.6)' }}
+              style={{ color: 'var(--qp-ink-secondary)' }}
               animate={{ opacity: [0, 1, 0] }}
               transition={{ duration: 1.5, repeat: Infinity, delay: 0 }}
             >
               .
             </motion.span>
             <motion.span
-              style={{ color: 'rgba(204,204,204,0.6)' }}
+              style={{ color: 'var(--qp-ink-secondary)' }}
               animate={{ opacity: [0, 1, 0] }}
               transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
             >
               .
             </motion.span>
             <motion.span
-              style={{ color: 'rgba(204,204,204,0.6)' }}
+              style={{ color: 'var(--qp-ink-secondary)' }}
               animate={{ opacity: [0, 1, 0] }}
               transition={{ duration: 1.5, repeat: Infinity, delay: 0.6 }}
             >
@@ -327,8 +328,8 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
                   width: '6px',
                   height: '6px',
                   borderRadius: '50%',
-                  background: i === 1 ? '#d4af37' : '#4a4aa6',
-                  boxShadow: i === 1 ? '0 0 6px rgba(212,175,55,0.4)' : 'none',
+                  background: i === 1 ? 'var(--qp-gold)' : 'var(--qp-accent)',
+                  boxShadow: i === 1 ? '0 0 6px var(--qp-gold-bg)' : 'none',
                 }}
                 animate={{
                   scale: [1, 1.5, 1],

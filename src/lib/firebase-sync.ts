@@ -28,6 +28,47 @@ import {
 const VALID_ID_REGEX = /^[a-zA-Z0-9_\-]+$/
 const VALID_ZONE_REGEX = /^[A-Z0-9]+$/
 const VALID_DATE_KEY_REGEX = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/
+const VALID_CHECKLIST_IDS = new Set(['solat-5', 'tilawah', 'dhuha', 'zikir', 'mathurat'])
+
+/**
+ * Per-UID in-memory sync cache populated during pullUserCloudState and updated after writes.
+ * Prevents redundant getDoc/updateDoc calls on unchanged subcollection documents (~80+ reads -> 1 write).
+ */
+interface UserSyncCache {
+  profileExists: boolean
+  profileJson: string | null
+  journalIds: Set<string>
+  children: Map<string, string>
+  prayerLogs: Map<string, string>
+  ibadahChecklists: Map<string, string>
+  wakaf: Map<string, { status: string; note: string }>
+  iqraRecordIds: Set<string>
+}
+
+const syncCacheByUid = new Map<string, UserSyncCache>()
+
+function getOrCreateCache(uid: string): UserSyncCache {
+  let cache = syncCacheByUid.get(uid)
+  if (!cache) {
+    cache = {
+      profileExists: false,
+      profileJson: null,
+      journalIds: new Set(),
+      children: new Map(),
+      prayerLogs: new Map(),
+      ibadahChecklists: new Map(),
+      wakaf: new Map(),
+      iqraRecordIds: new Set(),
+    }
+    syncCacheByUid.set(uid, cache)
+  }
+  return cache
+}
+
+export function clearSyncCache(uid?: string): void {
+  if (uid) syncCacheByUid.delete(uid)
+  else syncCacheByUid.clear()
+}
 
 function sanitizeId(raw: string): string {
   const cleaned = raw.replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 128)
@@ -39,8 +80,19 @@ function sanitizeZone(raw: string): string {
   return upper.length >= 3 && VALID_ZONE_REGEX.test(upper) ? upper : 'WPKL01'
 }
 
-function sanitizeTheme(raw: string): AppTheme {
-  return raw === 'sepia' || raw === 'light' ? raw : 'dark'
+export function sanitizeTheme(raw: string): AppTheme {
+  return raw === 'sepia' || raw === 'light' || raw === 'contrast' ? raw : 'dark'
+}
+
+export function sanitizeChecklistItems(items: readonly unknown[]): string[] {
+  const unique: string[] = []
+  for (const item of items) {
+    if (typeof item === 'string' && VALID_CHECKLIST_IDS.has(item) && !unique.includes(item)) {
+      unique.push(item)
+      if (unique.length >= 5) break
+    }
+  }
+  return unique.sort()
 }
 
 export function buildProfilePayload(uid: string, displayNameFallback: string) {
@@ -80,6 +132,7 @@ export async function pullUserCloudState(user: User): Promise<boolean> {
   const uid = user.uid
   const userPath = `users/${uid}`
   const userRef = doc(db, 'users', uid)
+  const cache = getOrCreateCache(uid)
 
   let profileSnap
   try {
@@ -89,65 +142,53 @@ export async function pullUserCloudState(user: User): Promise<boolean> {
   }
 
   if (!profileSnap.exists()) {
+    cache.profileExists = false
+    cache.profileJson = null
     return false
   }
 
+  cache.profileExists = true
   const profile = profileSnap.data()
 
   // Bounded one-time reads for subcollections aligned with allow list: resource.data.ownerId == request.auth.uid
   const journalPath = `users/${uid}/journal`
   const childrenPath = `users/${uid}/children`
   const prayerLogsPath = `users/${uid}/prayerLogs`
+  const checklistsPath = `users/${uid}/ibadahChecklists`
   const wakafPath = `users/${uid}/wakafPledges`
   const iqraRecordsPath = `users/${uid}/iqraRecords`
 
-  let journalSnap
-  try {
-    journalSnap = await getDocs(
-      query(collection(db, 'users', uid, 'journal'), where('ownerId', '==', uid), limit(50))
-    )
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, journalPath)
-  }
-
-  let childrenSnap
-  try {
-    childrenSnap = await getDocs(
-      query(collection(db, 'users', uid, 'children'), where('ownerId', '==', uid), limit(20))
-    )
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, childrenPath)
-  }
-
-  let prayerLogsSnap
-  try {
-    prayerLogsSnap = await getDocs(
-      query(collection(db, 'users', uid, 'prayerLogs'), where('ownerId', '==', uid), limit(31))
-    )
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, prayerLogsPath)
-  }
-
-  let wakafSnap
-  try {
-    wakafSnap = await getDocs(
-      query(collection(db, 'users', uid, 'wakafPledges'), where('ownerId', '==', uid), limit(30))
-    )
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, wakafPath)
-  }
-
-  let iqraRecordsSnap
-  try {
-    iqraRecordsSnap = await getDocs(
-      query(collection(db, 'users', uid, 'iqraRecords'), where('ownerId', '==', uid), limit(40))
-    )
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, iqraRecordsPath)
-  }
+  const [
+    journalSnap,
+    childrenSnap,
+    prayerLogsSnap,
+    checklistsSnap,
+    wakafSnap,
+    iqraRecordsSnap,
+  ] = await Promise.all([
+    getDocs(query(collection(db, 'users', uid, 'journal'), where('ownerId', '==', uid), limit(50))).catch((error) =>
+      handleFirestoreError(error, OperationType.LIST, journalPath)
+    ),
+    getDocs(query(collection(db, 'users', uid, 'children'), where('ownerId', '==', uid), limit(20))).catch((error) =>
+      handleFirestoreError(error, OperationType.LIST, childrenPath)
+    ),
+    getDocs(query(collection(db, 'users', uid, 'prayerLogs'), where('ownerId', '==', uid), limit(31))).catch((error) =>
+      handleFirestoreError(error, OperationType.LIST, prayerLogsPath)
+    ),
+    getDocs(query(collection(db, 'users', uid, 'ibadahChecklists'), where('ownerId', '==', uid), limit(31))).catch((error) =>
+      handleFirestoreError(error, OperationType.LIST, checklistsPath)
+    ),
+    getDocs(query(collection(db, 'users', uid, 'wakafPledges'), where('ownerId', '==', uid), limit(30))).catch((error) =>
+      handleFirestoreError(error, OperationType.LIST, wakafPath)
+    ),
+    getDocs(query(collection(db, 'users', uid, 'iqraRecords'), where('ownerId', '==', uid), limit(40))).catch((error) =>
+      handleFirestoreError(error, OperationType.LIST, iqraRecordsPath)
+    ),
+  ])
 
   const cloudJournal: TadabburEntry[] = journalSnap.docs.map((d) => {
     const data = d.data()
+    cache.journalIds.add(d.id)
     return {
       id: d.id,
       date: typeof data.date === 'string' ? data.date : '',
@@ -158,7 +199,7 @@ export async function pullUserCloudState(user: User): Promise<boolean> {
 
   const cloudChildren: ChildProfile[] = childrenSnap.docs.map((d) => {
     const data = d.data()
-    return {
+    const cleanChild = {
       id: d.id,
       name: typeof data.name === 'string' ? data.name : 'Anak',
       age: typeof data.age === 'number' ? data.age : 7,
@@ -167,19 +208,41 @@ export async function pullUserCloudState(user: User): Promise<boolean> {
         ? data.completedPages.filter((p): p is string => typeof p === 'string')
         : [],
     }
+    cache.children.set(
+      d.id,
+      JSON.stringify({
+        name: cleanChild.name,
+        age: cleanChild.age,
+        iqraBook: cleanChild.iqraBook,
+        completedPages: cleanChild.completedPages,
+      })
+    )
+    return cleanChild
   })
 
   const cloudPrayerLogs: Record<string, Partial<Record<PrayerKey, boolean>>> = {}
   for (const d of prayerLogsSnap.docs) {
     const data = d.data()
     if (VALID_DATE_KEY_REGEX.test(d.id)) {
-      cloudPrayerLogs[d.id] = {
+      const fields = {
         subuh: Boolean(data.subuh),
         zohor: Boolean(data.zohor),
         asar: Boolean(data.asar),
         maghrib: Boolean(data.maghrib),
         isyak: Boolean(data.isyak),
       }
+      cloudPrayerLogs[d.id] = fields
+      cache.prayerLogs.set(d.id, JSON.stringify(fields))
+    }
+  }
+
+  const cloudChecklists: Record<string, string[]> = {}
+  for (const d of checklistsSnap.docs) {
+    const data = d.data()
+    if (VALID_DATE_KEY_REGEX.test(d.id) && Array.isArray(data.items)) {
+      const items = sanitizeChecklistItems(data.items)
+      cloudChecklists[d.id] = items
+      cache.ibadahChecklists.set(d.id, JSON.stringify(items))
     }
   }
 
@@ -199,6 +262,8 @@ export async function pullUserCloudState(user: User): Promise<boolean> {
         ? data.dedicationType
         : 'diri'
     const st = data.status === 'disalurkan' ? 'disalurkan' : 'dirancang'
+    const note = typeof data.note === 'string' ? data.note : ''
+    cache.wakaf.set(d.id, { status: st, note })
     return {
       id: d.id,
       category: cat,
@@ -211,12 +276,13 @@ export async function pullUserCloudState(user: User): Promise<boolean> {
       organization: typeof data.organization === 'string' ? data.organization : 'Yayasan Waqaf Malaysia',
       status: st,
       date: typeof data.date === 'string' ? data.date : '',
-      note: typeof data.note === 'string' && data.note ? data.note : undefined,
+      note: note || undefined,
     }
   })
 
   const cloudIqraRecords: IqraProgressRecord[] = iqraRecordsSnap.docs.map((d) => {
     const data = d.data()
+    cache.iqraRecordIds.add(d.id)
     const st =
       data.status === 'ulang' || data.status === 'lulus-ebta' ? data.status : 'lancar'
     return {
@@ -237,6 +303,14 @@ export async function pullUserCloudState(user: User): Promise<boolean> {
     .map((r) => r.book)
 
   const current = useQuranPulseStore.getState()
+
+  // Merge daily ibadah checklist logs (union per dateKey so offline progress is never lost)
+  const mergedChecklists: Record<string, string[]> = { ...current.ibadahChecklistLogs }
+  for (const [dateKey, items] of Object.entries(cloudChecklists)) {
+    const localItems = mergedChecklists[dateKey] || []
+    mergedChecklists[dateKey] = sanitizeChecklistItems([...localItems, ...items])
+  }
+
   useQuranPulseStore.setState({
     userName: typeof profile.displayName === 'string' ? profile.displayName : current.userName,
     prayerZone: typeof profile.prayerZone === 'string' ? profile.prayerZone : current.prayerZone,
@@ -264,10 +338,14 @@ export async function pullUserCloudState(user: User): Promise<boolean> {
     tadabburJournal: cloudJournal.length > 0 ? cloudJournal : current.tadabburJournal,
     childProfiles: cloudChildren.length > 0 ? cloudChildren : current.childProfiles,
     prayerLogs: { ...current.prayerLogs, ...cloudPrayerLogs },
+    ibadahChecklistLogs: mergedChecklists,
     wakafPledges: cloudWakaf.length > 0 ? cloudWakaf : current.wakafPledges,
     iqraProgressRecords: cloudIqraRecords.length > 0 ? cloudIqraRecords : current.iqraProgressRecords,
     iqraEbtaPassed: Array.from(new Set([...current.iqraEbtaPassed, ...cloudEbtaBooks])).sort((a, b) => a - b),
   })
+
+  // Record exact synced profile snapshot so subsequent unchanged syncs skip redundant writes
+  cache.profileJson = JSON.stringify(buildProfilePayload(uid, user.displayName || 'Pengguna'))
 
   return true
 }
@@ -276,45 +354,55 @@ export async function pushUserCloudState(user: User): Promise<void> {
   const uid = user.uid
   const userPath = `users/${uid}`
   const userRef = doc(db, 'users', uid)
+  const cache = getOrCreateCache(uid)
   const payload = buildProfilePayload(uid, user.displayName || 'Pengguna')
+  const payloadJson = JSON.stringify(payload)
 
-  let existsAlready = false
-  try {
-    const snap = await getDoc(userRef)
-    existsAlready = snap.exists()
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, userPath)
-  }
-
-  try {
+  // 1. Root profile doc — skip write if unchanged; avoid getDoc if we already know it exists
+  if (!cache.profileExists || cache.profileJson !== payloadJson) {
+    let existsAlready = cache.profileExists
     if (!existsAlready) {
-      await setDoc(userRef, {
-        ...payload,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      })
-    } else {
-      const { ownerId: _ignoredOwner, ...updatableFields } = payload
-      void _ignoredOwner
-      await updateDoc(userRef, {
-        ...updatableFields,
-        updatedAt: serverTimestamp(),
-      })
+      try {
+        const snap = await getDoc(userRef)
+        existsAlready = snap.exists()
+      } catch (error) {
+        handleFirestoreError(error, OperationType.GET, userPath)
+      }
     }
-  } catch (error) {
-    handleFirestoreError(error, existsAlready ? OperationType.UPDATE : OperationType.CREATE, userPath)
+
+    try {
+      if (!existsAlready) {
+        await setDoc(userRef, {
+          ...payload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      } else {
+        const { ownerId: _ignoredOwner, ...updatableFields } = payload
+        void _ignoredOwner
+        await updateDoc(userRef, {
+          ...updatableFields,
+          updatedAt: serverTimestamp(),
+        })
+      }
+      cache.profileExists = true
+      cache.profileJson = payloadJson
+    } catch (error) {
+      handleFirestoreError(error, existsAlready ? OperationType.UPDATE : OperationType.CREATE, userPath)
+    }
   }
 
   const state = useQuranPulseStore.getState()
 
-  // Sync latest 15 Tadabbur journal entries
+  // 2. Sync only new Tadabbur journal entries (skip IDs already synced in cache)
   for (const entry of state.tadabburJournal.slice(0, 15)) {
     const entryId = sanitizeId(entry.id)
-    const entryPath = `users/${uid}/journal/${entryId}`
-    const entryRef = doc(db, 'users', uid, 'journal', entryId)
+    if (cache.journalIds.has(entryId)) continue
     const note = (entry.note || '').trim().slice(0, 2000)
     if (!note) continue
 
+    const entryPath = `users/${uid}/journal/${entryId}`
+    const entryRef = doc(db, 'users', uid, 'journal', entryId)
     try {
       const snap = await getDoc(entryRef)
       if (!snap.exists()) {
@@ -327,36 +415,33 @@ export async function pushUserCloudState(user: User): Promise<void> {
           updatedAt: serverTimestamp(),
         })
       }
+      cache.journalIds.add(entryId)
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, entryPath)
     }
   }
 
-  // Sync up to 10 child profiles
+  // 3. Sync only changed child profiles (up to 10)
   for (const child of state.childProfiles.slice(0, 10)) {
     const childId = sanitizeId(child.id)
-    const childPath = `users/${uid}/children/${childId}`
-    const childRef = doc(db, 'users', uid, 'children', childId)
     const cleanName = (child.name || 'Anak').trim().slice(0, 60) || 'Anak'
     const cleanAge = Math.max(3, Math.min(18, Math.round(child.age || 7)))
     const cleanBook = Math.max(1, Math.min(6, Math.round(child.iqraBook || 1)))
     const cleanPages = child.completedPages
       .filter((p) => typeof p === 'string' && p.length > 0)
       .slice(0, 192)
+    const serialized = JSON.stringify({
+      name: cleanName,
+      age: cleanAge,
+      iqraBook: cleanBook,
+      completedPages: cleanPages,
+    })
+    if (cache.children.get(childId) === serialized) continue
 
+    const childPath = `users/${uid}/children/${childId}`
+    const childRef = doc(db, 'users', uid, 'children', childId)
     try {
-      const snap = await getDoc(childRef)
-      if (!snap.exists()) {
-        await setDoc(childRef, {
-          ownerId: uid,
-          name: cleanName,
-          age: cleanAge,
-          iqraBook: cleanBook,
-          completedPages: cleanPages,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        })
-      } else {
+      if (cache.children.has(childId)) {
         await updateDoc(childRef, {
           name: cleanName,
           age: cleanAge,
@@ -364,13 +449,35 @@ export async function pushUserCloudState(user: User): Promise<void> {
           completedPages: cleanPages,
           updatedAt: serverTimestamp(),
         })
+      } else {
+        const snap = await getDoc(childRef)
+        if (!snap.exists()) {
+          await setDoc(childRef, {
+            ownerId: uid,
+            name: cleanName,
+            age: cleanAge,
+            iqraBook: cleanBook,
+            completedPages: cleanPages,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          })
+        } else {
+          await updateDoc(childRef, {
+            name: cleanName,
+            age: cleanAge,
+            iqraBook: cleanBook,
+            completedPages: cleanPages,
+            updatedAt: serverTimestamp(),
+          })
+        }
       }
+      cache.children.set(childId, serialized)
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, childPath)
     }
   }
 
-  // Sync latest 7 days of prayer logs
+  // 4. Sync only changed prayer logs (latest 7 days)
   const dateKeys = Object.keys(state.prayerLogs)
     .filter((k) => VALID_DATE_KEY_REGEX.test(k))
     .sort()
@@ -378,8 +485,6 @@ export async function pushUserCloudState(user: User): Promise<void> {
 
   for (const dateKey of dateKeys) {
     const log = state.prayerLogs[dateKey] || {}
-    const logPath = `users/${uid}/prayerLogs/${dateKey}`
-    const logRef = doc(db, 'users', uid, 'prayerLogs', dateKey)
     const fields = {
       subuh: Boolean(log.subuh),
       zohor: Boolean(log.zohor),
@@ -387,31 +492,92 @@ export async function pushUserCloudState(user: User): Promise<void> {
       maghrib: Boolean(log.maghrib),
       isyak: Boolean(log.isyak),
     }
+    const serialized = JSON.stringify(fields)
+    if (cache.prayerLogs.get(dateKey) === serialized) continue
 
+    const logPath = `users/${uid}/prayerLogs/${dateKey}`
+    const logRef = doc(db, 'users', uid, 'prayerLogs', dateKey)
     try {
-      const snap = await getDoc(logRef)
-      if (!snap.exists()) {
-        await setDoc(logRef, {
-          ownerId: uid,
-          dateKey,
-          ...fields,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        })
-      } else {
+      if (cache.prayerLogs.has(dateKey)) {
         await updateDoc(logRef, {
           ...fields,
           updatedAt: serverTimestamp(),
         })
+      } else {
+        const snap = await getDoc(logRef)
+        if (!snap.exists()) {
+          await setDoc(logRef, {
+            ownerId: uid,
+            dateKey,
+            ...fields,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          })
+        } else {
+          await updateDoc(logRef, {
+            ...fields,
+            updatedAt: serverTimestamp(),
+          })
+        }
       }
+      cache.prayerLogs.set(dateKey, serialized)
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, logPath)
     }
   }
 
-  // Sync latest 25 Wakaf/Infak/Fidyah pledges
+  // 5. Sync only changed daily Senarai Semak Ibadah Harian logs (latest 7 days)
+  const checklistKeys = Object.keys(state.ibadahChecklistLogs)
+    .filter((k) => VALID_DATE_KEY_REGEX.test(k))
+    .sort()
+    .slice(-7)
+
+  for (const dateKey of checklistKeys) {
+    const items = sanitizeChecklistItems(state.ibadahChecklistLogs[dateKey] || [])
+    const serialized = JSON.stringify(items)
+    if (cache.ibadahChecklists.get(dateKey) === serialized) continue
+
+    const checklistPath = `users/${uid}/ibadahChecklists/${dateKey}`
+    const checklistRef = doc(db, 'users', uid, 'ibadahChecklists', dateKey)
+    try {
+      if (cache.ibadahChecklists.has(dateKey)) {
+        await updateDoc(checklistRef, {
+          items,
+          updatedAt: serverTimestamp(),
+        })
+      } else {
+        const snap = await getDoc(checklistRef)
+        if (!snap.exists()) {
+          await setDoc(checklistRef, {
+            ownerId: uid,
+            dateKey,
+            items,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          })
+        } else {
+          await updateDoc(checklistRef, {
+            items,
+            updatedAt: serverTimestamp(),
+          })
+        }
+      }
+      cache.ibadahChecklists.set(dateKey, serialized)
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, checklistPath)
+    }
+  }
+
+  // 6. Sync only new or updated Wakaf/Infak/Fidyah pledges (latest 25)
   for (const pledge of state.wakafPledges.slice(0, 25)) {
     const pledgeId = sanitizeId(pledge.id)
+    const cleanNote = (pledge.note || '').trim().slice(0, 300)
+    const cleanStatus = pledge.status === 'disalurkan' ? 'disalurkan' : 'dirancang'
+    const cached = cache.wakaf.get(pledgeId)
+    if (cached && (cached.status === 'disalurkan' || (cached.status === cleanStatus && cached.note === cleanNote))) {
+      continue
+    }
+
     const pledgePath = `users/${uid}/wakafPledges/${pledgeId}`
     const pledgeRef = doc(db, 'users', uid, 'wakafPledges', pledgeId)
     const cleanTitle = (pledge.title || 'Wakaf Al-Quran').trim().slice(0, 120) || 'Wakaf Al-Quran'
@@ -421,43 +587,52 @@ export async function pushUserCloudState(user: User): Promise<void> {
     const cleanAmount = Math.max(1, Math.min(1000000, Math.round((pledge.amountRm || 1) * 100) / 100))
     const cleanDedicatedTo = (pledge.dedicatedTo || '').trim().slice(0, 80)
     const cleanDate = (pledge.date || 'Hari Ini').trim().slice(0, 40) || 'Hari Ini'
-    const cleanNote = (pledge.note || '').trim().slice(0, 300)
-    const cleanStatus = pledge.status === 'disalurkan' ? 'disalurkan' : 'dirancang'
 
     try {
-      const snap = await getDoc(pledgeRef)
-      if (!snap.exists()) {
-        await setDoc(pledgeRef, {
-          ownerId: uid,
-          category: pledge.category,
-          packageId: cleanPackageId,
-          title: cleanTitle,
-          quantity: cleanQty,
-          amountRm: cleanAmount,
-          dedicationType: pledge.dedicationType,
-          dedicatedTo: cleanDedicatedTo,
-          organization: cleanOrg,
-          status: cleanStatus,
-          date: cleanDate,
-          note: cleanNote,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        })
-      } else if (snap.data()?.status !== 'disalurkan' && (snap.data()?.status !== cleanStatus || snap.data()?.note !== cleanNote)) {
+      if (cached) {
         await updateDoc(pledgeRef, {
           status: cleanStatus,
           note: cleanNote,
           updatedAt: serverTimestamp(),
         })
+      } else {
+        const snap = await getDoc(pledgeRef)
+        if (!snap.exists()) {
+          await setDoc(pledgeRef, {
+            ownerId: uid,
+            category: pledge.category,
+            packageId: cleanPackageId,
+            title: cleanTitle,
+            quantity: cleanQty,
+            amountRm: cleanAmount,
+            dedicationType: pledge.dedicationType,
+            dedicatedTo: cleanDedicatedTo,
+            organization: cleanOrg,
+            status: cleanStatus,
+            date: cleanDate,
+            note: cleanNote,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          })
+        } else if (snap.data()?.status !== 'disalurkan' && (snap.data()?.status !== cleanStatus || snap.data()?.note !== cleanNote)) {
+          await updateDoc(pledgeRef, {
+            status: cleanStatus,
+            note: cleanNote,
+            updatedAt: serverTimestamp(),
+          })
+        }
       }
+      cache.wakaf.set(pledgeId, { status: cleanStatus, note: cleanNote })
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, pledgePath)
     }
   }
 
-  // Sync latest 25 Iqra Kad Kemajuan records
+  // 7. Sync only new Iqra Kad Kemajuan records (latest 25)
   for (const rec of state.iqraProgressRecords.slice(0, 25)) {
     const recId = sanitizeId(rec.id)
+    if (cache.iqraRecordIds.has(recId)) continue
+
     const recPath = `users/${uid}/iqraRecords/${recId}`
     const recRef = doc(db, 'users', uid, 'iqraRecords', recId)
     const cleanProfileId = sanitizeId(rec.profileId || 'utama').slice(0, 64) || 'utama'
@@ -486,6 +661,7 @@ export async function pushUserCloudState(user: User): Promise<void> {
           updatedAt: serverTimestamp(),
         })
       }
+      cache.iqraRecordIds.add(recId)
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, recPath)
     }

@@ -42,19 +42,19 @@ export function KalendarView() {
         <motion.div
           className="rounded-xl p-5 mb-4 relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, rgba(74,74,166,0.2), rgba(74,74,166,0.08))',
-            border: '1px solid rgba(74,74,166,0.3)',
+            background: 'linear-gradient(135deg, var(--qp-accent-bg), var(--qp-accent-bg))',
+            border: '1px solid var(--qp-accent-border)',
           }}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
         >
-          <div className="text-xs font-medium mb-1" style={{ color: '#4a4aa6' }}>
+          <div className="text-xs font-medium mb-1" style={{ color: 'var(--qp-accent)' }}>
             Tarikh Hijri Hari Ini
           </div>
-          <div className="text-2xl font-bold" style={{ color: '#ffffff' }}>
+          <div className="text-2xl font-bold" style={{ color: 'var(--qp-ink)' }}>
             {hijriDate.day} {hijriDate.monthNameMs} {hijriDate.year}H
           </div>
-          <div className="text-xs mt-1" style={{ color: 'rgba(204,204,204,0.5)' }}>
+          <div className="text-xs mt-1" style={{ color: 'var(--qp-ink-secondary)' }}>
             {new Date().toLocaleDateString('ms-MY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </div>
         </motion.div>
@@ -64,23 +64,23 @@ export function KalendarView() {
       <div className="flex items-center justify-between mb-3">
         <button
           className="p-2 rounded-lg"
-          style={{ background: 'rgba(42,42,106,0.3)', color: '#4a4aa6' }}
+          style={{ background: 'var(--qp-surface)', color: 'var(--qp-accent)' }}
           onClick={() => setSelectedMonth(Math.max(0, selectedMonth - 1))}
           disabled={selectedMonth === 0}
         >
           <ChevronRight className="h-4 w-4 rotate-180" />
         </button>
         <div className="text-center">
-          <div className="text-sm font-semibold" style={{ color: '#ffffff' }}>
+          <div className="text-sm font-semibold" style={{ color: 'var(--qp-ink)' }}>
             {currentMonth?.hijriMonthNameMs || '...'}
           </div>
-          <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.4)' }}>
+          <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>
             {currentMonth?.hijriYear || ''}H
           </div>
         </div>
         <button
           className="p-2 rounded-lg"
-          style={{ background: 'rgba(42,42,106,0.3)', color: '#4a4aa6' }}
+          style={{ background: 'var(--qp-surface)', color: 'var(--qp-accent)' }}
           onClick={() => setSelectedMonth(Math.min(11, selectedMonth + 1))}
           disabled={selectedMonth === 11}
         >
@@ -89,11 +89,11 @@ export function KalendarView() {
       </div>
 
       {/* Calendar Grid */}
-      <div className="rounded-xl p-3" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.1)' }}>
+      <div className="rounded-xl p-3" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-accent-border)' }}>
         {/* Day headers */}
         <div className="grid grid-cols-7 gap-1 mb-2">
           {dayNames.map(day => (
-            <div key={day} className="text-center text-[10px] font-medium py-1" style={{ color: 'rgba(204,204,204,0.5)' }}>
+            <div key={day} className="text-center text-[10px] font-medium py-1" style={{ color: 'var(--qp-ink-secondary)' }}>
               {day}
             </div>
           ))}
@@ -102,7 +102,7 @@ export function KalendarView() {
         {/* Calendar days */}
         <div className="grid grid-cols-7 gap-1">
           {loading ? (
-            <div className="col-span-7 text-center py-8 text-xs" style={{ color: 'rgba(204,204,204,0.4)' }}>
+            <div className="col-span-7 text-center py-8 text-xs" style={{ color: 'var(--qp-ink-muted)' }}>
               Memuatkan kalendar...
             </div>
           ) : (
@@ -110,7 +110,6 @@ export function KalendarView() {
               const day = i + 1
               const isToday = hijriDate && day === hijriDate.day && selectedMonth === hijriDate.month - 1
               const isNotable = notableDays.some(d => d.day === day)
-              const notableDay = notableDays.find(d => d.day === day)
 
               return (
                 <div
@@ -118,24 +117,24 @@ export function KalendarView() {
                   className="flex flex-col items-center justify-center py-1.5 rounded-lg relative"
                   style={{
                     background: isToday
-                      ? 'rgba(74,74,166,0.3)'
+                      ? 'var(--qp-accent-bg)'
                       : isNotable
-                      ? 'rgba(212,175,55,0.1)'
+                      ? 'var(--qp-gold-bg)'
                       : 'transparent',
-                    border: isToday ? '1px solid rgba(74,74,166,0.5)' : isNotable ? '1px solid rgba(212,175,55,0.2)' : 'none',
+                    border: isToday ? '1px solid var(--qp-accent-bg)' : isNotable ? '1px solid var(--qp-gold-bg)' : 'none',
                   }}
                 >
                   <span
                     className="text-xs"
                     style={{
-                      color: isToday ? '#4a4aa6' : isNotable ? '#d4af37' : 'rgba(204,204,204,0.7)',
+                      color: isToday ? 'var(--qp-accent)' : isNotable ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
                       fontWeight: isToday || isNotable ? 700 : 400,
                     }}
                   >
                     {day}
                   </span>
                   {isNotable && (
-                    <div className="absolute -bottom-0.5 w-1 h-1 rounded-full" style={{ background: '#d4af37' }} />
+                    <div className="absolute -bottom-0.5 w-1 h-1 rounded-full" style={{ background: 'var(--qp-gold)' }} />
                   )}
                 </div>
               )
@@ -147,7 +146,7 @@ export function KalendarView() {
       {/* Notable Days */}
       {notableDays.length > 0 && (
         <div className="mt-4">
-          <div className="text-xs font-semibold mb-2" style={{ color: '#d4af37' }}>
+          <div className="text-xs font-semibold mb-2" style={{ color: 'var(--qp-gold)' }}>
             Hari-hari Penting
           </div>
           <div className="space-y-2">
@@ -156,18 +155,18 @@ export function KalendarView() {
                 key={day.day}
                 className="flex items-center gap-3 rounded-xl p-3"
                 style={{
-                  background: 'rgba(212,175,55,0.08)',
-                  border: '1px solid rgba(212,175,55,0.15)',
+                  background: 'var(--qp-gold-bg)',
+                  border: '1px solid var(--qp-gold-border)',
                 }}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
               >
-                <div className="h-8 w-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(212,175,55,0.15)' }}>
-                  <span className="text-xs font-bold" style={{ color: '#d4af37' }}>{day.day}</span>
+                <div className="h-8 w-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'var(--qp-gold-bg)' }}>
+                  <span className="text-xs font-bold" style={{ color: 'var(--qp-gold)' }}>{day.day}</span>
                 </div>
                 <div>
-                  <div className="text-xs font-medium" style={{ color: '#ffffff' }}>{day.nameMs}</div>
-                  <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.5)' }}>{day.name}</div>
+                  <div className="text-xs font-medium" style={{ color: 'var(--qp-ink)' }}>{day.nameMs}</div>
+                  <div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>{day.name}</div>
                 </div>
               </motion.div>
             ))}
@@ -176,29 +175,29 @@ export function KalendarView() {
       )}
 
       {/* ═══ Islamic Date Converter ═══ */}
-      <div className="mt-4 rounded-xl p-4" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.1)' }}>
+      <div className="mt-4 rounded-xl p-4" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-accent-border)' }}>
         <div className="flex items-center gap-1.5 mb-2">
-          <ArrowLeftRight className="h-3.5 w-3.5" style={{ color: '#d4af37' }} />
-          <span className="text-xs font-semibold" style={{ color: '#d4af37' }}>Penukar Tarikh Islam</span>
+          <ArrowLeftRight className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} />
+          <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>Penukar Tarikh Islam</span>
         </div>
         {hijriDate && (
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-lg p-2.5 text-center" style={{ background: 'rgba(74,74,166,0.1)', border: '1px solid rgba(74,74,166,0.15)' }}>
-              <div className="text-[9px]" style={{ color: 'rgba(204,204,204,0.4)' }}>Masihi</div>
-              <div className="text-xs font-semibold" style={{ color: '#ffffff' }}>{new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+            <div className="rounded-lg p-2.5 text-center" style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-accent-border)' }}>
+              <div className="text-[9px]" style={{ color: 'var(--qp-ink-muted)' }}>Masihi</div>
+              <div className="text-xs font-semibold" style={{ color: 'var(--qp-ink)' }}>{new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
             </div>
-            <div className="rounded-lg p-2.5 text-center" style={{ background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.15)' }}>
-              <div className="text-[9px]" style={{ color: 'rgba(204,204,204,0.4)' }}>Hijri</div>
-              <div className="text-xs font-semibold" style={{ color: '#d4af37' }}>{hijriDate.day} {hijriDate.monthNameMs} {hijriDate.year}H</div>
+            <div className="rounded-lg p-2.5 text-center" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
+              <div className="text-[9px]" style={{ color: 'var(--qp-ink-muted)' }}>Hijri</div>
+              <div className="text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>{hijriDate.day} {hijriDate.monthNameMs} {hijriDate.year}H</div>
             </div>
           </div>
         )}
-        <p className="text-[10px] mt-1.5 text-center" style={{ color: 'rgba(204,204,204,0.3)' }}>Penukaran anggaran. Rujuk takwim rasmi untuk ketepatan.</p>
+        <p className="text-[10px] mt-1.5 text-center" style={{ color: 'var(--qp-ink-muted)' }}>Penukaran anggaran. Rujuk takwim rasmi untuk ketepatan.</p>
       </div>
 
       {/* Month Quick Select */}
       <div className="mt-4">
-        <div className="text-xs font-semibold mb-2" style={{ color: 'rgba(204,204,204,0.6)' }}>
+        <div className="text-xs font-semibold mb-2" style={{ color: 'var(--qp-ink-secondary)' }}>
           Pilih Bulan
         </div>
         <div className="grid grid-cols-4 gap-1.5">
@@ -207,9 +206,9 @@ export function KalendarView() {
               key={i}
               className="py-2 rounded-lg text-xs"
               style={{
-                background: selectedMonth === i ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.3)',
-                color: selectedMonth === i ? '#4a4aa6' : 'rgba(204,204,204,0.5)',
-                border: `1px solid ${selectedMonth === i ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.06)'}`,
+                background: selectedMonth === i ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
+                color: selectedMonth === i ? 'var(--qp-accent)' : 'var(--qp-ink-secondary)',
+                border: `1px solid ${selectedMonth === i ? 'var(--qp-accent-bg)' : 'var(--qp-accent-bg)'}`,
                 fontWeight: selectedMonth === i ? 600 : 400,
               }}
               onClick={() => setSelectedMonth(i)}
@@ -223,9 +222,9 @@ export function KalendarView() {
                 key={i}
                 className="py-2 rounded-lg text-xs"
                 style={{
-                  background: selectedMonth === i ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.3)',
-                  color: selectedMonth === i ? '#4a4aa6' : 'rgba(204,204,204,0.5)',
-                  border: `1px solid ${selectedMonth === i ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.06)'}`,
+                  background: selectedMonth === i ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
+                  color: selectedMonth === i ? 'var(--qp-accent)' : 'var(--qp-ink-secondary)',
+                  border: `1px solid ${selectedMonth === i ? 'var(--qp-accent-bg)' : 'var(--qp-accent-bg)'}`,
                   fontWeight: selectedMonth === i ? 600 : 400,
                 }}
                 onClick={() => setSelectedMonth(i)}

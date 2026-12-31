@@ -3,11 +3,21 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import {
-  BookOpen, Bot, GraduationCap, CircleDot, Compass,
   Share2, Bookmark, Flame, Star, Volume2, Headphones,
-  Brain, Zap, Target, Shield, ExternalLink, Sparkles,
-  Check, MessageCircle, AudioLines, Languages, FileAudio, Search, HeartHandshake, ChevronRight, QrCode, Image as ImageIcon, Calendar, Cpu,
+  Zap, Shield, ExternalLink, Sparkles,
+  Check, MessageCircle, AudioLines, Languages, FileAudio, Search, ChevronRight, QrCode, Image as ImageIcon,
 } from 'lucide-react'
+import {
+  QpQuranIcon,
+  QpUstazAiIcon,
+  QpIqraIcon,
+  QpTasbihIcon,
+  QpQiblaIcon,
+  QpFahamiIcon,
+  QpWakafIcon,
+  QpCalendarIcon,
+  QpEdgeAiIcon,
+} from '@/components/quranpulse/icons/QuranPulseIcons'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { getDailyVerse, getIslamicGreeting } from '@/lib/quran-data'
 import { calculateKhatamPlan, KHATAM_PRESETS } from '@/lib/khatam-planner'
@@ -17,10 +27,16 @@ import { jakimService } from '@/lib/jakim-service'
 import { getMalaysiaSeasonalContext } from '@/lib/malaysia-seasonal'
 import { PrayerCountdownCard } from '@/components/quranpulse/PrayerCountdownCard'
 import { EditorialHikmahCard } from '@/components/quranpulse/EditorialHikmahCard'
+import { HomeMobileCockpit } from '@/components/quranpulse/HomeMobileCockpit'
 import { GeometricDivider } from '@/components/quranpulse/BrandMotifs'
 import { TngQrPaymentModal } from '@/components/quranpulse/TngQrPaymentModal'
 import { VersePosterModal } from '@/components/quranpulse/VersePosterModal'
 import { buildWakafIdempotencyKey } from '@/lib/api-contract'
+import {
+  BESPOKE_3D_ASSETS,
+  IBADAH_CHECKLIST_ITEMS,
+  summarizeIbadahChecklist,
+} from '@/lib/mobile-cockpit'
 import type { TngReceiptData } from '@/lib/tng-qr'
 
 const HOME_HADITHS = [
@@ -51,6 +67,8 @@ export function HomeTab() {
   const {
     streak, xp, level, lastReadSurah, lastReadAyah, lastReadSurahName,
     khatamPagesCount, khatamTargetDays, menstruationPause, masteredVocabCount,
+    tasbihCount, tasbihTarget, tasbihTotal, incrementTasbih,
+    ibadahChecklistLogs, toggleIbadahChecklist,
     bookmarkedIds, wakafPledges, addWakafPledge, setActiveTab, setIbadahView, setQuranInitialMode,
     askUstazAboutVerse, openUstazMode, addXp, markPageRead, setKhatamTargetDays, toggleBookmark,
   } = useQuranPulseStore(
@@ -65,6 +83,12 @@ export function HomeTab() {
       khatamTargetDays: s.khatamTargetDays,
       menstruationPause: s.menstruationPause,
       masteredVocabCount: s.masteredVocabIds.length,
+      tasbihCount: s.tasbihCount,
+      tasbihTarget: s.tasbihTarget,
+      tasbihTotal: s.tasbihTotal,
+      incrementTasbih: s.incrementTasbih,
+      ibadahChecklistLogs: s.ibadahChecklistLogs,
+      toggleIbadahChecklist: s.toggleIbadahChecklist,
       bookmarkedIds: s.bookmarkedIds,
       wakafPledges: s.wakafPledges,
       addWakafPledge: s.addWakafPledge,
@@ -159,6 +183,24 @@ export function HomeTab() {
     [khatamPagesCount, khatamTargetDays]
   )
   const wakafSummary = useMemo(() => summarizeWakafImpact(wakafPledges), [wakafPledges])
+  const todayKey = useMemo(() => (mounted ? new Date().toISOString().slice(0, 10) : ''), [mounted])
+  const todayChecklistIds = useMemo(
+    () => (todayKey ? ibadahChecklistLogs[todayKey] || [] : []),
+    [todayKey, ibadahChecklistLogs]
+  )
+  const checklistSummary = useMemo(
+    () => summarizeIbadahChecklist(todayChecklistIds),
+    [todayChecklistIds]
+  )
+  const handleToggleChecklistItem = (itemId: string) => {
+    if (!todayKey) return
+    const wasChecked = todayChecklistIds.includes(itemId)
+    toggleIbadahChecklist(todayKey, itemId)
+    if (!wasChecked) {
+      const meta = IBADAH_CHECKLIST_ITEMS.find((i) => i.id === itemId)
+      if (meta) addXp(meta.xp)
+    }
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => setMounted(true), 0)
@@ -246,7 +288,7 @@ export function HomeTab() {
 
   const quickActions = [
     {
-      icon: <BookOpen className="h-5 w-5" aria-hidden="true" />,
+      icon: <QpQuranIcon size={21} className="h-5 w-5" active />,
       label: 'Baca Quran',
       accentBg: 'var(--qp-accent-bg)',
       accentColor: 'var(--qp-accent)',
@@ -256,7 +298,7 @@ export function HomeTab() {
       },
     },
     {
-      icon: <Brain className="h-5 w-5" aria-hidden="true" />,
+      icon: <QpFahamiIcon size={21} className="h-5 w-5" />,
       label: 'Fahami Solat',
       accentBg: 'var(--qp-gold-bg)',
       accentColor: 'var(--qp-gold)',
@@ -266,21 +308,21 @@ export function HomeTab() {
       },
     },
     {
-      icon: <GraduationCap className="h-5 w-5" aria-hidden="true" />,
+      icon: <QpIqraIcon size={21} className="h-5 w-5" active />,
       label: 'Iqra Digital',
       accentBg: 'var(--qp-emerald-bg)',
       accentColor: 'var(--qp-emerald)',
       onClick: () => setActiveTab('iqra'),
     },
     {
-      icon: <Bot className="h-5 w-5" aria-hidden="true" />,
+      icon: <QpUstazAiIcon size={21} className="h-5 w-5" active />,
       label: 'Ustaz AI',
       accentBg: 'var(--qp-purple-bg)',
       accentColor: 'var(--qp-purple)',
       onClick: () => setActiveTab('ustaz-ai'),
     },
     {
-      icon: <CircleDot className="h-5 w-5" aria-hidden="true" />,
+      icon: <QpTasbihIcon size={21} className="h-5 w-5" />,
       label: 'Tasbih',
       accentBg: 'var(--qp-accent-bg)',
       accentColor: 'var(--qp-accent)',
@@ -290,7 +332,7 @@ export function HomeTab() {
       },
     },
     {
-      icon: <Compass className="h-5 w-5" aria-hidden="true" />,
+      icon: <QpQiblaIcon size={21} className="h-5 w-5" />,
       label: 'Kiblat',
       accentBg: 'var(--qp-gold-bg)',
       accentColor: 'var(--qp-gold)',
@@ -324,7 +366,72 @@ export function HomeTab() {
   const isDailyVerseSaved = dailyVerse ? bookmarkedIds.includes(dailyVerseBookmarkId) : false
 
   return (
-    <div className="qp-scroll flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 pb-8 pt-4 lg:pt-6 space-y-5">
+    <div className="flex flex-1 min-h-0 flex-col">
+      {/* MOBILE-FIRST ZERO-SCROLL 100dvh COCKPIT (< lg) */}
+      <HomeMobileCockpit
+        mounted={mounted}
+        lastReadSurah={lastReadSurah}
+        lastReadSurahName={lastReadSurahName}
+        lastReadAyah={lastReadAyah}
+        khatamPagesCount={khatamPagesCount}
+        khatamTargetDays={khatamTargetDays}
+        khatamPlan={khatamPlan}
+        tasbihCount={tasbihCount}
+        tasbihTarget={tasbihTarget}
+        tasbihTotal={tasbihTotal}
+        streak={streak}
+        xp={xp}
+        level={level}
+        menstruationPause={menstruationPause}
+        dayOfYear={dayOfYear}
+        dailyVerse={dailyVerse}
+        hadith={hadith}
+        challenge={challenge}
+        challengeClaimed={challengeClaimed}
+        seasonalCard={seasonalCard}
+        activityData={activityData}
+        isPlayingAudio={isPlayingAudio}
+        audioLoading={audioLoading}
+        audioError={audioError}
+        shareFeedback={shareFeedback}
+        onPlayDailyVerse={() => void handlePlayDailyVerse()}
+        onShareDailyVerse={() => void handleShareDailyVerse()}
+        onOpenDailyPoster={() => setShowDailyPosterModal(true)}
+        onOpenQuickTng={() => setShowQuickTngModal(true)}
+        onOpenQuran={(mode) => {
+          setQuranInitialMode(mode)
+          setActiveTab('quran')
+          addXp(5)
+        }}
+        onOpenIbadah={(view) => {
+          setIbadahView(view)
+          setActiveTab('ibadah')
+        }}
+        onOpenUstaz={(mode) => openUstazMode(mode)}
+        onAskUstaz={(prompt) => askUstazAboutVerse(prompt)}
+        onMarkNextKhatamPage={() => {
+          const nextPage = Math.min(604, khatamPagesCount + 1)
+          markPageRead(nextPage)
+          addXp(10)
+        }}
+        onSetKhatamTargetDays={(days) => setKhatamTargetDays(days)}
+        onClaimChallenge={() => {
+          if (!challengeClaimed) {
+            setChallengeClaimed(true)
+            addXp(challenge.xp)
+          }
+        }}
+        onApplyHikmahXp={() => addXp(20)}
+        onIncrementTasbih={() => {
+          incrementTasbih()
+          addXp(1)
+        }}
+        todayChecklistIds={todayChecklistIds}
+        onToggleChecklistItem={handleToggleChecklistItem}
+      />
+
+      {/* DESKTOP EXPANDED MULTI-COLUMN COCKPIT (>= lg) */}
+      <div className="hidden lg:block qp-scroll flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 pb-8 pt-4 lg:pt-6 space-y-5">
       {/* 1. Editorial Page Header (Primary H1 + Unboxed Metadata) */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -381,8 +488,15 @@ export function HomeTab() {
         >
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2">
-                <Target className="h-4 w-4" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
+              <div className="flex items-center gap-2.5">
+                <img
+                  src={BESPOKE_3D_ASSETS.khatamEmblem}
+                  alt=""
+                  width={40}
+                  height={40}
+                  referrerPolicy="no-referrer"
+                  className="h-10 w-10 shrink-0 object-contain drop-shadow-md"
+                />
                 <h2 className="text-sm font-bold" style={{ color: 'var(--qp-ink)' }}>
                   Perancang Khatam
                 </h2>
@@ -473,7 +587,7 @@ export function HomeTab() {
         >
           <div className="flex items-center justify-between gap-2 w-full">
             <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--qp-accent)' }}>
-              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <QpQuranIcon size={16} className="h-4 w-4 shrink-0" active />
               <span>Sambung Baca</span>
             </div>
             <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-ink-muted)' }} aria-hidden="true" />
@@ -499,7 +613,7 @@ export function HomeTab() {
         >
           <div className="flex items-center justify-between gap-2 w-full">
             <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>
-              <Brain className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <QpFahamiIcon size={16} className="h-4 w-4 shrink-0" />
               <span>Fahami Solat</span>
             </div>
             <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-ink-muted)' }} aria-hidden="true" />
@@ -530,7 +644,7 @@ export function HomeTab() {
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>
-                <HeartHandshake className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <QpWakafIcon size={16} className="h-4 w-4 shrink-0" />
                 <span>Wakaf &amp; Fidyah MY</span>
               </div>
               <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-ink-muted)' }} aria-hidden="true" />
@@ -577,7 +691,7 @@ export function HomeTab() {
         >
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--qp-emerald)' }}>
-              <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <QpCalendarIcon size={15} className="h-4 w-4 shrink-0" />
               <span>{seasonalCard.badge}</span>
             </div>
             <h2 className="text-sm sm:text-base font-bold leading-snug" style={{ color: 'var(--qp-ink)' }}>
@@ -673,7 +787,7 @@ export function HomeTab() {
                 border: '1px solid var(--qp-emerald-border)',
               }}
             >
-              <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+              <QpEdgeAiIcon size={15} className="h-4 w-4" />
               <span>Edge AI &amp; WebMCP</span>
             </button>
             <button
@@ -801,7 +915,7 @@ export function HomeTab() {
                 style={{ background: 'var(--qp-surface-elevated)', color: 'var(--qp-ink)' }}
                 onClick={() => setShowWordBreakdown(!showWordBreakdown)}
               >
-                <Brain className="h-4 w-4" aria-hidden="true" />
+                <QpFahamiIcon size={16} className="h-4 w-4" />
                 <span>{showWordBreakdown ? 'Tutup Kalimah' : 'Perkataan'}</span>
               </button>
 
@@ -920,6 +1034,61 @@ export function HomeTab() {
               </div>
             </div>
           </div>
+
+          <section aria-label="Senarai Semak Ibadah Harian" className="qp-card rounded-2xl p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>
+                Senarai Semak Ibadah Harian
+              </h2>
+              <span
+                className="text-xs font-bold tabular-nums"
+                style={{ color: checklistSummary.completed === checklistSummary.total ? 'var(--qp-emerald)' : 'var(--qp-gold)' }}
+              >
+                {checklistSummary.completed}/{checklistSummary.total} selesai
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              {IBADAH_CHECKLIST_ITEMS.map((item) => {
+                const checked = todayChecklistIds.includes(item.id)
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={checked}
+                    onClick={() => handleToggleChecklistItem(item.id)}
+                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-2 text-left transition-colors qp-touch"
+                    style={{
+                      background: checked ? 'var(--qp-emerald-bg)' : 'var(--qp-surface-elevated)',
+                      border: `1px solid ${checked ? 'var(--qp-emerald-border)' : 'var(--qp-border)'}`,
+                    }}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="h-4 w-4 rounded flex items-center justify-center shrink-0"
+                        style={{
+                          background: checked ? 'var(--qp-emerald)' : 'transparent',
+                          border: `1.5px solid ${checked ? 'var(--qp-emerald)' : 'var(--qp-border-strong)'}`,
+                          color: '#ffffff',
+                        }}
+                      >
+                        {checked && <Check className="h-3 w-3" aria-hidden="true" />}
+                      </span>
+                      <span
+                        className={`text-xs font-medium truncate ${checked ? 'line-through opacity-75' : ''}`}
+                        style={{ color: 'var(--qp-ink)' }}
+                      >
+                        {item.label}
+                      </span>
+                    </span>
+                    <span className="text-[10.5px] font-semibold tabular-nums shrink-0" style={{ color: checked ? 'var(--qp-emerald)' : 'var(--qp-gold)' }}>
+                      {checked ? '✓' : `+${item.xp} XP`}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
 
           <section aria-label="Aktiviti Mingguan" className="qp-card rounded-2xl p-4">
             <div className="flex items-center justify-between mb-3">
@@ -1048,6 +1217,7 @@ export function HomeTab() {
           <span>islam.gov.my</span>
         </a>
       </footer>
+      </div>
       <TngQrPaymentModal
         open={showQuickTngModal}
         request={quickTngRequest}

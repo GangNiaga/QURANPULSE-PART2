@@ -47,13 +47,13 @@ interface TngQrPaymentModalProps {
 
 const BURST_PARTICLES = [
   { angle: 0, dist: 54, color: '#10b981', size: 6 },
-  { angle: 45, dist: 62, color: '#e5c158', size: 7 },
+  { angle: 45, dist: 62, color: 'var(--qp-gold)', size: 7 },
   { angle: 90, dist: 52, color: '#34d399', size: 5 },
-  { angle: 135, dist: 60, color: '#e5c158', size: 6 },
+  { angle: 135, dist: 60, color: 'var(--qp-gold)', size: 6 },
   { angle: 180, dist: 54, color: '#10b981', size: 6 },
   { angle: 225, dist: 62, color: '#60a5fa', size: 6 },
   { angle: 270, dist: 52, color: '#34d399', size: 5 },
-  { angle: 315, dist: 60, color: '#e5c158', size: 7 },
+  { angle: 315, dist: 60, color: 'var(--qp-gold)', size: 7 },
 ] as const
 
 const EXPIRY_SECONDS = 300
@@ -670,7 +670,7 @@ export function TngQrPaymentModal({
                                     ? '#34d399'
                                     : state.phase === 'scanning'
                                       ? '#60a5fa'
-                                      : '#e5c158',
+                                      : 'var(--qp-gold)',
                               }}
                             />
                           ))}
@@ -820,7 +820,7 @@ export function TngQrPaymentModal({
                         aria-hidden="true"
                         className="absolute inset-2.5 rounded-full border-[3px] border-transparent"
                         style={{
-                          borderBottomColor: '#e5c158',
+                          borderBottomColor: 'var(--qp-gold)',
                           borderLeftColor: '#ED2E67',
                         }}
                         animate={reducedMotion ? undefined : { rotate: -360 }}
@@ -916,7 +916,7 @@ export function TngQrPaymentModal({
                             <motion.span
                               aria-hidden="true"
                               className="absolute inset-2 rounded-full border-2"
-                              style={{ borderColor: '#e5c158' }}
+                              style={{ borderColor: 'var(--qp-gold)' }}
                               initial={{ scale: 0.75, opacity: 0.65 }}
                               animate={{ scale: 1.5, opacity: 0 }}
                               transition={{ duration: 0.75, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}

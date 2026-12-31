@@ -5,8 +5,7 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Home, BookOpen, Bot, Moon, GraduationCap,
-  Sun, BookMarked, ShieldCheck, Download, Upload, X, Check,
+  Moon, Sun, BookMarked, ShieldCheck, Download, Upload, X, Check,
   Cloud, LogIn, LogOut, RefreshCw, Eye, Type, ExternalLink, SlidersHorizontal, Contrast,
 } from 'lucide-react'
 import { useQuranPulseStore, type ActiveTab, type AppTheme } from '@/stores/quranpulse-store'
@@ -15,6 +14,10 @@ import { PWAInstallButton, OfflineIndicator } from '@/components/quranpulse/PWAI
 import { FirebaseSyncProvider, useFirebaseAuth } from '@/components/quranpulse/FirebaseSyncProvider'
 import { WebMcpBridge } from '@/components/quranpulse/WebMcpBridge'
 import { QuranPulseEmblem } from '@/components/quranpulse/BrandMotifs'
+import { renderQpNavIcon } from '@/components/quranpulse/icons/QuranPulseIcons'
+import { BESPOKE_3D_ASSETS, isLockedMobileViewport } from '@/lib/mobile-cockpit'
+import { THEME_IDENTITIES } from '@/lib/theme-a11y'
+import { jakimService } from '@/lib/jakim-service'
 
 function TabLoadingSkeleton() {
   return (
@@ -50,16 +53,15 @@ interface TabConfig {
   key: ActiveTab
   label: string
   subtitle: string
-  icon: React.ReactNode
   isCenter?: boolean
 }
 
 const TABS: TabConfig[] = [
-  { key: 'home', label: 'Utama', subtitle: 'Ringkasan harian', icon: <Home className="h-5 w-5" aria-hidden="true" /> },
-  { key: 'quran', label: 'Quran', subtitle: 'Mushaf & Fahami', icon: <BookOpen className="h-5 w-5" aria-hidden="true" /> },
-  { key: 'ustaz-ai', label: 'Ustaz AI', subtitle: 'Soal & Tadabbur', icon: <Bot className="h-5 w-5" aria-hidden="true" />, isCenter: true },
-  { key: 'ibadah', label: 'Ibadah', subtitle: 'Solat & Amalan', icon: <Moon className="h-5 w-5" aria-hidden="true" /> },
-  { key: 'iqra', label: 'Iqra', subtitle: 'Belajar 1–6', icon: <GraduationCap className="h-5 w-5" aria-hidden="true" /> },
+  { key: 'home', label: 'Utama', subtitle: 'Ringkasan harian' },
+  { key: 'quran', label: 'Quran', subtitle: 'Mushaf & Fahami' },
+  { key: 'ustaz-ai', label: 'Ustaz AI', subtitle: 'Soal & Tadabbur', isCenter: true },
+  { key: 'ibadah', label: 'Ibadah', subtitle: 'Solat & Amalan' },
+  { key: 'iqra', label: 'Iqra', subtitle: 'Belajar 1–6' },
 ]
 
 const THEME_CYCLE: { id: AppTheme; label: string }[] = [
@@ -81,6 +83,9 @@ function AppShellInner() {
   // Atomic Zustand selectors prevent re-renders from unrelated state updates
   const activeTab = useQuranPulseStore((s) => s.activeTab)
   const setActiveTab = useQuranPulseStore((s) => s.setActiveTab)
+  const ibadahView = useQuranPulseStore((s) => s.ibadahView)
+  const setIbadahView = useQuranPulseStore((s) => s.setIbadahView)
+  const selectedZone = useQuranPulseStore((s) => s.selectedZone)
   const appTheme = useQuranPulseStore((s) => s.appTheme)
   const setAppTheme = useQuranPulseStore((s) => s.setAppTheme)
   const seniorMode = useQuranPulseStore((s) => s.seniorMode)
@@ -88,6 +93,7 @@ function AppShellInner() {
   const arabicFontSize = useQuranPulseStore((s) => s.arabicFontSize)
   const setArabicFontSize = useQuranPulseStore((s) => s.setArabicFontSize)
 
+  const [mounted, setMounted] = useState(false)
   const { user, authReady, syncing, syncError, lastSyncedAt, signIn, signOutUser, syncNow } = useFirebaseAuth()
   const [showPrivacyModal, setShowPrivacyModal] = useState(false)
   const [backupNotice, setBackupNotice] = useState<string | null>(null)
@@ -105,6 +111,8 @@ function AppShellInner() {
   // Rehydrate persisted localStorage state strictly after React hydration
   useEffect(() => {
     void useQuranPulseStore.persist.rehydrate()
+    const timer = setTimeout(() => setMounted(true), 0)
+    return () => clearTimeout(timer)
   }, [])
 
   // Sync theme & Senior Mode classes to <html> so Tailwind dark:* and root tokens always stay aligned
@@ -215,10 +223,10 @@ function AppShellInner() {
   const renderTab = () => {
     switch (activeTab) {
       case 'home': return <HomeTab />
-      case 'quran': return <div className="qp-legacy-scope flex flex-1 flex-col"><QuranTab /></div>
-      case 'ustaz-ai': return <div className="flex flex-1 flex-col min-h-0"><UstazAITab /></div>
-      case 'ibadah': return <div className="qp-legacy-scope flex flex-1 flex-col"><IbadahTab /></div>
-      case 'iqra': return <div className="qp-legacy-scope flex flex-1 flex-col"><IqraTab /></div>
+      case 'quran': return <div className="flex flex-1 flex-col min-h-0 overflow-hidden"><QuranTab /></div>
+      case 'ustaz-ai': return <div className="flex flex-1 flex-col min-h-0 overflow-hidden"><UstazAITab /></div>
+      case 'ibadah': return <div className="flex flex-1 flex-col min-h-0 overflow-hidden"><IbadahTab /></div>
+      case 'iqra': return <div className="flex flex-1 flex-col min-h-0"><IqraTab /></div>
       default: return <HomeTab />
     }
   }
@@ -232,6 +240,13 @@ function AppShellInner() {
           ? 'qp-theme-contrast'
           : 'qp-theme-dark'
   const currentThemeInfo = THEME_CYCLE.find((t) => t.id === appTheme) || THEME_CYCLE[0]
+  const lockedMobile = isLockedMobileViewport(activeTab, ibadahView)
+
+  const compactHijriLabel = (() => {
+    if (!mounted) return ''
+    const h = jakimService.gregorianToHijri(new Date())
+    return `${h.day} ${h.monthNameMs} ${h.year}H`
+  })()
 
   // Reset scroll to top on tab switch so mobile views always open at header
   useEffect(() => {
@@ -241,6 +256,9 @@ function AppShellInner() {
   }, [activeTab])
 
   const selectTab = (key: ActiveTab) => {
+    if (key === 'ibadah') {
+      setIbadahView('hub')
+    }
     setActiveTab(key)
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(3)
@@ -249,7 +267,7 @@ function AppShellInner() {
 
   return (
     <div
-      className={`${themeClass} min-h-[100dvh] w-full overflow-x-clip transition-colors duration-200`}
+      className={`${themeClass} ${lockedMobile ? 'h-[100dvh] overflow-hidden lg:h-auto lg:min-h-[100dvh] lg:overflow-visible' : 'min-h-[100dvh]'} w-full overflow-x-clip transition-colors duration-200`}
       style={{ background: 'var(--qp-canvas)', color: 'var(--qp-ink)' }}
     >
       {/* WCAG 2.4.1 Skip to Main Content Link */}
@@ -272,8 +290,8 @@ function AppShellInner() {
       <OfflineIndicator />
       <WebMcpBridge />
 
-      {/* Responsive Frame: Desktop Left Sidebar + Fluid Content | Mobile Single-Column + Bottom Nav */}
-      <div className="qp-shell-inner mx-auto flex min-h-[100dvh] w-full max-w-[1440px]">
+      {/* Responsive Frame: Desktop Left Sidebar + Fluid Content | Mobile 100dvh Zero-Scroll Cockpit + Bottom Nav */}
+      <div className={`qp-shell-inner mx-auto flex ${lockedMobile ? 'h-full lg:min-h-[100dvh]' : 'min-h-[100dvh]'} w-full max-w-[1440px]`}>
         {/* Desktop Sidebar Navigation (>= lg) */}
         <aside
           aria-label="Navigasi utama desktop"
@@ -320,7 +338,9 @@ function AppShellInner() {
                       border: isActive ? '1px solid var(--qp-border-strong)' : '1px solid transparent',
                     }}
                   >
-                    <span className="shrink-0">{tab.icon}</span>
+                    <span className="shrink-0">
+                      {renderQpNavIcon(tab.key, { size: 20, active: isActive, className: 'h-5 w-5' })}
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span
                         className="block text-sm font-semibold truncate"
@@ -432,56 +452,59 @@ function AppShellInner() {
         </aside>
 
         {/* Right / Main Workspace Column */}
-        <div className="relative flex flex-1 min-w-0 flex-col">
-          {/* Mobile / Tablet Compact 2-Zone Qaasid Top Bar (< lg) — non-sticky so fixed mobile chrome stays <= 9% */}
+        <div className={`relative flex flex-1 min-w-0 flex-col ${lockedMobile ? 'h-full min-h-0 overflow-hidden lg:h-auto lg:overflow-visible' : ''}`}>
+          {/* Mobile / Tablet Compact 1-Row Top Bar (~52px, non-sticky so fixed mobile chrome stays <= 8%) */}
           <header
-            className="flex lg:hidden items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5"
-            style={{ borderBottom: '1px solid var(--qp-border)' }}
+            className="flex lg:hidden items-center justify-between gap-2 px-3 py-1 shrink-0"
+            style={{ borderBottom: '1px solid var(--qp-border)', background: 'var(--qp-canvas)' }}
           >
-            {/* Left Zone: Bespoke Emblem + Brand Wordmark */}
+            {/* Left Zone: Bespoke Emblem + Brand Wordmark + Compact Hijri/Zone */}
             <button
               type="button"
               onClick={() => selectTab('home')}
-              className="inline-flex min-h-[44px] items-center gap-2 text-left shrink-0 qp-touch"
+              className="inline-flex min-h-[44px] items-center gap-2 text-left min-w-0 qp-touch"
               aria-label="Kembali ke laman Utama QuranPulse"
             >
-              <QuranPulseEmblem size={30} className="shrink-0" />
-              <span className="leading-none">
-                <span className="block font-display text-base font-bold tracking-tight" style={{ color: 'var(--qp-ink)' }}>
+              <QuranPulseEmblem size={26} className="shrink-0" />
+              <span className="min-w-0 leading-tight">
+                <span className="block font-display text-[15px] font-bold tracking-tight truncate" style={{ color: 'var(--qp-ink)' }}>
                   Quran<span style={{ color: 'var(--qp-gold)' }}>Pulse</span>
                 </span>
-                {user && (
-                  <span className="block text-[10px] font-semibold mt-0.5" style={{ color: 'var(--qp-emerald)' }}>
-                    {syncing ? 'Menyegerak...' : `${user.displayName?.split(' ')[0] || 'Akaun'} · Awan`}
-                  </span>
-                )}
+                <span className="block text-[10.5px] font-medium truncate" style={{ color: 'var(--qp-ink-muted)' }}>
+                  {user && syncing
+                    ? 'Menyegerak awan...'
+                    : compactHijriLabel
+                      ? `${compactHijriLabel} · ${selectedZone}`
+                      : `Zon ${selectedZone}`}
+                </span>
               </span>
             </button>
 
-            {/* Right Zone: Theme Cycle + Settings/Cloud Dialog + PWA Install */}
-            <div className="flex items-center gap-1.5">
+            {/* Right Zone: PWA Install + Compact 44px Theme Toggle + Settings Trigger */}
+            <div className="flex items-center gap-1 shrink-0">
               <PWAInstallButton />
               <button
                 type="button"
                 onClick={cycleTheme}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 qp-touch"
+                className="inline-flex min-h-[44px] min-w-[44px] sm:px-2.5 items-center justify-center gap-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 qp-touch"
                 style={{
                   background: 'var(--qp-gold-bg)',
                   color: 'var(--qp-gold)',
                   border: '1px solid var(--qp-gold-border)',
                 }}
                 aria-label={`Tukar tema paparan (kini ${currentThemeInfo.label})`}
+                title={`Tema: ${currentThemeInfo.label}`}
               >
                 {appTheme === 'dark' ? (
-                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Moon className="h-4 w-4" aria-hidden="true" />
                 ) : appTheme === 'sepia' ? (
-                  <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
+                  <BookMarked className="h-4 w-4" aria-hidden="true" />
                 ) : appTheme === 'contrast' ? (
-                  <Contrast className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Contrast className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Sun className="h-4 w-4" aria-hidden="true" />
                 )}
-                <span>{currentThemeInfo.label}</span>
+                <span className="hidden sm:inline">{currentThemeInfo.label}</span>
               </button>
               <button
                 type="button"
@@ -505,15 +528,21 @@ function AppShellInner() {
           </header>
 
           {/* Main Content Area */}
-          <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col w-full max-w-5xl mx-auto pb-24 lg:pb-8 focus:outline-none">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className={`flex flex-1 min-h-0 flex-col w-full max-w-5xl mx-auto ${
+              lockedMobile ? 'overflow-hidden pb-[60px] lg:overflow-visible lg:pb-8' : 'pb-20 lg:pb-8'
+            } focus:outline-none`}
+          >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeTab}
-                className="flex flex-1 flex-col"
-                initial={{ opacity: 0, y: 6 }}
+                className={`flex flex-1 min-h-0 flex-col ${lockedMobile ? 'overflow-hidden lg:overflow-visible' : ''}`}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -3 }}
+                transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
               >
                 {renderTab()}
               </motion.div>
@@ -526,7 +555,8 @@ function AppShellInner() {
       <AnimatePresence>
         {showPrivacyModal && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+            style={{ background: 'var(--qp-modal-backdrop)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -605,26 +635,59 @@ function AppShellInner() {
                     </button>
                   </div>
 
-                  {/* Theme Selector inside Settings Modal (accessible on mobile too) */}
+                  {/* Theme Selector inside Settings Modal — shows 3D Day/Night Medallion, Color Swatches + Typography Identity */}
                   <div className="pt-2.5 space-y-2" style={{ borderTop: '1px solid var(--qp-border)' }}>
-                    <span className="text-xs font-bold block">Tema Paparan (Gelap / Sepia / Terang / Kontras)</span>
-                    <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Pilih tema paparan dalam tetapan">
+                    <div className="flex items-center gap-2.5">
+                      <img
+                        src={BESPOKE_3D_ASSETS.themeMedallion}
+                        alt="Lambang Tema Siang dan Malam"
+                        data-testid="theme-3d-medallion"
+                        width={44}
+                        height={44}
+                        referrerPolicy="no-referrer"
+                        className="h-11 w-11 shrink-0 object-contain drop-shadow-md"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <span className="text-xs font-bold block">Tema Warna &amp; Fon Seragam</span>
+                        <span className="text-[10.5px] font-medium block truncate" style={{ color: 'var(--qp-accent)' }}>
+                          {THEME_IDENTITIES[appTheme].fontSummary}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Pilih tema paparan dalam tetapan">
                       {THEME_CYCLE.map((t) => {
                         const active = appTheme === t.id
+                        const identity = THEME_IDENTITIES[t.id]
                         return (
                           <button
                             key={t.id}
                             type="button"
                             aria-pressed={active}
                             onClick={() => selectTheme(t.id)}
-                            className="min-h-[44px] px-1.5 rounded-lg text-[11px] font-semibold qp-touch"
+                            className="min-h-[54px] px-2.5 py-2 rounded-xl text-left flex flex-col justify-between gap-1 qp-touch"
                             style={{
-                              background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
-                              color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
-                              border: `1px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+                              background: active ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
+                              color: 'var(--qp-ink)',
+                              border: `1.5px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
                             }}
                           >
-                            {t.label}
+                            <div className="flex items-center justify-between gap-1.5 w-full">
+                              <span className="text-xs font-bold truncate" style={{ color: active ? 'var(--qp-gold)' : 'var(--qp-ink)' }}>
+                                {identity.label}
+                              </span>
+                              <span className="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">
+                                {identity.swatches.map((hex, i) => (
+                                  <span
+                                    key={i}
+                                    className="h-3 w-3 rounded-full border"
+                                    style={{ background: hex, borderColor: 'var(--qp-border-strong)' }}
+                                  />
+                                ))}
+                              </span>
+                            </div>
+                            <span className="text-[10px] truncate w-full" style={{ color: 'var(--qp-ink-muted)' }}>
+                              {identity.fontSummary}
+                            </span>
                           </button>
                         )
                       })}
@@ -655,7 +718,7 @@ function AppShellInner() {
                             type="button"
                             aria-pressed={active}
                             onClick={() => setArabicFontSize(opt.id)}
-                            className="min-h-[44px] px-1.5 rounded-lg text-[11px] font-semibold qp-touch"
+                            className="min-h-[44px] px-1 rounded-lg text-[10px] leading-tight font-semibold qp-touch"
                             style={{
                               background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
                               color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
@@ -698,17 +761,29 @@ function AppShellInner() {
                     Janji Privasi QuranPulse (PDPA 2024 · 0 Iklan)
                   </p>
                   <p className="leading-relaxed" style={{ color: 'var(--qp-ink-secondary)' }}>
-                    100% bebas iklan, tiada penjejakan pihak ketiga, dan data anda dilindungi oleh peraturan keselamatan Firestore khusus untuk akaun anda sahaja.
+                    100% bebas iklan, tiada penjejakan pihak ketiga. QuranPulse ialah inisiatif bebas (bukan aplikasi rasmi JAKIM) dengan waktu solat e-Solat JAKIM &amp; rujukan Mazhab Syafie.
                   </p>
-                  <Link
-                    href="/privacy"
-                    onClick={() => setShowPrivacyModal(false)}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-bold underline"
-                    style={{ color: 'var(--qp-emerald)' }}
-                  >
-                    <span>Baca Polisi Privasi &amp; Ketelusan Penuh (/privacy)</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                    <Link
+                      href="/privacy"
+                      onClick={() => setShowPrivacyModal(false)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-bold underline"
+                      style={{ color: 'var(--qp-emerald)' }}
+                    >
+                      <span>Polisi Privasi (/privacy)</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                    <a
+                      href="https://www.islam.gov.my"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-bold underline"
+                      style={{ color: 'var(--qp-accent)' }}
+                    >
+                      <span>e-Solat JAKIM</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
                 </div>
 
               {/* Firebase Cloud Sync Section */}
@@ -875,7 +950,7 @@ function AppShellInner() {
                     style={{ background: 'var(--qp-terracotta)' }}
                   />
                 )}
-                {tab.icon}
+                {renderQpNavIcon(tab.key, { size: 21, active: isActive, className: 'h-[21px] w-[21px]' })}
                 <span className="text-[11px] font-semibold leading-tight whitespace-nowrap">
                   {tab.label}
                 </span>

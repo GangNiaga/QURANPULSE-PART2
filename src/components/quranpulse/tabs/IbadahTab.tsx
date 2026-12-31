@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { IbadahHeader } from './ibadah/IbadahHeader'
+import { IbadahHubView } from './ibadah/IbadahHubView'
 
 function SubViewSkeleton() {
   return (
@@ -31,9 +32,10 @@ export function IbadahTab() {
   const setActiveView = useQuranPulseStore((s) => s.setIbadahView)
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
       <IbadahHeader activeView={activeView} onViewChange={setActiveView} />
 
+      {activeView === 'hub' && <IbadahHubView onSelectTool={setActiveView} />}
       {activeView === 'prayer' && <PrayerTimesView />}
       {activeView === 'tahlil' && <TahlilView />}
       {activeView === 'musafir' && <MusafirView />}

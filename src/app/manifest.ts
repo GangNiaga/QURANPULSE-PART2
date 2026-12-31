@@ -10,10 +10,13 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#1a1a4a',
-    theme_color: '#1a1a4a',
+    display_override: ['standalone', 'minimal-ui'],
+    background_color: '#0a1f1d',
+    theme_color: '#0a1f1d',
     lang: 'ms-MY',
+    dir: 'ltr',
     orientation: 'portrait',
+    categories: ['education', 'lifestyle', 'books'],
     icons: [
       {
         src: '/icons/icon-192x192.png',

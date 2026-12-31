@@ -158,18 +158,18 @@ export const WAQAF_SIGNS = [
   { symbol: 'م', name: 'Waqaf Lazim', nameAr: 'وقف لازم', desc: 'Wajib berhenti — tidak boleh diteruskan', color: '#ef4444' },
   { symbol: 'لا', name: 'Laa Waqaf', nameAr: 'لا وقف', desc: 'Jangan berhenti — teruskan bacaan', color: '#ef4444' },
   { symbol: 'ج', name: 'Waqaf Jaiz', nameAr: 'وقف جائز', desc: 'Boleh berhenti atau terus — lebih baik berhenti', color: '#d4af37' },
-  { symbol: 'ز', name: 'Waqaf Jaiz (Terus)', nameAr: 'وقف جائز', desc: 'Boleh berhenti atau terus — lebih baik terus', color: '#4a4aa6' },
-  { symbol: 'صلى', name: 'Al-Washl Awlaa', nameAr: 'الصلب أولى', desc: 'Lebih baik teruskan bacaan', color: '#4a4aa6' },
+  { symbol: 'ز', name: 'Waqaf Jaiz (Terus)', nameAr: 'وقف جائز', desc: 'Boleh berhenti atau terus — lebih baik terus', color: 'var(--qp-accent)' },
+  { symbol: 'صلى', name: 'Al-Washl Awlaa', nameAr: 'الصلب أولى', desc: 'Lebih baik teruskan bacaan', color: 'var(--qp-accent)' },
   { symbol: 'قلى', name: 'Qila Waqaf', nameAr: 'قيلا وقف', desc: 'Dikatakan boleh berhenti', color: '#d4af37' },
-  { symbol: '⊃', name: 'Mu\'anaqah', nameAr: 'معانقة', desc: 'Berhenti di salah satu, bukan kedua-duanya', color: '#6a6ab6' },
-  { symbol: 'طين', name: 'Waqaf Tawil', nameAr: 'وقف طويل', desc: 'Berhenti panjang tanpa nafas baru', color: '#6a6ab6' },
+  { symbol: '⊃', name: 'Mu\'anaqah', nameAr: 'معانقة', desc: 'Berhenti di salah satu, bukan kedua-duanya', color: 'var(--qp-info)' },
+  { symbol: 'طين', name: 'Waqaf Tawil', nameAr: 'وقف طويل', desc: 'Berhenti panjang tanpa nafas baru', color: 'var(--qp-info)' },
 ]
 
 export const AL_QAMARIYYAH = {
   name: 'Al-Qamariyyah',
   nameAr: 'القمرية',
   desc: 'Alif Lam dibaca jelas — 14 huruf bulan',
-  color: '#6a6ab6',
+  color: 'var(--qp-info)',
   letters: ['ا', 'ب', 'ج', 'ح', 'خ', 'ع', 'غ', 'ف', 'ق', 'ك', 'م', 'ه', 'و', 'ي'],
   example: 'اَلْكِتَابُ (al-kitaabu)',
 }
@@ -204,7 +204,7 @@ export const IDGHAM_DETAIL = {
     desc: 'Masuk tanpa dengung',
     letters: ['ل', 'ر'],
     mnemonic: 'ل، ر',
-    color: '#4a4aa6',
+    color: 'var(--qp-accent)',
     examples: [
       { from: 'مِن لَّدُنْهُ', result: 'mil-ladunhu', desc: 'Nun + Lam → masuk tanpa dengung' },
       { from: 'مِن رَّبٍّ', result: 'mir-rabbin', desc: 'Nun + Ra → masuk tanpa dengung' },
@@ -258,7 +258,7 @@ export const MAD_DETAIL = [
   { id: 'mad-wajib', name: 'Mad Wajib Muttashil', nameAr: 'مد واجب متصل', length: '4-5 harakat', condition: 'Mad + Hamzah dalam 1 perkataan', example: 'السَّمَاءِ', color: '#ef4444', book: 5 },
   { id: 'mad-jaiz', name: 'Mad Jaiz Munfashil', nameAr: 'مد جائز منفصل', length: '2-4 harakat', condition: 'Mad + Hamzah dalam 2 perkataan', example: 'يَا أَيُّهَا', color: '#f97316', book: 5 },
   { id: 'mad-aridh', name: 'Mad \'Aridh Lil Sukun', nameAr: 'مد عارض للسكون', length: '2-4 harakat', condition: 'Mad sebelum sukun di akhir (waqaf)', example: 'الْعَالَمِينَ', color: '#d4af37', book: 5 },
-  { id: 'mad-lin', name: 'Mad Lin', nameAr: 'مد لين', length: '2-4 harakat', condition: 'Waw/Ya sukun selepas fathah di akhir (waqaf)', example: 'الصَّيْفِ', color: '#6a6ab6', book: 5 },
+  { id: 'mad-lin', name: 'Mad Lin', nameAr: 'مد لين', length: '2-4 harakat', condition: 'Waw/Ya sukun selepas fathah di akhir (waqaf)', example: 'الصَّيْفِ', color: 'var(--qp-info)', book: 5 },
   { id: 'mad-lazim', name: 'Mad Lazim', nameAr: 'مد لازم', length: '6 harakat', condition: 'Mad + sukun berat dalam 1 perkataan', example: 'الضَّالِّينَ', color: '#8b5cf6', book: 6 },
 ]
 
@@ -338,10 +338,10 @@ export const QURAN_VERSES_PER_BOOK: Record<number, QuranVerse[]> = {
     { verse: 'يَا أَيُّهَا ٱلَّذِينَ ءَامَنُوا', translation: 'Wahai orang-orang yang beriman', surah: 'Al-Baqarah 2:104', tajwidHighlight: [
       { from: 0, to: 2, rule: 'mad', color: '#3b82f6' },
       { from: 3, to: 8, rule: 'mad', color: '#3b82f6' },
-      { from: 10, to: 17, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 10, to: 17, rule: 'qamariyyah', color: 'var(--qp-info)' },
     ] },
     { verse: 'ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ', translation: 'Itulah kitab tidak ada keraguan di dalamnya, petunjuk bagi orang yang bertaqwa', surah: 'Al-Baqarah 2:2', tajwidHighlight: [
-      { from: 5, to: 13, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 5, to: 13, rule: 'qamariyyah', color: 'var(--qp-info)' },
       { from: 15, to: 20, rule: 'mad', color: '#3b82f6' },
     ] },
   ],
@@ -354,7 +354,7 @@ export const QURAN_VERSES_PER_BOOK: Record<number, QuranVerse[]> = {
       { from: 0, to: 4, rule: 'mad', color: '#3b82f6' },
       { from: 6, to: 9, rule: 'syamsiyyah', color: '#d4af37' },
       { from: 10, to: 14, rule: 'mad', color: '#3b82f6' },
-      { from: 16, to: 22, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 16, to: 22, rule: 'qamariyyah', color: 'var(--qp-info)' },
     ] },
     { verse: 'قُلْ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ', translation: 'Katakanlah: Dialah Allah Yang Maha Esa, Allah tempat bergantung', surah: 'Al-Ikhlas 112:1-2', tajwidHighlight: [
       { from: 0, to: 2, rule: 'qalqalah', color: '#ef4444' },
@@ -373,7 +373,7 @@ export const QURAN_VERSES_PER_BOOK: Record<number, QuranVerse[]> = {
     ] },
     { verse: 'سُبْحَـٰنَ رَبِّكَ رَبِّ ٱلْعِزَّةِ عَمَّا يَصِفُونَ', translation: 'Maha Suci Tuhanmu Tuhan Kemuliaan dari apa yang mereka sifatkan', surah: 'As-Saffat 37:180', tajwidHighlight: [
       { from: 0, to: 6, rule: 'mad', color: '#3b82f6' },
-      { from: 14, to: 20, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 14, to: 20, rule: 'qamariyyah', color: 'var(--qp-info)' },
     ] },
   ],
   4: [
@@ -388,11 +388,11 @@ export const QURAN_VERSES_PER_BOOK: Record<number, QuranVerse[]> = {
     ] },
     { verse: 'إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا', translation: 'Sesungguhnya bersama kesulitan ada kemudahan', surah: 'Al-Insyirah 94:6', tajwidHighlight: [
       { from: 0, to: 3, rule: 'tasydid', color: '#d4af37' },
-      { from: 11, to: 15, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 11, to: 15, rule: 'qamariyyah', color: 'var(--qp-info)' },
     ] },
     { verse: 'فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا', translation: 'Maka sesungguhnya bersama kesulitan ada kemudahan', surah: 'Al-Insyirah 94:5', tajwidHighlight: [
       { from: 2, to: 5, rule: 'tasydid', color: '#d4af37' },
-      { from: 10, to: 14, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 10, to: 14, rule: 'qamariyyah', color: 'var(--qp-info)' },
     ] },
     { verse: 'أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ', translation: 'Bukankah Kami telah melapangkan dadamu?', surah: 'Al-Insyirah 94:1', tajwidHighlight: [
       { from: 0, to: 3, rule: 'qalqalah', color: '#ef4444' },
@@ -417,20 +417,20 @@ export const QURAN_VERSES_PER_BOOK: Record<number, QuranVerse[]> = {
     { verse: 'ٱلرَّحْمَـٰنُ عَلَّمَ ٱلْقُرْءَانَ', translation: 'Yang Maha Pemurah, Yang mengajarkan Al-Quran', surah: 'Ar-Rahman 55:1-2', tajwidHighlight: [
       { from: 0, to: 3, rule: 'syamsiyyah', color: '#d4af37' },
       { from: 5, to: 11, rule: 'mad', color: '#3b82f6' },
-      { from: 15, to: 21, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 15, to: 21, rule: 'qamariyyah', color: 'var(--qp-info)' },
     ] },
     { verse: 'خَلَقَ ٱلْإِنسَـٰنَ عَلَّمَهُ ٱلْبَيَانَ', translation: 'Dia menciptakan manusia, mengajarnya pandai berbicara', surah: 'Ar-Rahman 55:3-4', tajwidHighlight: [
-      { from: 6, to: 13, rule: 'qamariyyah', color: '#6a6ab6' },
-      { from: 17, to: 22, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 6, to: 13, rule: 'qamariyyah', color: 'var(--qp-info)' },
+      { from: 17, to: 22, rule: 'qamariyyah', color: 'var(--qp-info)' },
     ] },
     { verse: 'لَهُۥ مَا فِى ٱلسَّمَـٰوَٰتِ وَمَا فِى ٱلْأَرْضِ', translation: 'Milik-Nya apa yang di langit dan apa yang di bumi', surah: 'Ar-Rahman 55:5', tajwidHighlight: [
-      { from: 7, to: 10, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 7, to: 10, rule: 'qamariyyah', color: 'var(--qp-info)' },
       { from: 10, to: 18, rule: 'mad', color: '#3b82f6' },
     ] },
     { verse: 'يَسْـَٔلُهُۥ مَن فِى ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضِ كُلَّ يَوْمٍ هُوَ فِى شَأْنٍ', translation: 'Semua yang di langit dan di bumi memohon kepada-Nya, setiap hari Dia dalam urusan', surah: 'Ar-Rahman 55:29', tajwidHighlight: [
       { from: 9, to: 12, rule: 'syamsiyyah', color: '#d4af37' },
       { from: 13, to: 20, rule: 'mad', color: '#3b82f6' },
-      { from: 22, to: 27, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 22, to: 27, rule: 'qamariyyah', color: 'var(--qp-info)' },
     ] },
   ],
   6: [
@@ -447,15 +447,15 @@ export const QURAN_VERSES_PER_BOOK: Record<number, QuranVerse[]> = {
     ] },
     { verse: 'مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ', translation: 'Dari kejahatan bisikan syaitan yang bersembunyi', surah: 'An-Nas 114:4', tajwidHighlight: [
       { from: 2, to: 5, rule: 'tasydid', color: '#d4af37' },
-      { from: 7, to: 11, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 7, to: 11, rule: 'qamariyyah', color: 'var(--qp-info)' },
       { from: 14, to: 18, rule: 'tasydid', color: '#d4af37' },
     ] },
     { verse: 'ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ', translation: 'Yang membisikkan ke dalam dada manusia', surah: 'An-Nas 114:5', tajwidHighlight: [
-      { from: 0, to: 4, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 0, to: 4, rule: 'qamariyyah', color: 'var(--qp-info)' },
       { from: 14, to: 18, rule: 'syamsiyyah', color: '#d4af37' },
     ] },
     { verse: 'مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ', translation: 'Dari jin dan manusia', surah: 'An-Nas 114:6', tajwidHighlight: [
-      { from: 3, to: 8, rule: 'qamariyyah', color: '#6a6ab6' },
+      { from: 3, to: 8, rule: 'qamariyyah', color: 'var(--qp-info)' },
       { from: 8, to: 11, rule: 'tasydid', color: '#d4af37' },
       { from: 14, to: 18, rule: 'syamsiyyah', color: '#d4af37' },
     ] },

@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react'
 import { onAuthStateChanged, type User } from 'firebase/auth'
 import { auth, signInWithGoogle, logOut } from '@/lib/firebase'
-import { buildProfilePayload, pullUserCloudState, pushUserCloudState } from '@/lib/firebase-sync'
+import { buildProfilePayload, clearSyncCache, pullUserCloudState, pushUserCloudState } from '@/lib/firebase-sync'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 
 interface FirebaseAuthContextValue {
@@ -48,17 +48,17 @@ class FirebaseErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center p-6" style={{ background: '#0d0d2e', color: '#ffffff' }}>
-          <div className="max-w-md rounded-2xl p-5 text-center space-y-3" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(212,175,55,0.3)' }}>
-            <h2 className="text-base font-bold" style={{ color: '#d4af37' }}>Ralat Segerak Awan</h2>
-            <p className="text-xs" style={{ color: 'rgba(204,204,204,0.75)' }}>
+        <div className="min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--qp-canvas)', color: 'var(--qp-ink)' }}>
+          <div className="max-w-md rounded-2xl p-5 text-center space-y-3" style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-gold-border)' }}>
+            <h2 className="text-base font-bold" style={{ color: 'var(--qp-gold)' }}>Ralat Segerak Awan</h2>
+            <p className="text-xs" style={{ color: 'var(--qp-ink-secondary)' }}>
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={() => this.setState({ hasError: false, message: '' })}
               className="px-4 py-2 rounded-xl text-xs font-semibold"
-              style={{ background: '#d4af37', color: '#0d0d2e' }}
+              style={{ background: 'var(--qp-gold)', color: 'var(--qp-canvas)' }}
             >
               Cuba Semula
             </button>
@@ -85,6 +85,9 @@ function computeSyncFingerprint(uid: string): string {
     j: s.tadabburJournal.slice(0, 15).map((e) => e.id),
     c: s.childProfiles.slice(0, 10).map((c) => `${c.id}:${c.iqraBook}:${c.completedPages.length}`),
     l: Object.entries(s.prayerLogs)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-7),
+    cl: Object.entries(s.ibadahChecklistLogs)
       .sort(([a], [b]) => a.localeCompare(b))
       .slice(-7),
     w: s.wakafPledges.slice(0, 25).map((w) => `${w.id}:${w.status}`),
@@ -130,6 +133,7 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
 
       if (!nextUser) {
         lastFingerprintRef.current = ''
+        clearSyncCache()
         return
       }
 
