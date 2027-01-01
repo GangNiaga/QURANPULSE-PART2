@@ -10,6 +10,8 @@ import {
 } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { SURAH_LIST, getSurahVerses, getSurahName } from '@/lib/quran-data'
+import { jakimService } from '@/lib/jakim-service'
+import { getCachedSurah, saveCachedSurah } from '@/lib/offline-quran-db'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 
 // Sub-components and hooks
@@ -97,6 +99,9 @@ export function QuranTab() {
     useShallow((s) => ({
       quranInitialMode: s.quranInitialMode,
       setQuranInitialMode: s.setQuranInitialMode,
+      quranJumpTarget: s.quranJumpTarget,
+      clearQuranJumpTarget: s.clearQuranJumpTarget,
+      setQuranReaderOpen: s.setQuranReaderOpen,
       setLastRead: s.setLastRead,
       addXp: s.addXp,
       updateHafazanVerse: s.updateHafazanVerse,
@@ -114,8 +119,29 @@ export function QuranTab() {
       lastReadAyah: s.lastReadAyah,
     }))
   )
-  const { quranInitialMode, setQuranInitialMode } = store
+  const { quranInitialMode, setQuranInitialMode, quranJumpTarget, clearQuranJumpTarget, setQuranReaderOpen } = store
   const [pendingScrollAyah, setPendingScrollAyah] = useState<number | null>(null)
+
+  // Keep GlobalQuranMiniPlayer aware of whether the full Surah Reader is currently mounted & visible
+  useEffect(() => {
+    setQuranReaderOpen(view === 'reader' && readingMode === 'surah')
+    return () => setQuranReaderOpen(false)
+  }, [view, readingMode, setQuranReaderOpen])
+
+  // Sync direct cross-tab jumps from GlobalQuranMiniPlayer or Home cards
+  useEffect(() => {
+    if (!quranJumpTarget) return
+    const timer = setTimeout(() => {
+      setSelectedSurah(quranJumpTarget.surahId)
+      setReadingMode('surah')
+      setView('reader')
+      setReciteResult(null)
+      setReciteVerseIdx(0)
+      setPendingScrollAyah(quranJumpTarget.ayahNumber > 1 ? quranJumpTarget.ayahNumber : null)
+      clearQuranJumpTarget()
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [quranJumpTarget, clearQuranJumpTarget])
 
   // Sync direct sub-mode jumps from Home / Iqra / Ibadah
   useEffect(() => {
@@ -166,6 +192,11 @@ export function QuranTab() {
         }))
         setApiVerses(mapped)
         setVerseCache(prev => ({ ...prev, [surahId]: mapped }))
+        void saveCachedSurah({
+          surahId,
+          verses: mapped,
+          savedAt: Date.now(),
+        })
       } else {
         setVerseError(true)
       }
@@ -179,16 +210,6 @@ export function QuranTab() {
   useEffect(() => {
     let cancelled = false
     const syncVerses = async () => {
-      if (localVerses.length > 0) {
-        if (!cancelled) {
-          setApiVerses([])
-          setIsLoadingVerses(false)
-        }
-        if (!verseCache[selectedSurah]) {
-          await fetchSurahFromApi(selectedSurah)
-        }
-        return
-      }
       if (verseCache[selectedSurah]) {
         if (!cancelled) {
           setApiVerses(verseCache[selectedSurah])
@@ -196,6 +217,25 @@ export function QuranTab() {
         }
         return
       }
+
+      // Check IndexedDB offline cache before hitting network
+      const offlineRecord = await getCachedSurah(selectedSurah)
+      if (!cancelled && offlineRecord && offlineRecord.verses.length > 0) {
+        setApiVerses(offlineRecord.verses)
+        setVerseCache(prev => ({ ...prev, [selectedSurah]: offlineRecord.verses }))
+        setIsLoadingVerses(false)
+        return
+      }
+
+      if (localVerses.length > 0) {
+        if (!cancelled) {
+          setApiVerses([])
+          setIsLoadingVerses(false)
+        }
+        await fetchSurahFromApi(selectedSurah)
+        return
+      }
+
       await fetchSurahFromApi(selectedSurah)
     }
     void syncVerses()
@@ -240,10 +280,10 @@ export function QuranTab() {
   }, [view, pendingScrollAyah, isLoadingVerses, verses.length])
 
   const goBack = useCallback(() => {
-    audio.resetAudio()
+    // Keep persistent Quran audio alive so GlobalQuranMiniPlayer takes over seamlessly
     setView('list')
     setReciteResult(null)
-  }, [audio])
+  }, [])
 
   const navigateSurah = useCallback((direction: -1 | 1) => {
     const next = selectedSurah + direction
@@ -271,22 +311,11 @@ export function QuranTab() {
     return () => clearTimeout(timer)
   }, [pagesReadToday, dailyGoal])
 
-  // ─── Hijri Date Calculation (client-only) ───────────────────
+  // ─── Hijri Date Calculation (unified with AppShell via jakimService) ──
   useEffect(() => {
     const timer = setTimeout(() => {
-      const now = new Date()
-      const jd = Math.floor((now.getTime() / 86400000) + 2440587.5)
-      const l = jd - 1948440 + 10632
-      const n = Math.floor((l - 1) / 10631)
-      const lPrime = l - 10631 * n + 354
-      const j = Math.floor((10985 - lPrime) / 5316) * Math.floor((50 * lPrime) / 17719) + Math.floor(lPrime / 5670) * Math.floor((43 * lPrime) / 15238)
-      const lDPrime = lPrime - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29
-      const m = Math.floor((24 * lDPrime) / 709)
-      const d = lDPrime - Math.floor((709 * m) / 24)
-      const y = 30 * n + j - 30
-      const hijriMonths = ['Muharram', 'Safar', 'Rabi\'ul Awal', 'Rabi\'ul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', 'Syaban', 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah']
-      const monthName = hijriMonths[m - 1] || ''
-      setHijriDate(`${d} ${monthName} ${y}H`)
+      const h = jakimService.gregorianToHijri(new Date())
+      setHijriDate(`${h.day} ${h.monthNameMs} ${h.year}H`)
     }, 0)
     return () => clearTimeout(timer)
   }, [])
@@ -570,7 +599,7 @@ export function QuranTab() {
             </div>
             {currentVerse && (
               <>
-                <p className="text-2xl font-arabic leading-[2.5]" style={{ color: hafazanHidden.has(hafazanRevealLevel) ? 'var(--qp-ink-muted)' : '#ffffff', direction: 'rtl' }}>
+                <p className="text-2xl font-arabic leading-[2.5]" style={{ color: hafazanHidden.has(hafazanRevealLevel) ? 'var(--qp-ink-muted)' : 'var(--qp-ink)', direction: 'rtl' }}>
                   {currentVerse.arabic}
                 </p>
                 {hafazanHidden.has(hafazanRevealLevel) && (
@@ -898,7 +927,7 @@ export function QuranTab() {
                       borderBottom: reciteResult.matchedWords[i]
                         ? '2px solid var(--qp-emerald)'
                         : '2px solid var(--qp-rose)',
-                      color: reciteResult.matchedWords[i] ? '#ffffff' : 'var(--qp-ink-secondary)',
+                      color: reciteResult.matchedWords[i] ? 'var(--qp-ink)' : 'var(--qp-ink-secondary)',
                     }}
                   >
                     {word}
@@ -1042,7 +1071,7 @@ export function QuranTab() {
         onQuickJump={(surahId, ayahNumber) => openSurah(surahId, ayahNumber || 1)}
       />
 
-      <div className="qp-scroll flex-1 min-h-0 overflow-y-auto pb-4">
+      <div ref={readerScrollRef} className="qp-scroll flex-1 min-h-0 overflow-y-auto pb-4">
         {readingMode === 'surah' && view === 'list' && (
           <>
             <QuranSearchResults
@@ -1080,7 +1109,11 @@ export function QuranTab() {
             setShowWordByWord={setShowWordByWord}
             selectedWord={selectedWord}
             setSelectedWord={setSelectedWord}
+            audioActive={audio.audioActive}
+            audioSurahId={audio.audioSurahId}
+            audioAyahNumber={audio.audioAyahNumber}
             isPlaying={audio.isPlaying}
+            isPlayingCurrentSurah={audio.isPlayingCurrentSurah}
             currentPlayingAyah={audio.currentPlayingAyah}
             isAudioLoading={audio.isAudioLoading}
             audioError={audio.audioError}
@@ -1089,12 +1122,17 @@ export function QuranTab() {
             togglePlay={audio.togglePlay}
             prevAyah={audio.prevAyah}
             nextAyah={audio.nextAyah}
+            stopAudio={audio.stopAudio}
+            seekTo={audio.seekTo}
             reciter={audio.reciter}
             setReciter={audio.setReciter}
             playbackSpeed={audio.playbackSpeed}
             setPlaybackSpeed={audio.setPlaybackSpeed}
             repeatMode={audio.repeatMode}
             setRepeatMode={audio.setRepeatMode}
+            sleepTimerMinutes={audio.sleepTimerMinutes}
+            sleepRemainingSec={audio.sleepRemainingSec}
+            setSleepTimerMinutes={audio.setSleepTimerMinutes}
             showAudioSettings={audio.showAudioSettings}
             setShowAudioSettings={audio.setShowAudioSettings}
             isVoiceFollowing={audio.isVoiceFollowing}
@@ -1105,6 +1143,9 @@ export function QuranTab() {
             goBack={goBack}
             navigateSurah={navigateSurah}
             ayahRefs={ayahRefs}
+            onRegisterAyahRef={(verseNumber, el) => {
+              ayahRefs.current[verseNumber] = el
+            }}
             readerScrollRef={readerScrollRef}
             hijriDate={hijriDate}
             readingHistory={readingHistory}

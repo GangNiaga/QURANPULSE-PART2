@@ -45,25 +45,28 @@ interface IqraProgressCardModalProps {
 
 const STATUS_META: Record<
   IqraProgressStatus,
-  { label: string; shortLabel: string; color: string; bg: string }
+  { label: string; shortLabel: string; color: string; bg: string; border: string }
 > = {
   lancar: {
     label: 'Lancar · Naik Muka',
     shortLabel: 'Lancar',
-    color: '#166534',
-    bg: '#DCFCE7',
+    color: 'var(--qp-emerald)',
+    bg: 'var(--qp-emerald-bg)',
+    border: 'var(--qp-emerald-border)',
   },
   ulang: {
     label: 'Perlu Ulang',
     shortLabel: 'Ulang',
-    color: '#9A3412',
-    bg: '#FFEDD5',
+    color: 'var(--qp-terracotta)',
+    bg: 'var(--qp-terracotta-bg)',
+    border: 'var(--qp-terracotta-border)',
   },
   'lulus-ebta': {
     label: 'Lulus Evaluasi (EBTA)',
     shortLabel: 'Lulus EBTA',
-    color: '#854D0E',
-    bg: '#FEF9C3',
+    color: 'var(--qp-gold)',
+    bg: 'var(--qp-gold-bg)',
+    border: 'var(--qp-gold-border)',
   },
 }
 
@@ -170,29 +173,29 @@ export function IqraProgressCardModal({
             role="dialog"
             aria-modal="true"
             aria-label="Kad Rekod Kemajuan Iqra"
-            className="relative w-full max-w-xl rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[88vh]"
+            className="relative w-full max-w-xl rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[88vh] shadow-2xl"
             style={{
-              background: '#FBF5E6',
-              color: '#1E160D',
-              border: '2px solid #CBB183',
+              background: 'var(--qp-surface-solid)',
+              color: 'var(--qp-ink)',
+              border: '1px solid var(--qp-border-strong)',
             }}
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
           >
-            {/* Classic Malaysian Yellow/Gold Kad Kemajuan Header */}
+            {/* Harmonized Malaysian Kad Kemajuan Header */}
             <div
               className="px-4 py-3.5 flex items-center justify-between gap-3"
               style={{
-                background: 'linear-gradient(90deg, #92400E, #B45309)',
-                color: '#FFFBEB',
+                background: 'var(--qp-gold-solid)',
+                color: 'var(--qp-gold-ink)',
               }}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
                   className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0"
-                  style={{ background: 'rgba(255,255,255,0.18)' }}
+                  style={{ background: 'rgba(0,0,0,0.12)' }}
                 >
                   <ClipboardCheck className="h-5 w-5" />
                 </div>
@@ -200,7 +203,7 @@ export function IqraProgressCardModal({
                   <h3 className="text-sm font-bold truncate">
                     Kad Rekod Kemajuan Bacaan Iqra&apos;
                   </h3>
-                  <p className="text-[11px] opacity-90 truncate">
+                  <p className="text-[11px] opacity-85 truncate">
                     Pelajar: {activeProfileName} · Semakan Guru / Ibu Bapa
                   </p>
                 </div>
@@ -210,7 +213,7 @@ export function IqraProgressCardModal({
                 onClick={onClose}
                 aria-label="Tutup Kad Rekod Kemajuan"
                 className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: 'rgba(255,255,255,0.16)', color: '#FFFFFF' }}
+                style={{ background: 'rgba(0,0,0,0.12)', color: 'var(--qp-gold-ink)' }}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -222,8 +225,8 @@ export function IqraProgressCardModal({
                 onSubmit={handleSubmit}
                 className="rounded-xl p-3.5 space-y-3"
                 style={{
-                  background: '#F4E9CE',
-                  border: '1px solid #DECBA4',
+                  background: 'var(--qp-surface-elevated)',
+                  border: '1px solid var(--qp-border)',
                 }}
               >
                 <div className="grid grid-cols-2 gap-2.5">
@@ -231,7 +234,7 @@ export function IqraProgressCardModal({
                     <label
                       htmlFor="kad-book"
                       className="block text-[11px] font-bold mb-1"
-                      style={{ color: '#5C4626' }}
+                      style={{ color: 'var(--qp-ink-secondary)' }}
                     >
                       Buku Iqra&apos;
                     </label>
@@ -241,9 +244,9 @@ export function IqraProgressCardModal({
                       onChange={(e) => setBook(Number(e.target.value))}
                       className="w-full min-h-[42px] rounded-xl px-3 text-xs font-semibold outline-none"
                       style={{
-                        background: '#FFFFFF',
-                        color: '#1E160D',
-                        border: '1px solid #CBB183',
+                        background: 'var(--qp-canvas)',
+                        color: 'var(--qp-ink)',
+                        border: '1px solid var(--qp-border)',
                       }}
                     >
                       {IQRA_BOOK_THEMES.map((b) => (
@@ -258,7 +261,7 @@ export function IqraProgressCardModal({
                     <label
                       htmlFor="kad-page"
                       className="block text-[11px] font-bold mb-1"
-                      style={{ color: '#5C4626' }}
+                      style={{ color: 'var(--qp-ink-secondary)' }}
                     >
                       Muka Surat (1–32)
                     </label>
@@ -273,9 +276,9 @@ export function IqraProgressCardModal({
                       }
                       className="w-full min-h-[42px] rounded-xl px-3 text-xs font-semibold tabular-nums outline-none"
                       style={{
-                        background: '#FFFFFF',
-                        color: '#1E160D',
-                        border: '1px solid #CBB183',
+                        background: 'var(--qp-canvas)',
+                        color: 'var(--qp-ink)',
+                        border: '1px solid var(--qp-border)',
                       }}
                     />
                   </div>
@@ -285,7 +288,7 @@ export function IqraProgressCardModal({
                 <div>
                   <span
                     className="block text-[11px] font-bold mb-1.5"
-                    style={{ color: '#5C4626' }}
+                    style={{ color: 'var(--qp-ink-secondary)' }}
                   >
                     Keputusan Bacaan
                   </span>
@@ -300,9 +303,9 @@ export function IqraProgressCardModal({
                             onClick={() => setStatus(st)}
                             className="min-h-[42px] px-2 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-colors"
                             style={{
-                              background: active ? STATUS_META[st].color : '#FFFFFF',
-                              color: active ? '#FFFFFF' : '#4B3A21',
-                              border: `1px solid ${active ? STATUS_META[st].color : '#CBB183'}`,
+                              background: active ? STATUS_META[st].bg : 'var(--qp-canvas)',
+                              color: active ? STATUS_META[st].color : 'var(--qp-ink-secondary)',
+                              border: `1.5px solid ${active ? STATUS_META[st].border : 'var(--qp-border)'}`,
                             }}
                           >
                             {st === 'lancar' && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
@@ -321,7 +324,7 @@ export function IqraProgressCardModal({
                   <label
                     htmlFor="kad-note"
                     className="block text-[11px] font-bold mb-1"
-                    style={{ color: '#5C4626' }}
+                    style={{ color: 'var(--qp-ink-secondary)' }}
                   >
                     Catatan Guru / Ibu Bapa (Pilihan)
                   </label>
@@ -334,17 +337,17 @@ export function IqraProgressCardModal({
                     placeholder="Cth: Bacaan lancar, cuma ulang huruf ثَ dan ذَ"
                     className="w-full min-h-[42px] rounded-xl px-3 text-xs outline-none"
                     style={{
-                      background: '#FFFFFF',
-                      color: '#1E160D',
-                      border: '1px solid #CBB183',
+                      background: 'var(--qp-canvas)',
+                      color: 'var(--qp-ink)',
+                      border: '1px solid var(--qp-border)',
                     }}
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full min-h-[44px] rounded-xl text-xs font-bold text-white transition-transform active:scale-[0.98]"
-                  style={{ background: '#92400E' }}
+                  className="w-full min-h-[44px] rounded-xl text-xs font-bold transition-transform active:scale-[0.98]"
+                  style={{ background: 'var(--qp-gold-solid)', color: 'var(--qp-gold-ink)' }}
                 >
                   Simpan Rekod ke Kad Kemajuan
                 </button>
@@ -352,7 +355,7 @@ export function IqraProgressCardModal({
                 {savedNotice && (
                   <p
                     className="text-xs font-semibold text-center"
-                    style={{ color: '#166534' }}
+                    style={{ color: 'var(--qp-emerald)' }}
                   >
                     {savedNotice}
                   </p>
@@ -363,15 +366,15 @@ export function IqraProgressCardModal({
               <div
                 className="rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                 style={{
-                  background: '#ECFDF5',
-                  border: '1px solid #A7F3D0',
+                  background: 'var(--qp-emerald-bg)',
+                  border: '1px solid var(--qp-emerald-border)',
                 }}
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-bold" style={{ color: '#065F46' }}>
+                  <p className="text-xs font-bold" style={{ color: 'var(--qp-emerald)' }}>
                     Laporan Tasmik untuk Ustaz / Ibu Bapa
                   </p>
-                  <p className="text-[11px]" style={{ color: '#047857' }}>
+                  <p className="text-[11px]" style={{ color: 'var(--qp-ink-secondary)' }}>
                     Kongsi rekod Iqra&apos; {book} Ms {page} ({activeProfileName}) terus ke WhatsApp.
                   </p>
                 </div>
@@ -381,9 +384,9 @@ export function IqraProgressCardModal({
                     onClick={handleCopyReport}
                     className="min-h-[42px] px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
                     style={{
-                      background: '#FFFFFF',
-                      color: '#065F46',
-                      border: '1px solid #6EE7B7',
+                      background: 'var(--qp-surface-solid)',
+                      color: 'var(--qp-emerald)',
+                      border: '1px solid var(--qp-emerald-border)',
                     }}
                   >
                     {copiedReport ? (
@@ -402,8 +405,8 @@ export function IqraProgressCardModal({
                     href={whatsAppUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[42px] px-3.5 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 transition-transform active:scale-[0.98]"
-                    style={{ background: '#059669' }}
+                    className="min-h-[42px] px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-transform active:scale-[0.98]"
+                    style={{ background: 'var(--qp-emerald)', color: 'var(--qp-emerald-ink)' }}
                   >
                     <Share2 className="h-3.5 w-3.5" />
                     Kongsi WhatsApp
@@ -414,10 +417,10 @@ export function IqraProgressCardModal({
               {/* Traditional Printed Progress Table */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold" style={{ color: '#5C4626' }}>
+                  <h4 className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>
                     Rekod Bacaan ({profileRecords.length})
                   </h4>
-                  <span className="text-[11px]" style={{ color: '#786244' }}>
+                  <span className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>
                     Disimpan automatik ke akaun
                   </span>
                 </div>
@@ -426,9 +429,9 @@ export function IqraProgressCardModal({
                   <div
                     className="rounded-xl p-5 text-center text-xs"
                     style={{
-                      background: '#FFFFFF',
-                      border: '1px dashed #CBB183',
-                      color: '#6B583E',
+                      background: 'var(--qp-canvas)',
+                      border: '1px dashed var(--qp-border-strong)',
+                      color: 'var(--qp-ink-muted)',
                     }}
                   >
                     Belum ada rekod untuk {activeProfileName}. Catat bacaan pertama di atas seperti kad di belakang Buku Iqra&apos;.
@@ -436,14 +439,14 @@ export function IqraProgressCardModal({
                 ) : (
                   <div
                     className="rounded-xl overflow-hidden"
-                    style={{ background: '#FFFFFF', border: '1px solid #DECBA4' }}
+                    style={{ background: 'var(--qp-canvas)', border: '1px solid var(--qp-border)' }}
                   >
                     <div
                       className="grid grid-cols-12 gap-2 px-3 py-2 text-[10px] font-bold"
                       style={{
-                        background: '#F4E9CE',
-                        color: '#5C4626',
-                        borderBottom: '1px solid #DECBA4',
+                        background: 'var(--qp-surface-elevated)',
+                        color: 'var(--qp-ink-secondary)',
+                        borderBottom: '1px solid var(--qp-border)',
                       }}
                     >
                       <span className="col-span-3">Tarikh</span>
@@ -452,7 +455,7 @@ export function IqraProgressCardModal({
                       <span className="col-span-1 text-right">Padam</span>
                     </div>
 
-                    <div className="divide-y" style={{ borderColor: '#EFE4CC' }}>
+                    <div className="divide-y" style={{ borderColor: 'var(--qp-border)' }}>
                       {profileRecords.map((rec) => {
                         const bTheme = getIqraBookTheme(rec.book)
                         const stMeta = STATUS_META[rec.status]
@@ -463,7 +466,7 @@ export function IqraProgressCardModal({
                           >
                             <div
                               className="col-span-3 text-[11px] tabular-nums"
-                              style={{ color: '#6B583E' }}
+                              style={{ color: 'var(--qp-ink-muted)' }}
                             >
                               {rec.date}
                             </div>
@@ -471,7 +474,7 @@ export function IqraProgressCardModal({
                               <span style={{ color: bTheme.coverHex }}>
                                 {bTheme.title}
                               </span>
-                              <div className="text-[11px] font-medium" style={{ color: '#5C4626' }}>
+                              <div className="text-[11px] font-medium" style={{ color: 'var(--qp-ink-secondary)' }}>
                                 Ms {rec.page}
                               </div>
                             </div>
@@ -485,13 +488,13 @@ export function IqraProgressCardModal({
                               {rec.note && (
                                 <p
                                   className="text-[11px] mt-0.5 leading-snug break-words"
-                                  style={{ color: '#4B3A21' }}
+                                  style={{ color: 'var(--qp-ink-secondary)' }}
                                 >
                                   {rec.note}
                                 </p>
                               )}
                               {rec.stuckCount > 0 && (
-                                <p className="text-[10px] mt-0.5" style={{ color: '#9A3412' }}>
+                                <p className="text-[10px] mt-0.5" style={{ color: 'var(--qp-terracotta)' }}>
                                   {rec.stuckCount} petak tersangkut
                                 </p>
                               )}
@@ -501,8 +504,8 @@ export function IqraProgressCardModal({
                                 type="button"
                                 onClick={() => onDeleteRecord(rec.id)}
                                 aria-label={`Padam rekod Iqra ${rec.book} muka ${rec.page}`}
-                                className="p-1.5 rounded-lg hover:bg-red-50"
-                                style={{ color: '#991B1B' }}
+                                className="p-1.5 rounded-lg"
+                                style={{ color: 'var(--qp-rose)' }}
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>

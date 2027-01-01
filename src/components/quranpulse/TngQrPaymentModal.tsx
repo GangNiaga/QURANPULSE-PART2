@@ -282,7 +282,8 @@ export function TngQrPaymentModal({
     <AnimatePresence>
       {open && request && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center backdrop-blur-sm sm:p-4"
+          style={{ background: 'var(--qp-modal-backdrop)' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -609,9 +610,9 @@ export function TngQrPaymentModal({
                       <div
                         className="relative mx-auto w-full max-w-[264px] aspect-square rounded-3xl overflow-hidden flex items-center justify-center p-5"
                         style={{
-                          background: '#0b1228',
+                          background: 'var(--qp-canvas)',
                           border: `1px solid ${
-                            state.phase === 'scan_locked' ? 'rgba(52, 211, 153, 0.7)' : 'rgba(96, 165, 250, 0.35)'
+                            state.phase === 'scan_locked' ? 'var(--qp-emerald-border)' : 'var(--qp-accent-border)'
                           }`,
                         }}
                       >
@@ -763,7 +764,7 @@ export function TngQrPaymentModal({
                             <motion.div
                               className="h-full rounded-full origin-left"
                               style={{
-                                background: state.phase === 'scan_locked' ? '#10b981' : '#38bdf8',
+                                background: state.phase === 'scan_locked' ? 'var(--qp-emerald)' : 'var(--qp-accent)',
                               }}
                               initial={{ scaleX: 0.1 }}
                               animate={{ scaleX: Math.max(0.1, state.scanProgress / 100) }}

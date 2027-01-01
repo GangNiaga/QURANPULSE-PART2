@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { audioAi } from '@/lib/gemini'
-import { getRateLimitResponse } from '@/lib/api-auth'
+import { classifySafeApiError, getRateLimitResponse } from '@/lib/api-auth'
 
 const MAX_AUDIO_BASE64_LEN = 16 * 1024 * 1024 // ~12MB binary
 const LANGUAGE_HINTS: Record<string, string> = {
@@ -78,12 +78,14 @@ export async function POST(req: NextRequest) {
       text: interaction.output_text?.trim() || '',
     })
   } catch (error) {
+    const safe = classifySafeApiError(error, 'Gagal menranskrip audio buat sementara waktu.')
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Gagal menranskrip audio',
+        error: safe.message,
+        code: safe.code,
       },
-      { status: 500 }
+      { status: safe.status }
     )
   }
 }

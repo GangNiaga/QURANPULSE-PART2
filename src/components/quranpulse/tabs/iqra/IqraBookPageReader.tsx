@@ -104,18 +104,18 @@ const PAPER_STYLES: Record<
   },
   dark: {
     label: 'Gelap',
-    pageBg: '#15183C',
-    border: 'rgba(148, 163, 240, 0.28)',
-    outerFrame: 'rgba(229, 193, 88, 0.35)',
-    ink: '#F8FAFC',
-    mutedInk: '#B8C2DC',
-    boxBg: '#1D2152',
-    cellHover: 'rgba(99, 102, 241, 0.16)',
-    cellDivider: 'rgba(148, 163, 240, 0.18)',
-    pointerBg: 'rgba(229, 193, 88, 0.20)',
-    pointerRing: '#E5C158',
-    noteBg: '#1B1F4B',
-    stuckBg: 'rgba(245, 158, 11, 0.22)',
+    pageBg: 'var(--qp-surface-solid)',
+    border: 'var(--qp-border)',
+    outerFrame: 'var(--qp-border-strong)',
+    ink: 'var(--qp-ink)',
+    mutedInk: 'var(--qp-ink-muted)',
+    boxBg: 'var(--qp-surface-elevated)',
+    cellHover: 'var(--qp-accent-soft)',
+    cellDivider: 'var(--qp-border)',
+    pointerBg: 'var(--qp-gold-bg)',
+    pointerRing: 'var(--qp-gold)',
+    noteBg: 'var(--qp-canvas-subtle)',
+    stuckBg: 'var(--qp-terracotta-bg)',
   },
 }
 
@@ -310,12 +310,12 @@ export function IqraBookPageReader({
                       ? '#FBF5E6'
                       : mode === 'white'
                         ? '#FFFFFF'
-                        : '#1A2436'
+                        : '#0A1F1D'
                     : 'transparent',
                 color:
                   paperTheme === mode
                     ? mode === 'dark'
-                      ? '#FFFFFF'
+                      ? '#F7F1E3'
                       : '#1E160D'
                     : 'var(--qp-ink-secondary)',
                 border: paperTheme === mode ? '1px solid var(--qp-border-strong)' : '1px solid transparent',
@@ -866,7 +866,7 @@ export function IqraBookPageReader({
               >
                 <AudioPulseRing
                   active={isPointerPlaying}
-                  color="rgba(226, 179, 78, 0.72)"
+                  color="var(--qp-gold)"
                   rounded="xl"
                   subtle
                   testId="iqra-lidi-pulse-ring"

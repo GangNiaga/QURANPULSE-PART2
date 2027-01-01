@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { audioAi } from '@/lib/gemini'
-import { getRateLimitResponse } from '@/lib/api-auth'
+import { classifySafeApiError, getRateLimitResponse } from '@/lib/api-auth'
 import { createApiError } from '@/lib/api-contract'
 
 export async function POST(req: NextRequest) {
@@ -84,12 +84,10 @@ export async function POST(req: NextRequest) {
       },
     })
   } catch (error) {
+    const safe = classifySafeApiError(error, 'Gagal menjana audio buat sementara waktu.')
     return NextResponse.json(
-      createApiError(
-        'INTERNAL_ERROR',
-        error instanceof Error ? error.message : 'Gagal menjana audio'
-      ),
-      { status: 500 }
+      createApiError(safe.code, safe.message),
+      { status: safe.status }
     )
   }
 }

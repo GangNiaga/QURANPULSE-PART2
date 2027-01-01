@@ -1,3 +1,4 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { NextRequest, NextResponse } from 'next/server'
 import { ai } from '@/lib/gemini'
 import { getRateLimitResponse } from '@/lib/api-auth'
@@ -17,11 +18,39 @@ interface CachedCorpusVector {
   vector: number[]
 }
 
+const VECTOR_CACHE_FILE = '/tmp/quranpulse-semantic-vectors-v1.json'
+
 let cachedCorpusVectors: CachedCorpusVector[] | null = null
 let corpusBuildPromise: Promise<CachedCorpusVector[]> | null = null
 
+function readDiskVectorCache(): CachedCorpusVector[] | null {
+  try {
+    if (!existsSync(VECTOR_CACHE_FILE)) return null
+    const raw = readFileSync(VECTOR_CACHE_FILE, 'utf8')
+    const parsed = JSON.parse(raw) as { count?: number; vectors?: number[][] }
+    if (
+      parsed.count !== SEMANTIC_CORPUS.length ||
+      !Array.isArray(parsed.vectors) ||
+      parsed.vectors.length !== SEMANTIC_CORPUS.length
+    ) {
+      return null
+    }
+    return SEMANTIC_CORPUS.map((item, idx) => ({
+      item,
+      vector: parsed.vectors![idx] ?? [],
+    }))
+  } catch {
+    return null
+  }
+}
+
 async function getCorpusVectors(): Promise<CachedCorpusVector[]> {
   if (cachedCorpusVectors) return cachedCorpusVectors
+  const diskCached = readDiskVectorCache()
+  if (diskCached) {
+    cachedCorpusVectors = diskCached
+    return diskCached
+  }
   if (corpusBuildPromise) return corpusBuildPromise
 
   corpusBuildPromise = (async () => {
@@ -50,6 +79,15 @@ async function getCorpusVectors(): Promise<CachedCorpusVector[]> {
       vector: vectors[idx] ?? [],
     }))
     cachedCorpusVectors = built
+    try {
+      writeFileSync(
+        VECTOR_CACHE_FILE,
+        JSON.stringify({ count: SEMANTIC_CORPUS.length, vectors }),
+        'utf8'
+      )
+    } catch {
+      // Non-fatal if container temp storage is read-only
+    }
     return built
   })()
 

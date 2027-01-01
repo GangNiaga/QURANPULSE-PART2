@@ -6,16 +6,22 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Moon, Sun, BookMarked, ShieldCheck, Download, Upload, X, Check,
-  Cloud, LogIn, LogOut, RefreshCw, Eye, Type, ExternalLink, SlidersHorizontal, Contrast,
+  Cloud, LogIn, LogOut, RefreshCw, Eye, Type, ExternalLink, SlidersHorizontal, Contrast, Search, Sparkles,
 } from 'lucide-react'
 import { useQuranPulseStore, type ActiveTab, type AppTheme } from '@/stores/quranpulse-store'
 import { HomeTab } from '@/components/quranpulse/tabs/HomeTab'
 import { PWAInstallButton, OfflineIndicator } from '@/components/quranpulse/PWAInstallBanner'
 import { FirebaseSyncProvider, useFirebaseAuth } from '@/components/quranpulse/FirebaseSyncProvider'
+import { QuranAudioProvider } from '@/components/quranpulse/QuranAudioProvider'
+import { GlobalQuranMiniPlayer } from '@/components/quranpulse/GlobalQuranMiniPlayer'
+import { CommandSearchModal } from '@/components/quranpulse/CommandSearchModal'
+import { KhatamStudioModal } from '@/components/quranpulse/tabs/quran/KhatamStudioModal'
+import { QuickSetupWizardModal } from '@/components/quranpulse/QuickSetupWizardModal'
 import { WebMcpBridge } from '@/components/quranpulse/WebMcpBridge'
 import { QuranPulseEmblem } from '@/components/quranpulse/BrandMotifs'
 import { renderQpNavIcon } from '@/components/quranpulse/icons/QuranPulseIcons'
 import { BESPOKE_3D_ASSETS, isLockedMobileViewport } from '@/lib/mobile-cockpit'
+import { getArabicTypographySpec } from '@/lib/quran-reader-controls'
 import { THEME_IDENTITIES } from '@/lib/theme-a11y'
 import { jakimService } from '@/lib/jakim-service'
 
@@ -74,7 +80,9 @@ const THEME_CYCLE: { id: AppTheme; label: string }[] = [
 export function AppShell() {
   return (
     <FirebaseSyncProvider>
-      <AppShellInner />
+      <QuranAudioProvider>
+        <AppShellInner />
+      </QuranAudioProvider>
     </FirebaseSyncProvider>
   )
 }
@@ -92,6 +100,8 @@ function AppShellInner() {
   const setSeniorMode = useQuranPulseStore((s) => s.setSeniorMode)
   const arabicFontSize = useQuranPulseStore((s) => s.arabicFontSize)
   const setArabicFontSize = useQuranPulseStore((s) => s.setArabicFontSize)
+  const setCommandPaletteOpen = useQuranPulseStore((s) => s.setCommandPaletteOpen)
+  const setQuickSetupOpen = useQuranPulseStore((s) => s.setQuickSetupOpen)
 
   const [mounted, setMounted] = useState(false)
   const { user, authReady, syncing, syncError, lastSyncedAt, signIn, signOutUser, syncNow } = useFirebaseAuth()
@@ -111,9 +121,19 @@ function AppShellInner() {
   // Rehydrate persisted localStorage state strictly after React hydration
   useEffect(() => {
     void useQuranPulseStore.persist.rehydrate()
-    const timer = setTimeout(() => setMounted(true), 0)
+    const timer = setTimeout(() => {
+      setMounted(true)
+      try {
+        const params = new URLSearchParams(window.location.search)
+        if (params.get('setup') === '1') {
+          setQuickSetupOpen(true)
+        }
+      } catch {
+        // Ignore URL parsing errors
+      }
+    }, 0)
     return () => clearTimeout(timer)
-  }, [])
+  }, [setQuickSetupOpen])
 
   // Sync theme & Senior Mode classes to <html> so Tailwind dark:* and root tokens always stay aligned
   useEffect(() => {
@@ -321,6 +341,31 @@ function AppShellInner() {
               </button>
             </div>
 
+            {/* Universal Command Search Trigger */}
+            <button
+              type="button"
+              data-testid="desktop-command-search-btn"
+              onClick={() => setCommandPaletteOpen(true)}
+              className="w-full min-h-[42px] flex items-center justify-between gap-2 rounded-xl px-3 text-xs font-semibold transition-colors qp-touch"
+              style={{
+                background: 'var(--qp-surface)',
+                color: 'var(--qp-ink-secondary)',
+                border: '1px solid var(--qp-border)',
+              }}
+              aria-label="Buka carian pantas seluruh QuranPulse"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Search className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
+                <span className="truncate">Cari Surah &amp; Alat...</span>
+              </span>
+              <kbd
+                className="text-[10px] font-mono px-1.5 py-0.5 rounded-md shrink-0"
+                style={{ background: 'var(--qp-surface-elevated)', color: 'var(--qp-ink-muted)' }}
+              >
+                ⌘K
+              </kbd>
+            </button>
+
             {/* Primary Links */}
             <nav className="space-y-1" aria-label="Menu tab utama">
               {TABS.map((tab) => {
@@ -480,9 +525,23 @@ function AppShellInner() {
               </span>
             </button>
 
-            {/* Right Zone: PWA Install + Compact 44px Theme Toggle + Settings Trigger */}
+            {/* Right Zone: PWA Install + Command Search + Compact 44px Theme Toggle + Settings Trigger */}
             <div className="flex items-center gap-1 shrink-0">
               <PWAInstallButton />
+              <button
+                type="button"
+                data-testid="mobile-command-search-btn"
+                onClick={() => setCommandPaletteOpen(true)}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl shrink-0 qp-touch"
+                style={{
+                  background: 'var(--qp-surface)',
+                  color: 'var(--qp-accent)',
+                  border: '1px solid var(--qp-border)',
+                }}
+                aria-label="Carian pantas seluruh QuranPulse"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 onClick={cycleTheme}
@@ -535,18 +594,15 @@ function AppShellInner() {
               lockedMobile ? 'overflow-hidden pb-[60px] lg:overflow-visible lg:pb-8' : 'pb-20 lg:pb-8'
             } focus:outline-none`}
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={activeTab}
-                className={`flex flex-1 min-h-0 flex-col ${lockedMobile ? 'overflow-hidden lg:overflow-visible' : ''}`}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
-                transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {renderTab()}
-              </motion.div>
-            </AnimatePresence>
+            <motion.div
+              key={activeTab}
+              className={`flex flex-1 min-h-0 flex-col ${lockedMobile ? 'overflow-hidden lg:overflow-visible' : ''}`}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {renderTab()}
+            </motion.div>
           </main>
         </div>
       </div>
@@ -694,21 +750,24 @@ function AppShellInner() {
                     </div>
                   </div>
 
-                  {/* Live Arabic Font Size Preview */}
+                  {/* Live Arabic Font Size Preview — unified single source of truth via getArabicTypographySpec */}
                   <div className="pt-2.5 space-y-2" style={{ borderTop: '1px solid var(--qp-border)' }}>
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold flex items-center gap-1.5">
                         <Type className="h-3.5 w-3.5" style={{ color: 'var(--qp-accent)' }} aria-hidden="true" />
                         <span>Saiz Tulisan Arab (Pratonton Langsung)</span>
                       </span>
+                      <span className="text-[11px] font-mono tabular-nums" style={{ color: 'var(--qp-gold)' }}>
+                        {getArabicTypographySpec(arabicFontSize, seniorMode).fontSizePx}px
+                      </span>
                     </div>
                     <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Pilih saiz tulisan Arab">
                       {(
                         [
-                          { id: 'small', label: 'Kecil', px: '20px' },
-                          { id: 'medium', label: 'Sederhana', px: '26px' },
-                          { id: 'large', label: 'Besar', px: '32px' },
-                          { id: 'x-large', label: 'Sangat Besar', px: '38px' },
+                          { id: 'small', label: 'Kecil' },
+                          { id: 'medium', label: 'Sederhana' },
+                          { id: 'large', label: 'Besar' },
+                          { id: 'x-large', label: 'Sangat Besar' },
                         ] as const
                       ).map((opt) => {
                         const active = arabicFontSize === opt.id
@@ -735,14 +794,8 @@ function AppShellInner() {
                       style={{
                         background: 'var(--qp-surface)',
                         border: '1px solid var(--qp-border)',
-                        fontSize:
-                          arabicFontSize === 'small'
-                            ? '20px'
-                            : arabicFontSize === 'medium'
-                              ? '26px'
-                              : arabicFontSize === 'large'
-                                ? '32px'
-                                : '38px',
+                        fontSize: `${getArabicTypographySpec(arabicFontSize, seniorMode).fontSizePx}px`,
+                        lineHeight: getArabicTypographySpec(arabicFontSize, seniorMode).lineHeight,
                         direction: 'rtl',
                         color: 'var(--qp-ink)',
                       }}
@@ -750,6 +803,23 @@ function AppShellInner() {
                     >
                       بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPrivacyModal(false)
+                        setQuickSetupOpen(true)
+                      }}
+                      className="w-full min-h-[42px] rounded-xl px-3 text-xs font-bold flex items-center justify-center gap-1.5 qp-touch"
+                      style={{
+                        background: 'var(--qp-accent-bg)',
+                        color: 'var(--qp-accent)',
+                        border: '1px solid var(--qp-accent-border)',
+                      }}
+                    >
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Jalankan Tetapan Pantas Malaysia (20 Saat)</span>
+                    </button>
                   </div>
                 </div>
 
@@ -914,6 +984,12 @@ function AppShellInner() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Persistent Cross-Tab Quran Audio Mini-Player & Global Productivity Modals */}
+      <GlobalQuranMiniPlayer />
+      <CommandSearchModal />
+      <KhatamStudioModal />
+      <QuickSetupWizardModal />
 
       {/* Mobile / Tablet Fixed Bottom Navigation (< lg) — matte Qaasid bar with top terracotta/gold indicator */}
       <nav

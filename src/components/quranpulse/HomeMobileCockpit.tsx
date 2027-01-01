@@ -318,7 +318,7 @@ export function HomeMobileCockpit({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveDeck(tab.id)}
-                className="min-h-[34px] rounded-xl text-[11px] font-bold whitespace-nowrap transition-all duration-200 qp-touch"
+                className="min-h-[38px] rounded-xl text-[11px] font-bold whitespace-nowrap transition-all duration-200 qp-touch"
                 style={{
                   background: active ? 'var(--qp-surface)' : 'transparent',
                   color: active ? 'var(--qp-gold)' : 'var(--qp-ink-muted)',
@@ -350,7 +350,7 @@ export function HomeMobileCockpit({
                       onClick={onOpenDailyPoster}
                       disabled={!dailyVerse}
                       aria-label="Jana poster ayat 1080p"
-                      className="inline-flex items-center gap-1 text-[10.5px] font-semibold transition-opacity hover:opacity-80 qp-touch"
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2 -my-1.5 text-[11px] font-semibold transition-opacity hover:opacity-80 qp-touch"
                       style={{ color: 'var(--qp-accent)' }}
                     >
                       <ImageIcon className="h-3 w-3 shrink-0" aria-hidden="true" />

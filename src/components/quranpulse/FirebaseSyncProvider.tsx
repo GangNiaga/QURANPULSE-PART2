@@ -1,10 +1,43 @@
 'use client'
 
 import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react'
-import { onAuthStateChanged, type User } from 'firebase/auth'
-import { auth, signInWithGoogle, logOut } from '@/lib/firebase'
-import { buildProfilePayload, clearSyncCache, pullUserCloudState, pushUserCloudState } from '@/lib/firebase-sync'
+import type { User } from 'firebase/auth'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
+
+const SESSION_HINT_KEY = 'qp_firebase_session_hint'
+
+type FirebaseRuntime = {
+  onAuthStateChanged: typeof import('firebase/auth').onAuthStateChanged
+  auth: typeof import('@/lib/firebase').auth
+  signInWithGoogle: typeof import('@/lib/firebase').signInWithGoogle
+  logOut: typeof import('@/lib/firebase').logOut
+  buildProfilePayload: typeof import('@/lib/firebase-sync').buildProfilePayload
+  clearSyncCache: typeof import('@/lib/firebase-sync').clearSyncCache
+  pullUserCloudState: typeof import('@/lib/firebase-sync').pullUserCloudState
+  pushUserCloudState: typeof import('@/lib/firebase-sync').pushUserCloudState
+}
+
+let cachedRuntimePromise: Promise<FirebaseRuntime> | null = null
+
+async function loadFirebaseRuntime(): Promise<FirebaseRuntime> {
+  if (!cachedRuntimePromise) {
+    cachedRuntimePromise = Promise.all([
+      import('firebase/auth'),
+      import('@/lib/firebase'),
+      import('@/lib/firebase-sync'),
+    ]).then(([authMod, fbMod, syncMod]) => ({
+      onAuthStateChanged: authMod.onAuthStateChanged,
+      auth: fbMod.auth,
+      signInWithGoogle: fbMod.signInWithGoogle,
+      logOut: fbMod.logOut,
+      buildProfilePayload: syncMod.buildProfilePayload,
+      clearSyncCache: syncMod.clearSyncCache,
+      pullUserCloudState: syncMod.pullUserCloudState,
+      pushUserCloudState: syncMod.pushUserCloudState,
+    }))
+  }
+  return cachedRuntimePromise
+}
 
 interface FirebaseAuthContextValue {
   user: User | null
@@ -78,7 +111,45 @@ function getTimeLabel(): string {
   }).format(new Date())
 }
 
-function computeSyncFingerprint(uid: string): string {
+function extractSyncableRefSignature(): unknown[] {
+  const s = useQuranPulseStore.getState()
+  return [
+    s.userName,
+    s.prayerZone,
+    s.prayerLogs,
+    s.ibadahChecklistLogs,
+    s.tadabburJournal,
+    s.childProfiles,
+    s.wakafPledges,
+    s.iqraProgressRecords,
+    s.khatamPages,
+    s.khatamTargetDays,
+    s.bookmarkedVerses,
+    s.bookmarkedSurahs,
+    s.lastReadSurah,
+    s.lastReadAyah,
+    s.appTheme,
+    s.arabicFontSize,
+    s.quranReciter,
+    s.menstruationPause,
+    s.seniorMode,
+    s.tasbihCount,
+    s.tasbihTarget,
+  ]
+}
+
+function hasSyncableRefsChanged(prev: unknown[] | null, next: unknown[]): boolean {
+  if (!prev || prev.length !== next.length) return true
+  for (let i = 0; i < next.length; i++) {
+    if (prev[i] !== next[i]) return true
+  }
+  return false
+}
+
+function computeSyncFingerprint(
+  uid: string,
+  buildProfilePayload: FirebaseRuntime['buildProfilePayload']
+): string {
   const s = useQuranPulseStore.getState()
   return JSON.stringify({
     p: buildProfilePayload(uid, 'Pengguna'),
@@ -102,16 +173,22 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
   const [syncError, setSyncError] = useState<string | null>(null)
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null)
 
+  const runtimeRef = useRef<FirebaseRuntime | null>(null)
+  const authUnsubRef = useRef<(() => void) | null>(null)
   const hydratingRef = useRef(false)
   const lastFingerprintRef = useRef<string>('')
+  const lastRefsRef = useRef<unknown[] | null>(null)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const runSync = useCallback(async (activeUser: User) => {
+    const rt = runtimeRef.current ?? (await loadFirebaseRuntime())
+    runtimeRef.current = rt
     setSyncing(true)
     setSyncError(null)
     try {
-      await pushUserCloudState(activeUser)
-      lastFingerprintRef.current = computeSyncFingerprint(activeUser.uid)
+      await rt.pushUserCloudState(activeUser)
+      lastRefsRef.current = extractSyncableRefSignature()
+      lastFingerprintRef.current = computeSyncFingerprint(activeUser.uid, rt.buildProfilePayload)
       setLastSyncedAt(getTimeLabel())
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Gagal menyegerak data awan.'
@@ -125,58 +202,113 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
     }
   }, [])
 
-  // Subscribe to Firebase Auth state
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser)
-      setAuthReady(true)
+  const attachAuthListener = useCallback(async (): Promise<FirebaseRuntime> => {
+    const rt = runtimeRef.current ?? (await loadFirebaseRuntime())
+    runtimeRef.current = rt
 
-      if (!nextUser) {
-        lastFingerprintRef.current = ''
-        clearSyncCache()
-        return
-      }
+    if (!authUnsubRef.current) {
+      authUnsubRef.current = rt.onAuthStateChanged(rt.auth, async (nextUser) => {
+        setUser(nextUser)
+        setAuthReady(true)
 
-      if (nextUser.displayName) {
-        const currentName = useQuranPulseStore.getState().userName
-        if (!currentName || currentName === 'Pengguna') {
-          useQuranPulseStore.getState().setUserName(nextUser.displayName.slice(0, 80))
+        if (!nextUser) {
+          lastFingerprintRef.current = ''
+          lastRefsRef.current = null
+          rt.clearSyncCache()
+          try {
+            window.localStorage.removeItem(SESSION_HINT_KEY)
+          } catch {
+            // Ignore storage errors
+          }
+          return
         }
-      }
 
-      // Gate: pull existing cloud data once on login, then initialize profile if new
-      hydratingRef.current = true
-      setSyncing(true)
-      setSyncError(null)
-      try {
-        const hadCloudProfile = await pullUserCloudState(nextUser)
-        if (!hadCloudProfile) {
-          await pushUserCloudState(nextUser)
+        try {
+          window.localStorage.setItem(SESSION_HINT_KEY, '1')
+        } catch {
+          // Ignore storage errors
         }
-        lastFingerprintRef.current = computeSyncFingerprint(nextUser.uid)
-        setLastSyncedAt(getTimeLabel())
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : ''
-        if (msg.includes('Quota exceeded')) {
-          setSyncError('Had kuota harian Firestore telah dicapai.')
-        } else {
-          setSyncError('Tidak dapat memuatkan data awan buat masa ini.')
+
+        if (nextUser.displayName) {
+          const currentName = useQuranPulseStore.getState().userName
+          if (!currentName || currentName === 'Pengguna') {
+            useQuranPulseStore.getState().setUserName(nextUser.displayName.slice(0, 80))
+          }
         }
-      } finally {
-        hydratingRef.current = false
-        setSyncing(false)
-      }
-    })
-    return () => unsubscribe()
+
+        hydratingRef.current = true
+        setSyncing(true)
+        setSyncError(null)
+        try {
+          const hadCloudProfile = await rt.pullUserCloudState(nextUser)
+          if (!hadCloudProfile) {
+            await rt.pushUserCloudState(nextUser)
+          }
+          lastRefsRef.current = extractSyncableRefSignature()
+          lastFingerprintRef.current = computeSyncFingerprint(nextUser.uid, rt.buildProfilePayload)
+          setLastSyncedAt(getTimeLabel())
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : ''
+          if (msg.includes('Quota exceeded')) {
+            setSyncError('Had kuota harian Firestore telah dicapai.')
+          } else {
+            setSyncError('Tidak dapat memuatkan data awan buat masa ini.')
+          }
+        } finally {
+          hydratingRef.current = false
+          setSyncing(false)
+        }
+      })
+    }
+
+    return rt
   }, [])
 
-  // Debounced auto-sync on Zustand mutations (only when authenticated & after initial hydration)
+  // Only load Firebase SDK on mount if user previously signed in on this browser.
+  // Guest/offline users avoid downloading ~720KB of Firebase SDK JS completely.
   useEffect(() => {
-    if (!authReady || !user) return
+    let active = true
+    let hasSessionHint = false
+    try {
+      hasSessionHint = window.localStorage.getItem(SESSION_HINT_KEY) === '1'
+    } catch {
+      hasSessionHint = false
+    }
+
+    if (!hasSessionHint) {
+      Promise.resolve().then(() => {
+        if (active) setAuthReady(true)
+      })
+      return () => {
+        active = false
+      }
+    }
+
+    void attachAuthListener().catch(() => {
+      if (active) setAuthReady(true)
+    })
+
+    return () => {
+      active = false
+      if (authUnsubRef.current) {
+        authUnsubRef.current()
+        authUnsubRef.current = null
+      }
+    }
+  }, [attachAuthListener])
+
+  // Debounced auto-sync on Zustand mutations (fast reference guard skips UI-only changes)
+  useEffect(() => {
+    if (!authReady || !user || !runtimeRef.current) return
+    const rt = runtimeRef.current
 
     const unsubStore = useQuranPulseStore.subscribe(() => {
       if (hydratingRef.current) return
-      const nextFp = computeSyncFingerprint(user.uid)
+      const nextRefs = extractSyncableRefSignature()
+      if (!hasSyncableRefsChanged(lastRefsRef.current, nextRefs)) return
+      lastRefsRef.current = nextRefs
+
+      const nextFp = computeSyncFingerprint(user.uid, rt.buildProfilePayload)
       if (nextFp === lastFingerprintRef.current) return
 
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current)
@@ -194,18 +326,33 @@ export function FirebaseSyncProvider({ children }: { children: React.ReactNode }
   const signIn = useCallback(async () => {
     setSyncError(null)
     try {
-      await signInWithGoogle()
+      const rt = await attachAuthListener()
+      await rt.signInWithGoogle()
+      try {
+        window.localStorage.setItem(SESSION_HINT_KEY, '1')
+      } catch {
+        // Ignore storage errors
+      }
     } catch (err) {
       const code = (err as { code?: string })?.code
       if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
         setSyncError('Log masuk Google gagal. Sila benarkan tetingkap pop-up pelayar anda.')
       }
     }
-  }, [])
+  }, [attachAuthListener])
 
   const signOutUser = useCallback(async () => {
     setSyncError(null)
-    await logOut()
+    try {
+      window.localStorage.removeItem(SESSION_HINT_KEY)
+    } catch {
+      // Ignore storage errors
+    }
+    const rt = runtimeRef.current
+    if (rt) {
+      await rt.logOut()
+    }
+    setUser(null)
     setLastSyncedAt(null)
   }, [])
 

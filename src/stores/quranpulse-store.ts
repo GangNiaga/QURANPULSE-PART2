@@ -24,6 +24,13 @@ import {
   type IslamicVocabTerm,
   type KuliahNoteSynthesis,
 } from '@/lib/edge-ai'
+import type { QuranReciterId, QuranRepeatMode } from '@/lib/quran-reader-controls'
+import {
+  claimHalaqahJuz,
+  createHalaqahCircle,
+  toggleHalaqahJuzComplete,
+  type HalaqahCircle,
+} from '@/lib/smart-khatam'
 
 export type {
   WakafPledgeRecord,
@@ -35,8 +42,9 @@ export type {
   HafazanSRSItem,
   IslamicVocabTerm,
   KuliahNoteSynthesis,
+  HalaqahCircle,
 }
-export type TabId = 'home' | 'quran' | 'ustaz-ai' | 'ibadah' | 'iqra' | 'more'
+export type TabId = 'home' | 'quran' | 'ustaz-ai' | 'ibadah' | 'iqra'
 
 // Alias for compatibility
 export type ActiveTab = TabId
@@ -263,6 +271,17 @@ interface QuranPulseState {
   clearRecentSearches: () => void
   audioSleepTimer: number // minutes, 0 = off
   setAudioSleepTimer: (minutes: number) => void
+  quranReciter: QuranReciterId
+  setQuranReciter: (reciter: QuranReciterId) => void
+  quranPlaybackSpeed: number
+  setQuranPlaybackSpeed: (speed: number) => void
+  quranRepeatMode: QuranRepeatMode
+  setQuranRepeatMode: (mode: QuranRepeatMode) => void
+  quranJumpTarget: { surahId: number; ayahNumber: number } | null
+  jumpToQuranAyah: (surahId: number, ayahNumber?: number) => void
+  clearQuranJumpTarget: () => void
+  isQuranReaderOpen: boolean
+  setQuranReaderOpen: (open: boolean) => void
 
   // App Theme & Direct Navigation
   appTheme: AppTheme
@@ -367,6 +386,24 @@ interface QuranPulseState {
   cachedUmrahPackIds: string[]
   toggleCachedUmrahPack: (packId: string) => void
   cacheAllUmrahPacks: () => void
+
+  // Smart Khatam Studio, Halaqah 30-Juz Circle, Al-Kahfi Jumaat & 20s Setup
+  halaqahCircle: HalaqahCircle | null
+  createOrResetHalaqah: (name: string, customCode?: string) => HalaqahCircle
+  claimHalaqahJuzForMember: (juz: number, memberName: string) => void
+  toggleHalaqahJuzDone: (juz: number, fallbackMember?: string) => void
+  hasCompletedSetup: boolean
+  setHasCompletedSetup: (done: boolean) => void
+  alKahfiMilestones: number[]
+  toggleAlKahfiMilestone: (step: number) => void
+  // Transient UI modal triggers (non-persisted)
+  khatamStudioPanel: 'solat' | 'offline' | 'halaqah' | null
+  openKhatamStudio: (panel: 'solat' | 'offline' | 'halaqah') => void
+  closeKhatamStudio: () => void
+  commandPaletteOpen: boolean
+  setCommandPaletteOpen: (open: boolean) => void
+  quickSetupOpen: boolean
+  setQuickSetupOpen: (open: boolean) => void
 
   // Runtime Chrome WebMCP Status (non-persisted)
   webMcpStatus: {
@@ -699,7 +736,23 @@ export const useQuranPulseStore = create<QuranPulseState>()(
       },
       clearRecentSearches: () => set({ recentSearches: [] }),
       audioSleepTimer: 0,
-      setAudioSleepTimer: (minutes) => set({ audioSleepTimer: minutes }),
+      setAudioSleepTimer: (minutes) => set({ audioSleepTimer: Math.max(0, minutes) }),
+      quranReciter: 'ar.alafasy' as QuranReciterId,
+      setQuranReciter: (reciter) => set({ quranReciter: reciter }),
+      quranPlaybackSpeed: 1.0,
+      setQuranPlaybackSpeed: (speed) => set({ quranPlaybackSpeed: speed }),
+      quranRepeatMode: 'none' as QuranRepeatMode,
+      setQuranRepeatMode: (mode) => set({ quranRepeatMode: mode }),
+      quranJumpTarget: null,
+      jumpToQuranAyah: (surahId, ayahNumber = 1) =>
+        set({
+          quranJumpTarget: { surahId, ayahNumber },
+          quranInitialMode: 'surah',
+          activeTab: 'quran',
+        }),
+      clearQuranJumpTarget: () => set({ quranJumpTarget: null }),
+      isQuranReaderOpen: false,
+      setQuranReaderOpen: (open) => set({ isQuranReaderOpen: open }),
 
       // App Theme & Direct Navigation
       appTheme: 'dark',
@@ -1010,6 +1063,46 @@ export const useQuranPulseStore = create<QuranPulseState>()(
       cacheAllUmrahPacks: () =>
         set({ cachedUmrahPackIds: UMRAH_OFFLINE_PACKS.map((p) => p.id) }),
 
+      // Smart Khatam Studio, Halaqah 30-Juz Circle, Al-Kahfi Jumaat & 20s Setup
+      halaqahCircle: null,
+      createOrResetHalaqah: (name, customCode) => {
+        const next = createHalaqahCircle(name, customCode)
+        set({ halaqahCircle: next })
+        return next
+      },
+      claimHalaqahJuzForMember: (juz, memberName) =>
+        set((state) => {
+          const base = state.halaqahCircle ?? createHalaqahCircle('Halaqah Keluarga')
+          return { halaqahCircle: claimHalaqahJuz(base, juz, memberName) }
+        }),
+      toggleHalaqahJuzDone: (juz, fallbackMember) =>
+        set((state) => {
+          const base = state.halaqahCircle ?? createHalaqahCircle('Halaqah Keluarga')
+          return {
+            halaqahCircle: toggleHalaqahJuzComplete(
+              base,
+              juz,
+              fallbackMember || state.userName || 'Saya'
+            ),
+          }
+        }),
+      hasCompletedSetup: false,
+      setHasCompletedSetup: (done) => set({ hasCompletedSetup: done }),
+      alKahfiMilestones: [],
+      toggleAlKahfiMilestone: (step) =>
+        set((state) => ({
+          alKahfiMilestones: state.alKahfiMilestones.includes(step)
+            ? state.alKahfiMilestones.filter((s) => s !== step)
+            : [...state.alKahfiMilestones, step].sort((a, b) => a - b),
+        })),
+      khatamStudioPanel: null,
+      openKhatamStudio: (panel) => set({ khatamStudioPanel: panel }),
+      closeKhatamStudio: () => set({ khatamStudioPanel: null }),
+      commandPaletteOpen: false,
+      setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
+      quickSetupOpen: false,
+      setQuickSetupOpen: (open) => set({ quickSetupOpen: open }),
+
       // Runtime Chrome WebMCP Status
       webMcpStatus: {
         surface: 'unavailable',
@@ -1072,6 +1165,9 @@ export const useQuranPulseStore = create<QuranPulseState>()(
         arabicFontSize: state.arabicFontSize,
         recentSearches: state.recentSearches,
         audioSleepTimer: state.audioSleepTimer,
+        quranReciter: state.quranReciter,
+        quranPlaybackSpeed: state.quranPlaybackSpeed,
+        quranRepeatMode: state.quranRepeatMode,
         appTheme: state.appTheme,
         khatamTargetDays: state.khatamTargetDays,
         prayerLogs: state.prayerLogs,
@@ -1103,6 +1199,9 @@ export const useQuranPulseStore = create<QuranPulseState>()(
         enabledAgentSkills: state.enabledAgentSkills,
         edgePrivacyOnly: state.edgePrivacyOnly,
         cachedUmrahPackIds: state.cachedUmrahPackIds,
+        halaqahCircle: state.halaqahCircle,
+        hasCompletedSetup: state.hasCompletedSetup,
+        alKahfiMilestones: state.alKahfiMilestones,
       }),
     }
   )

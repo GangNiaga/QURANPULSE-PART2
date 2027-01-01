@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { myhadithService } from '@/lib/myhadith-service'
+import { classifySafeApiError, getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,6 +10,9 @@ const CACHE_HEADERS = {
 
 // GET /api/jakim/myhadith/search?keyword=niat&koleksi_id=88&status_id=1&page=1
 export async function GET(request: NextRequest) {
+  const rateLimitResponse = getRateLimitResponse(request, 60, 60_000)
+  if (rateLimitResponse) return rateLimitResponse
+
   try {
     const { searchParams } = request.nextUrl
     const keyword = searchParams.get('keyword') || ''
@@ -47,7 +51,7 @@ export async function GET(request: NextRequest) {
       { headers: CACHE_HEADERS }
     )
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Gagal mencari data myHadith JAKIM'
-    return NextResponse.json({ success: false, error: message }, { status: 500 })
+    const safe = classifySafeApiError(error, 'Gagal mencari data myHadith JAKIM buat sementara waktu.')
+    return NextResponse.json({ success: false, error: safe.message, code: safe.code }, { status: safe.status })
   }
 }

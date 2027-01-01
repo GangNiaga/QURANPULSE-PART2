@@ -1,25 +1,35 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  BookOpen, Bookmark, ChevronLeft, ChevronRight, Share2,
+  BookOpen, Bookmark, ChevronLeft, ChevronRight,
   Eye, EyeOff, Loader2, AlertCircle, Check,
-  MessageCircle, Sparkles, Shield, Calendar, Target, Star,
-  Play, Pause, SkipBack, SkipForward, Volume2, Repeat,
-  Radio, Headphones, Image as ImageIcon,
+  Sparkles, Shield, Calendar, Target, Star,
+  Play, Pause, SkipBack, SkipForward, Repeat,
+  Radio, Headphones, Moon, SlidersHorizontal, X, Plus,
 } from 'lucide-react'
 import { SURAH_LIST, type SurahInfo } from '@/lib/quran-data'
 import { lookupQuranWord } from '@/lib/quran-vocab'
 import { computeProgressRatio, formatAudioTime } from '@/lib/audio-waveform'
+import {
+  computeKhatamSummary,
+  formatSleepTimerRemaining,
+  getArabicTypographySpec,
+  getReciterMeta,
+  getTranslationTypographySpec,
+} from '@/lib/quran-reader-controls'
+import { compareRecitedArabicWords, type RecitationCheckSummary } from '@/lib/smart-khatam'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { VersePosterModal, type PosterVersePayload } from '@/components/quranpulse/VersePosterModal'
 import { AudioPulseRing, AudioWaveform } from '@/components/quranpulse/AudioWaveform'
 import { KuizMiniSurah } from './KuizMiniSurah'
+import { QuranReaderSettingsSheet } from './QuranReaderSettingsSheet'
+import { QuranVerseCard } from './QuranVerseCard'
 import {
-  SAJDA_AYAHS, TAJWID_COLORS, TRANSLIT_MAP, RECITERS,
+  SAJDA_AYAHS, TAJWID_COLORS, TRANSLIT_MAP,
   type VerseData, type WordAnalysis, type Reciter, type RepeatMode,
 } from './types'
 
@@ -41,7 +51,11 @@ interface QuranVerseViewProps {
   selectedWord: { word: string; verseNum: number; wordIndex: number } | null
   setSelectedWord: (w: { word: string; verseNum: number; wordIndex: number } | null) => void
   // Audio
+  audioActive?: boolean
+  audioSurahId?: number
+  audioAyahNumber?: number
   isPlaying: boolean
+  isPlayingCurrentSurah?: boolean
   currentPlayingAyah: number | null
   isAudioLoading: boolean
   audioError: string | null
@@ -50,12 +64,17 @@ interface QuranVerseViewProps {
   togglePlay: (ayah?: number) => void
   prevAyah?: () => void
   nextAyah: () => void
+  stopAudio?: () => void
+  seekTo?: (seconds: number) => void
   reciter: Reciter
   setReciter: (r: Reciter) => void
   playbackSpeed: number
   setPlaybackSpeed: (s: number) => void
   repeatMode: RepeatMode
   setRepeatMode: (m: RepeatMode) => void
+  sleepTimerMinutes?: number
+  sleepRemainingSec?: number | null
+  setSleepTimerMinutes?: (minutes: number) => void
   showAudioSettings: boolean
   setShowAudioSettings: (v: boolean) => void
   // Voice follow
@@ -69,6 +88,7 @@ interface QuranVerseViewProps {
   navigateSurah: (direction: -1 | 1) => void
   // Refs
   ayahRefs: React.RefObject<Record<number, HTMLDivElement | null>>
+  onRegisterAyahRef?: (verseNumber: number, el: HTMLDivElement | null) => void
   readerScrollRef: React.RefObject<HTMLDivElement | null>
   // Other
   hijriDate: string
@@ -87,13 +107,18 @@ export function QuranVerseView({
   showTranslation,
   setShowTranslation,
   showEnTranslation,
+  setShowEnTranslation,
   showTajwid,
   setShowTajwid,
   showWordByWord,
   setShowWordByWord,
   selectedWord,
   setSelectedWord,
+  audioActive = false,
+  audioSurahId = selectedSurah,
+  audioAyahNumber = 1,
   isPlaying,
+  isPlayingCurrentSurah = isPlaying,
   currentPlayingAyah,
   isAudioLoading,
   audioError,
@@ -102,12 +127,17 @@ export function QuranVerseView({
   togglePlay,
   prevAyah,
   nextAyah,
+  stopAudio,
+  seekTo,
   reciter,
   setReciter,
   playbackSpeed,
   setPlaybackSpeed,
   repeatMode,
   setRepeatMode,
+  sleepTimerMinutes = 0,
+  sleepRemainingSec = null,
+  setSleepTimerMinutes,
   showAudioSettings,
   setShowAudioSettings,
   isVoiceFollowing,
@@ -118,6 +148,7 @@ export function QuranVerseView({
   goBack,
   navigateSurah,
   ayahRefs,
+  onRegisterAyahRef,
   readerScrollRef,
   hijriDate,
   readingHistory,
@@ -126,6 +157,7 @@ export function QuranVerseView({
 }: QuranVerseViewProps) {
   const store = useQuranPulseStore(
     useShallow((s) => ({
+      activeTab: s.activeTab,
       isSurahBookmarked: s.isSurahBookmarked,
       toggleSurahBookmark: s.toggleSurahBookmark,
       isVerseBookmarked: s.isVerseBookmarked,
@@ -134,6 +166,12 @@ export function QuranVerseView({
       bookmarkedSurahs: s.bookmarkedSurahs,
       askUstazAboutVerse: s.askUstazAboutVerse,
       addXp: s.addXp,
+      arabicFontSize: s.arabicFontSize,
+      fontSize: s.fontSize,
+      seniorMode: s.seniorMode,
+      khatamPages: s.khatamPages,
+      khatamTargetDays: s.khatamTargetDays,
+      markPageRead: s.markPageRead,
     }))
   )
   const sajdaData = SAJDA_AYAHS[selectedSurah]
@@ -142,24 +180,84 @@ export function QuranVerseView({
   const [copiedVerse, setCopiedVerse] = useState<number | null>(null)
   const [posterPayload, setPosterPayload] = useState<PosterVersePayload | null>(null)
   const [posterOpen, setPosterOpen] = useState(false)
+  const [lastMarkedKhatamPage, setLastMarkedKhatamPage] = useState<number | null>(null)
+  // Progressive batching for long Surahs (e.g. Al-Baqarah 286 verses)
+  const [visibleVerseCount, setVisibleVerseCount] = useState(40)
+  const [trackedSurah, setTrackedSurah] = useState(selectedSurah)
+
+  // Interactive Verse Recitation Check state
+  const [recitingVerseNum, setRecitingVerseNum] = useState<number | null>(null)
+  const [analyzingVerseNum, setAnalyzingVerseNum] = useState<number | null>(null)
+  const [recitationResults, setRecitationResults] = useState<Record<number, RecitationCheckSummary>>({})
+  const [recitationErrors, setRecitationErrors] = useState<Record<number, string>>({})
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
+  const mediaStreamRef = useRef<MediaStream | null>(null)
+
+  // Reset visible slice and recitation feedback cleanly when switching Surah
+  if (trackedSurah !== selectedSurah) {
+    setTrackedSurah(selectedSurah)
+    setVisibleVerseCount(40)
+    setRecitationResults({})
+    setRecitationErrors({})
+  }
+
+  // Auto-expand visible window if audio playback or voice-follow advances past current batch
+  const activePlaybackAyah = Math.max(currentPlayingAyah || 0, voiceFollowAyah || 0)
+  const effectiveVisibleCount = Math.min(
+    verses.length,
+    Math.max(visibleVerseCount, activePlaybackAyah > visibleVerseCount ? activePlaybackAyah + 20 : visibleVerseCount)
+  )
+
+  useEffect(() => {
+    return () => {
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        mediaRecorderRef.current.stop()
+      }
+      mediaStreamRef.current?.getTracks().forEach((t) => t.stop())
+    }
+  }, [])
+
+  const arabicSpec = getArabicTypographySpec(store.arabicFontSize, store.seniorMode)
+  const translationSpec = getTranslationTypographySpec(store.fontSize, store.seniorMode)
+  const khatamSummary = computeKhatamSummary(store.khatamPages, store.khatamTargetDays)
+  const playingSurahMeta = SURAH_LIST.find((s) => s.id === audioSurahId) || surahInfo
+  const reciterMeta = getReciterMeta(reciter)
+  const sleepBadge = formatSleepTimerRemaining(sleepRemainingSec)
+  const surahLabel = surahInfo?.nameMs || String(selectedSurah)
+  void ayahRefs
+
+  const handleMarkNextKhatamPage = () => {
+    if (!khatamSummary.nextUnreadPage) return
+    const nextPage = khatamSummary.nextUnreadPage
+    store.markPageRead(nextPage)
+    store.addXp(15)
+    setLastMarkedKhatamPage(nextPage)
+  }
 
   // Keep screen awake gently during mushaf reading
   useWakeLock(verses.length > 0)
 
-  const toggleRevealVerse = (verseNum: number) => {
+  const registerAyahRef = useCallback(
+    (verseNumber: number, el: HTMLDivElement | null) => {
+      onRegisterAyahRef?.(verseNumber, el)
+    },
+    [onRegisterAyahRef]
+  )
+
+  const toggleRevealVerse = useCallback((verseNum: number) => {
     setRevealedVerses((prev) => {
       const next = new Set(prev)
       if (next.has(verseNum)) next.delete(verseNum)
       else next.add(verseNum)
       return next
     })
-  }
+  }, [])
 
-  const handleShareVerse = async (verse: VerseData) => {
-    const shareText = `${verse.arabic}\n\n"${verse.translation}"\n— Surah ${surahInfo?.nameMs || selectedSurah}:${verse.verseNumber} (QuranPulse)`
+  const handleShareVerse = useCallback(async (verse: VerseData) => {
+    const shareText = `${verse.arabic}\n\n"${verse.translation}"\n— Surah ${surahLabel}:${verse.verseNumber} (QuranPulse)`
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
-        await navigator.share({ title: `Surah ${surahInfo?.nameMs || selectedSurah}:${verse.verseNumber}`, text: shareText })
+        await navigator.share({ title: `Surah ${surahLabel}:${verse.verseNumber}`, text: shareText })
       } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(shareText)
       }
@@ -168,7 +266,156 @@ export function QuranVerseView({
     } catch {
       // User cancelled share sheet
     }
-  }
+  }, [surahLabel])
+
+  const handleAskUstazVerse = useCallback(
+    (verse: VerseData) => {
+      store.askUstazAboutVerse(
+        `Terangkan tafsir ringkas dan pengajaran utama bagi Surah ${surahLabel} ayat ${verse.verseNumber}: "${verse.translation}"`
+      )
+    },
+    [store, surahLabel]
+  )
+
+  const handleOpenPosterVerse = useCallback(
+    (verse: VerseData) => {
+      setPosterPayload({
+        arabic: verse.arabic,
+        translationMs: verse.translation,
+        reference: `Surah ${surahLabel} (${selectedSurah}:${verse.verseNumber})`,
+        eyebrow: 'AYAT AL-QURAN',
+      })
+      setPosterOpen(true)
+    },
+    [selectedSurah, surahLabel]
+  )
+
+  const handleToggleBookmarkVerse = useCallback(
+    (verseNumber: number) => {
+      store.toggleVerseBookmark(selectedSurah, verseNumber)
+    },
+    [selectedSurah, store]
+  )
+
+  const handleSelectWord = useCallback(
+    (word: string, verseNum: number, wordIndex: number) => {
+      setSelectedWord({ word, verseNum, wordIndex })
+    },
+    [setSelectedWord]
+  )
+
+  const handleDismissReciteResult = useCallback((verseNumber: number) => {
+    setRecitationResults((prev) => {
+      const next = { ...prev }
+      delete next[verseNumber]
+      return next
+    })
+    setRecitationErrors((prev) => {
+      const next = { ...prev }
+      delete next[verseNumber]
+      return next
+    })
+  }, [])
+
+  const handleToggleReciteCheck = useCallback(
+    (verse: VerseData) => {
+      // Stop if already recording this verse
+      if (recitingVerseNum === verse.verseNumber) {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+          mediaRecorderRef.current.stop()
+        }
+        setRecitingVerseNum(null)
+        return
+      }
+
+      if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        setRecitationErrors((prev) => ({
+          ...prev,
+          [verse.verseNumber]: 'Pelayar ini tidak menyokong rakaman mikrofon terus. Gunakan butang Dengar untuk semakan kendiri.',
+        }))
+        return
+      }
+
+      setRecitationErrors((prev) => {
+        const next = { ...prev }
+        delete next[verse.verseNumber]
+        return next
+      })
+      setRecitingVerseNum(verse.verseNumber)
+
+      navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then((stream) => {
+          mediaStreamRef.current = stream
+          const recorder = new MediaRecorder(stream)
+          mediaRecorderRef.current = recorder
+          const chunks: BlobPart[] = []
+          recorder.ondataavailable = (e) => {
+            if (e.data.size > 0) chunks.push(e.data)
+          }
+          recorder.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop())
+            mediaStreamRef.current = null
+            setRecitingVerseNum(null)
+            const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })
+            if (blob.size < 400) {
+              setRecitationErrors((prev) => ({
+                ...prev,
+                [verse.verseNumber]: 'Rakaman terlalu pendek. Sila baca ayat sekurang-kurangnya 2 saat.',
+              }))
+              return
+            }
+            setAnalyzingVerseNum(verse.verseNumber)
+            const reader = new FileReader()
+            reader.onloadend = async () => {
+              try {
+                const b64 = String(reader.result || '').split(',')[1] || ''
+                const res = await fetch('/api/asr', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    audioBase64: b64,
+                    mimeType: blob.type || 'audio/webm',
+                    languageHint: 'ar',
+                  }),
+                })
+                const data = (await res.json()) as { success?: boolean; text?: string; error?: string }
+                if (data.success && data.text) {
+                  const summary = compareRecitedArabicWords(verse.arabic, data.text)
+                  setRecitationResults((prev) => ({ ...prev, [verse.verseNumber]: summary }))
+                  if (summary.accuracy >= 70) store.addXp(10)
+                } else {
+                  setRecitationErrors((prev) => ({
+                    ...prev,
+                    [verse.verseNumber]: data.error || 'Tidak dapat mengecam bacaan buat masa ini. Cuba lagi dengan suara lebih jelas.',
+                  }))
+                }
+              } catch {
+                setRecitationErrors((prev) => ({
+                  ...prev,
+                  [verse.verseNumber]: 'Sambungan semakan bacaan tergendala. Sila cuba sebentar lagi.',
+                }))
+              } finally {
+                setAnalyzingVerseNum(null)
+              }
+            }
+            reader.readAsDataURL(blob)
+          }
+          recorder.start()
+          window.setTimeout(() => {
+            if (recorder.state === 'recording') recorder.stop()
+          }, 8000)
+        })
+        .catch(() => {
+          setRecitingVerseNum(null)
+          setRecitationErrors((prev) => ({
+            ...prev,
+            [verse.verseNumber]: 'Akses mikrofon tidak dibenarkan. Sila benarkan mikrofon di tetapan pelayar.',
+          }))
+        })
+    },
+    [recitingVerseNum, store]
+  )
 
   // Word-by-Word Analysis powered by real Quranic vocabulary dictionary
   const getWordAnalysis = (word: string, _verseNum: number, wordIndex: number): WordAnalysis => {
@@ -195,8 +442,8 @@ export function QuranVerseView({
 
   return (
     <>
-      {/* Reader Header — Contextual Surah Info + Clear BM Toggle & Quick Audio Trigger */}
-      <div className="flex items-center justify-between gap-2 mb-2.5">
+      {/* Reader Header — Row 1: Back + Untruncated Surah Title + Primary BM & Audio Controls */}
+      <div className="flex items-center justify-between gap-2 mb-2">
         <button
           type="button"
           className="flex min-h-[44px] items-center gap-1 text-sm font-semibold px-2 -ml-2 rounded-xl shrink-0 qp-touch"
@@ -205,7 +452,7 @@ export function QuranVerseView({
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" /> Kembali
         </button>
-        <div className="text-center min-w-0 flex-1">
+        <div className="text-center min-w-0 flex-1 px-1">
           <div className="text-[11px] font-medium truncate" style={{ color: 'var(--qp-ink-muted)' }}>
             Surah {selectedSurah} · {surahInfo?.versesCount || verses.length} Ayat
           </div>
@@ -219,7 +466,7 @@ export function QuranVerseView({
             data-testid="reader-bm-toggle"
             aria-label={showTranslation ? 'Sembunyikan terjemahan Bahasa Melayu' : 'Tunjukkan terjemahan Bahasa Melayu'}
             aria-pressed={showTranslation}
-            className="min-h-[38px] px-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition-colors qp-touch"
+            className="min-h-[42px] px-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition-colors qp-touch"
             style={{
               background: showTranslation ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
               color: showTranslation ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
@@ -231,57 +478,27 @@ export function QuranVerseView({
           </button>
           <button
             type="button"
-            aria-label={isPlaying ? 'Jeda bacaan surah' : 'Mainkan bacaan surah'}
-            aria-pressed={isPlaying}
+            aria-label={isPlayingCurrentSurah ? 'Jeda bacaan surah' : 'Mainkan bacaan surah'}
+            aria-pressed={isPlayingCurrentSurah}
             className="qp-touch-target rounded-xl qp-touch"
             style={{
-              background: isPlaying ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
-              color: isPlaying ? 'var(--qp-gold)' : 'var(--qp-accent)',
-              border: `1px solid ${isPlaying ? 'var(--qp-gold-border)' : 'var(--qp-accent-border)'}`,
+              background: isPlayingCurrentSurah ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
+              color: isPlayingCurrentSurah ? 'var(--qp-gold)' : 'var(--qp-accent)',
+              border: `1px solid ${isPlayingCurrentSurah ? 'var(--qp-gold-border)' : 'var(--qp-accent-border)'}`,
             }}
             onClick={() => togglePlay(currentPlayingAyah || 1)}
           >
-            {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
-          </button>
-          <button
-            type="button"
-            aria-label="Tukar mod perkataan demi perkataan"
-            aria-pressed={showWordByWord}
-            className="qp-touch-target rounded-xl qp-touch"
-            style={{ background: 'var(--qp-accent-bg)' }}
-            onClick={() => setShowWordByWord(!showWordByWord)}
-          >
-            <Sparkles className="h-4 w-4" style={{ color: showWordByWord ? 'var(--qp-gold)' : 'var(--qp-accent)' }} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Tunjuk warna tajwid"
-            aria-pressed={showTajwid}
-            className="qp-touch-target rounded-xl qp-touch"
-            style={{ background: 'var(--qp-accent-bg)' }}
-            onClick={() => setShowTajwid(!showTajwid)}
-          >
-            <BookOpen className="h-4 w-4" style={{ color: showTajwid ? 'var(--qp-gold)' : 'var(--qp-accent)' }} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label={store.isSurahBookmarked(selectedSurah) ? 'Buang tanda surah ini' : 'Tanda surah ini'}
-            aria-pressed={store.isSurahBookmarked(selectedSurah)}
-            className="qp-touch-target rounded-xl qp-touch"
-            style={{ background: 'var(--qp-accent-bg)' }}
-            onClick={() => store.toggleSurahBookmark(selectedSurah)}
-          >
-            <Bookmark className="h-4 w-4" style={{ color: store.isSurahBookmarked(selectedSurah) ? 'var(--qp-gold)' : 'var(--qp-accent)' }} fill={store.isSurahBookmarked(selectedSurah) ? 'currentColor' : 'none'} aria-hidden="true" />
+            {isPlayingCurrentSurah ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {/* Voice Follow + Mod Sembunyi Ayat + Rasm Uthmani Metadata */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-1.5">
+      {/* Row 2: Voice Follow + Mod Hafazan + Reader Toggles (Word-by-Word, Tajwid, Bookmark) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <motion.button
             type="button"
-            className="flex min-h-[38px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold"
+            className="flex min-h-[40px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold"
             style={{
               background: isVoiceFollowing ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
               border: `1px solid ${isVoiceFollowing ? 'var(--qp-gold-border)' : 'var(--qp-accent-border)'}`,
@@ -295,7 +512,7 @@ export function QuranVerseView({
           </motion.button>
           <motion.button
             type="button"
-            className="flex min-h-[38px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold"
+            className="flex min-h-[40px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold"
             style={{
               background: hideVerses ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
               border: `1px solid ${hideVerses ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
@@ -313,22 +530,76 @@ export function QuranVerseView({
           </motion.button>
         </div>
 
-        {/* Clean unboxed metadata row */}
-        <div className="flex items-center gap-1.5 text-[11px] font-medium" style={{ color: 'var(--qp-ink-muted)' }}>
-          <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--qp-emerald)' }}>
-            <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-            Rasm Uthmani
-          </span>
-          {hijriDate && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1" style={{ color: 'var(--qp-gold)' }}>
-                <Calendar className="h-3 w-3" aria-hidden="true" />
-                {hijriDate}
-              </span>
-            </>
-          )}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="reader-display-audio-btn"
+            aria-label="Paparan tulisan dan tetapan audio"
+            aria-expanded={showAudioSettings}
+            className="min-h-[40px] px-2.5 rounded-xl inline-flex items-center justify-center gap-1 text-xs font-bold qp-touch"
+            style={{
+              background: showAudioSettings ? 'var(--qp-gold-solid)' : 'var(--qp-gold-bg)',
+              color: showAudioSettings ? 'var(--qp-gold-ink)' : 'var(--qp-gold)',
+              border: `1px solid ${showAudioSettings ? 'var(--qp-gold-solid)' : 'var(--qp-gold-border)'}`,
+            }}
+            onClick={() => setShowAudioSettings(true)}
+          >
+            <span>Aa</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Tukar mod perkataan demi perkataan"
+            aria-pressed={showWordByWord}
+            className="min-h-[40px] min-w-[40px] rounded-xl inline-flex items-center justify-center qp-touch"
+            style={{
+              background: showWordByWord ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
+              border: `1px solid ${showWordByWord ? 'var(--qp-gold-border)' : 'var(--qp-accent-border)'}`,
+            }}
+            onClick={() => setShowWordByWord(!showWordByWord)}
+          >
+            <Sparkles className="h-4 w-4" style={{ color: showWordByWord ? 'var(--qp-gold)' : 'var(--qp-accent)' }} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Tunjuk warna tajwid"
+            aria-pressed={showTajwid}
+            className="min-h-[40px] min-w-[40px] rounded-xl inline-flex items-center justify-center qp-touch"
+            style={{
+              background: showTajwid ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
+              border: `1px solid ${showTajwid ? 'var(--qp-gold-border)' : 'var(--qp-accent-border)'}`,
+            }}
+            onClick={() => setShowTajwid(!showTajwid)}
+          >
+            <BookOpen className="h-4 w-4" style={{ color: showTajwid ? 'var(--qp-gold)' : 'var(--qp-accent)' }} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label={store.isSurahBookmarked(selectedSurah) ? 'Buang tanda surah ini' : 'Tanda surah ini'}
+            aria-pressed={store.isSurahBookmarked(selectedSurah)}
+            className="min-h-[40px] min-w-[40px] rounded-xl inline-flex items-center justify-center qp-touch"
+            style={{
+              background: store.isSurahBookmarked(selectedSurah) ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
+              border: `1px solid ${store.isSurahBookmarked(selectedSurah) ? 'var(--qp-gold-border)' : 'var(--qp-accent-border)'}`,
+            }}
+            onClick={() => store.toggleSurahBookmark(selectedSurah)}
+          >
+            <Bookmark className="h-4 w-4" style={{ color: store.isSurahBookmarked(selectedSurah) ? 'var(--qp-gold)' : 'var(--qp-accent)' }} fill={store.isSurahBookmarked(selectedSurah) ? 'currentColor' : 'none'} aria-hidden="true" />
+          </button>
         </div>
+      </div>
+
+      {/* Clean unboxed Rasm Uthmani & Hijri metadata row */}
+      <div className="flex items-center justify-between gap-2 text-[11px] font-medium mb-3" style={{ color: 'var(--qp-ink-muted)' }}>
+        <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--qp-emerald)' }}>
+          <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+          Rasm Uthmani
+        </span>
+        {hijriDate && (
+          <span className="inline-flex items-center gap-1" style={{ color: 'var(--qp-gold)' }}>
+            <Calendar className="h-3 w-3" aria-hidden="true" />
+            {hijriDate}
+          </span>
+        )}
       </div>
 
       {hideVerses && (
@@ -355,15 +626,15 @@ export function QuranVerseView({
         </div>
       )}
 
-      {/* Surah Info Banner — Deep Pine-Teal Qaasid Header */}
+      {/* Surah Info Banner — Theme-Adaptive Qaasid Header */}
       <div className="qp-card-hero rounded-2xl p-5 mb-3 text-center">
-        <div className="text-3xl font-arabic mb-1" style={{ color: '#F7F1E3' }} lang="ar">
+        <div className="text-3xl font-arabic mb-1" style={{ color: 'var(--qp-ink)' }} lang="ar">
           {surahInfo?.name}
         </div>
-        <div className="font-display text-base font-bold" style={{ color: '#ECC46C' }}>
+        <div className="font-display text-base font-bold" style={{ color: 'var(--qp-gold)' }}>
           {surahInfo?.nameMs}
         </div>
-        <div className="text-xs mt-1" style={{ color: '#BFD8D2' }}>
+        <div className="text-xs mt-1" style={{ color: 'var(--qp-ink-secondary)' }}>
           {surahInfo?.nameEn} · {surahInfo?.versesCount} Ayat · {surahInfo?.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyyah'} · Juz {surahInfo?.juz.join(', ')}
         </div>
       </div>
@@ -428,276 +699,91 @@ export function QuranVerseView({
         </div>
       )}
 
-      {/* Verses — Qaasid Clean Emerald-Teal Top Ayah Header Bar + High-Contrast Script */}
+      {/* Verses — Memoized QuranVerseCard + Progressive Rendering for Long Surahs */}
       {!isLoadingVerses && verses.length > 0 && (
         <div className="space-y-3.5">
-          {verses.map((verse) => {
-            const isPlayingAyah = currentPlayingAyah === verse.verseNumber || voiceFollowAyah === verse.verseNumber
-            const isSajda = sajdaData?.ayahs.includes(verse.verseNumber)
+          {verses.slice(0, effectiveVisibleCount).map((verse) => {
+            const isPlayingAyah =
+              (isPlayingCurrentSurah && currentPlayingAyah === verse.verseNumber) ||
+              voiceFollowAyah === verse.verseNumber
+            const isSajda = Boolean(sajdaData?.ayahs.includes(verse.verseNumber))
             const sajdaType = sajdaData?.types[verse.verseNumber]
             const isBookmarked = store.isVerseBookmarked(selectedSurah, verse.verseNumber)
             const isBlurred = hideVerses && !revealedVerses.has(verse.verseNumber)
 
             return (
-              <div
+              <QuranVerseCard
                 key={verse.verseNumber}
-                ref={(el) => {
-                  ayahRefs.current[verse.verseNumber] = el
-                }}
-                data-playing={isPlayingAyah ? 'true' : 'false'}
-                className={`qp-verse-item-virtual rounded-2xl p-4 sm:p-5 transition-colors ${isPlayingAyah ? 'qp-audio-card-active' : ''}`}
-                style={{
-                  background: isPlayingAyah ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
-                  border: `1px solid ${isPlayingAyah ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
-                }}
-              >
-                {/* Qaasid Signature Top Ayah Action Bar */}
-                <div
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 mb-3.5"
-                  style={{
-                    background: isPlayingAyah ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
-                    border: `1px solid ${isPlayingAyah ? 'var(--qp-gold-border)' : 'var(--qp-accent-border)'}`,
-                  }}
-                >
-                  {/* Left: Ayah Medallion + Juz + Sajda */}
-                  <div className="flex items-center gap-2">
-                    <div
-                      className="relative flex-shrink-0 h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold tabular-nums transition-colors"
-                      style={{
-                        background: isPlayingAyah ? 'var(--qp-gold-solid)' : 'var(--qp-gold-bg)',
-                        color: isPlayingAyah ? 'var(--qp-gold-ink)' : 'var(--qp-gold)',
-                        border: '1px solid var(--qp-gold-border)',
-                      }}
-                    >
-                      <AudioPulseRing
-                        active={isPlayingAyah && !isAudioLoading}
-                        color="rgba(226, 179, 78, 0.85)"
-                        speed={playbackSpeed}
-                        rounded="full"
-                        testId={`verse-pulse-ring-${verse.verseNumber}`}
-                      />
-                      <span className="relative z-10">{verse.verseNumber}</span>
-                    </div>
-
-                    <span className="text-[11px] font-semibold tabular-nums" style={{ color: 'var(--qp-ink-muted)' }}>
-                      {selectedSurah}:{verse.verseNumber} · Juz {surahInfo?.juz[0] || '?'}
-                    </span>
-
-                    {isPlayingAyah && (
-                      <span
-                        data-testid="active-playing-badge"
-                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold"
-                        style={{
-                          background: 'var(--qp-gold-solid)',
-                          color: 'var(--qp-gold-ink)',
-                        }}
-                      >
-                        Sedang Dimainkan
-                      </span>
-                    )}
-
-                    {isSajda && (
-                      <span
-                        className="text-[11px] font-bold"
-                        style={{ color: sajdaType === 'wajib' ? 'var(--qp-rose)' : 'var(--qp-emerald)' }}
-                        title={`Sajda ${sajdaType}`}
-                      >
-                        · Sajda {sajdaType === 'wajib' ? 'Wajib' : 'Sunnah'}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Right: Inline Action Controls */}
-                  <div className="flex items-center gap-1 flex-wrap">
-                    <button
-                      type="button"
-                      className="relative px-2.5 py-1 min-h-[34px] rounded-lg text-xs flex items-center gap-1.5 transition-colors qp-touch"
-                      style={{
-                        background: isPlayingAyah ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
-                        border: `1px solid ${isPlayingAyah ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
-                        color: isPlayingAyah ? 'var(--qp-gold-ink)' : 'var(--qp-ink)',
-                      }}
-                      onClick={() => togglePlay(verse.verseNumber)}
-                      aria-label={isPlayingAyah ? `Berhenti dengar ayat ${verse.verseNumber}` : `Dengar bacaan ayat ${verse.verseNumber}`}
-                      aria-pressed={isPlayingAyah}
-                    >
-                      <AudioPulseRing
-                        active={isPlayingAyah && !isAudioLoading}
-                        color="rgba(226, 179, 78, 0.55)"
-                        speed={playbackSpeed}
-                        rounded="lg"
-                        subtle
-                      />
-                      {isPlayingAyah && isAudioLoading ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin relative z-10" aria-hidden="true" />
-                      ) : isPlayingAyah ? (
-                        <Pause className="h-3.5 w-3.5 relative z-10" aria-hidden="true" />
-                      ) : (
-                        <Play className="h-3.5 w-3.5 relative z-10" aria-hidden="true" />
-                      )}
-                      {isPlayingAyah && (
-                        <AudioWaveform
-                          active={!isAudioLoading}
-                          loading={isAudioLoading}
-                          bars={4}
-                          size="xs"
-                          speed={playbackSpeed}
-                          color={isPlayingAyah ? '#091A18' : '#E2B34E'}
-                          seed={`verse-${selectedSurah}-${verse.verseNumber}`}
-                          testId={`verse-waveform-${verse.verseNumber}`}
-                        />
-                      )}
-                      <span className="text-[11px] font-bold relative z-10 whitespace-nowrap">
-                        {isPlayingAyah && isAudioLoading ? 'Memuat...' : isPlayingAyah ? 'Berhenti' : 'Dengar'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="min-h-[34px] px-2 rounded-lg text-xs font-semibold flex items-center gap-1 qp-touch"
-                      style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}
-                      onClick={() =>
-                        store.askUstazAboutVerse(
-                          `Terangkan tafsir ringkas dan pengajaran utama bagi Surah ${surahInfo?.nameMs || selectedSurah} ayat ${verse.verseNumber}: "${verse.translation}"`
-                        )
-                      }
-                      title="Tanya Ustaz AI tentang ayat ini"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span className="text-[11px] hidden sm:inline">Tanya AI</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="min-h-[34px] min-w-[34px] rounded-lg flex items-center justify-center qp-touch"
-                      style={{
-                        background: isBookmarked ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
-                        color: isBookmarked ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
-                      }}
-                      onClick={() => store.toggleVerseBookmark(selectedSurah, verse.verseNumber)}
-                      title="Simpan penanda buku"
-                      aria-label={`Tanda ayat ${verse.verseNumber}`}
-                    >
-                      <Bookmark className="h-3.5 w-3.5" fill={isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
-                    </button>
-
-                    <button
-                      type="button"
-                      className="min-h-[34px] min-w-[34px] rounded-lg flex items-center justify-center qp-touch"
-                      style={{
-                        background: copiedVerse === verse.verseNumber ? 'var(--qp-emerald-bg)' : 'var(--qp-surface)',
-                        color: copiedVerse === verse.verseNumber ? 'var(--qp-emerald)' : 'var(--qp-ink-secondary)',
-                      }}
-                      onClick={() => void handleShareVerse(verse)}
-                      title="Kongsi atau salin ayat"
-                      aria-label={`Kongsi ayat ${verse.verseNumber}`}
-                    >
-                      {copiedVerse === verse.verseNumber ? (
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      className="min-h-[34px] min-w-[34px] rounded-lg flex items-center justify-center qp-touch"
-                      style={{ background: 'var(--qp-emerald-bg)', color: 'var(--qp-emerald)' }}
-                      onClick={() => {
-                        setPosterPayload({
-                          arabic: verse.arabic,
-                          translationMs: verse.translation,
-                          reference: `Surah ${surahInfo?.nameMs || selectedSurah} (${selectedSurah}:${verse.verseNumber})`,
-                          eyebrow: 'AYAT AL-QURAN',
-                        })
-                        setPosterOpen(true)
-                      }}
-                      title="Jana Poster 1080p"
-                      aria-label={`Jana poster 1080p untuk ayat ${verse.verseNumber}`}
-                    >
-                      <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Arabic Script — High-Contrast Theme-Safe Rasm Uthmani */}
-                {showWordByWord ? (
-                  <p
-                    className={`text-right text-2xl sm:text-[26px] leading-[2.45] font-arabic transition-all ${isBlurred ? 'blur-md select-none cursor-pointer' : ''}`}
-                    style={{ color: 'var(--qp-ink)', direction: 'rtl' }}
-                    lang="ar"
-                    onClick={isBlurred ? () => toggleRevealVerse(verse.verseNumber) : undefined}
-                  >
-                    {verse.arabic.split(/\s+/).filter(Boolean).map((word, wi) => (
-                      <button
-                        key={wi}
-                        type="button"
-                        className="inline-block rounded px-1 transition-colors"
-                        style={{
-                          background:
-                            selectedWord?.verseNum === verse.verseNumber && selectedWord?.wordIndex === wi
-                              ? 'var(--qp-gold-bg)'
-                              : 'transparent',
-                          borderBottom:
-                            selectedWord?.verseNum === verse.verseNumber && selectedWord?.wordIndex === wi
-                              ? '2px solid var(--qp-gold-solid)'
-                              : '2px solid transparent',
-                        }}
-                        onClick={() => {
-                          if (isBlurred) {
-                            toggleRevealVerse(verse.verseNumber)
-                            return
-                          }
-                          setSelectedWord({ word, verseNum: verse.verseNumber, wordIndex: wi })
-                        }}
-                      >
-                        {word}
-                      </button>
-                    ))}
-                  </p>
-                ) : (
-                  <p
-                    className={`text-right text-2xl sm:text-[26px] leading-[2.3] font-arabic transition-all ${hideVerses ? 'cursor-pointer' : ''} ${isBlurred ? 'blur-md select-none' : ''}`}
-                    style={{ color: 'var(--qp-ink)', direction: 'rtl' }}
-                    lang="ar"
-                    onClick={hideVerses ? () => toggleRevealVerse(verse.verseNumber) : undefined}
-                    title={hideVerses ? (isBlurred ? 'Ketik untuk intai ayat' : 'Ketik untuk sembunyi semula') : undefined}
-                  >
-                    {isPlayingAyah && currentWordIndex !== null
-                      ? verse.arabic.split(/\s+/).filter(Boolean).map((word, wi) => (
-                          <motion.span
-                            key={wi}
-                            className="inline-block"
-                            style={{
-                              color: wi === currentWordIndex ? 'var(--qp-gold)' : 'var(--qp-ink)',
-                              fontWeight: wi === currentWordIndex ? 700 : 400,
-                            }}
-                            animate={wi === currentWordIndex ? { scale: [1, 1.08, 1] } : {}}
-                            transition={{ type: 'tween', duration: 0.3 }}
-                          >
-                            {word}{' '}
-                          </motion.span>
-                        ))
-                      : verse.arabic}
-                  </p>
-                )}
-
-                {/* Malay translation */}
-                {showTranslation && (
-                  <p className="mt-3 text-sm sm:text-[15px] leading-relaxed" style={{ color: 'var(--qp-ink-secondary)' }}>
-                    {verse.translation}
-                  </p>
-                )}
-
-                {/* English translation */}
-                {showEnTranslation && verse.translationEn && (
-                  <p className="mt-1.5 text-xs leading-relaxed italic" style={{ color: 'var(--qp-ink-muted)' }}>
-                    {verse.translationEn}
-                  </p>
-                )}
-              </div>
+                verse={verse}
+                selectedSurah={selectedSurah}
+                surahNameMs={surahInfo?.nameMs || `Surah ${selectedSurah}`}
+                juzNumber={surahInfo?.juz[0] || '?'}
+                isPlayingAyah={isPlayingAyah}
+                isAudioLoading={isPlayingAyah && isAudioLoading}
+                playbackSpeed={playbackSpeed}
+                currentWordIndex={isPlayingAyah ? currentWordIndex : null}
+                isSajda={isSajda}
+                sajdaType={sajdaType}
+                isBookmarked={isBookmarked}
+                copied={copiedVerse === verse.verseNumber}
+                hideVerses={hideVerses}
+                isBlurred={isBlurred}
+                showWordByWord={showWordByWord}
+                selectedWordIndex={
+                  selectedWord?.verseNum === verse.verseNumber ? selectedWord.wordIndex : null
+                }
+                showTranslation={showTranslation}
+                showEnTranslation={showEnTranslation}
+                arabicFontSizePx={arabicSpec.fontSizePx}
+                arabicLineHeight={arabicSpec.lineHeight}
+                translationFontSizePx={translationSpec.fontSizePx}
+                translationLineHeight={translationSpec.lineHeight}
+                isCheckingRecitation={recitingVerseNum === verse.verseNumber}
+                isAnalyzingRecitation={analyzingVerseNum === verse.verseNumber}
+                recitationResult={recitationResults[verse.verseNumber] ?? null}
+                recitationError={recitationErrors[verse.verseNumber] ?? null}
+                registerRef={registerAyahRef}
+                onTogglePlay={togglePlay}
+                onAskUstaz={handleAskUstazVerse}
+                onToggleBookmark={handleToggleBookmarkVerse}
+                onShare={handleShareVerse}
+                onOpenPoster={handleOpenPosterVerse}
+                onToggleReveal={toggleRevealVerse}
+                onSelectWord={handleSelectWord}
+                onToggleReciteCheck={handleToggleReciteCheck}
+                onDismissReciteResult={handleDismissReciteResult}
+              />
             )
           })}
+
+          {effectiveVisibleCount < verses.length && (
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setVisibleVerseCount(Math.min(verses.length, effectiveVisibleCount + 40))}
+                className="min-h-[44px] px-4 rounded-xl text-xs font-bold qp-touch"
+                style={{
+                  background: 'var(--qp-gold-bg)',
+                  color: 'var(--qp-gold)',
+                  border: '1px solid var(--qp-gold-border)',
+                }}
+              >
+                Muat 40 ayat seterusnya ({verses.length - effectiveVisibleCount} berbaki)
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleVerseCount(verses.length)}
+                className="min-h-[44px] px-4 rounded-xl text-xs font-semibold qp-touch"
+                style={{
+                  background: 'var(--qp-surface)',
+                  color: 'var(--qp-ink-secondary)',
+                  border: '1px solid var(--qp-border)',
+                }}
+              >
+                Papar semua ({verses.length} ayat)
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -839,24 +925,59 @@ export function QuranVerseView({
           </motion.button>
         )}
 
-        {/* Juz Progress Card */}
+        {/* Interactive In-Reader Khatam & Juz Session Card */}
         {surahInfo && (
-          <div className="qp-card rounded-2xl p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Target className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} aria-hidden="true" />
-              <span className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>Kemajuan Juz {surahInfo.juz[0]}</span>
+          <div className="qp-card rounded-2xl p-4 space-y-3" data-testid="reader-khatam-card">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Target className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>
+                    Kemajuan Khatam &amp; Juz {surahInfo.juz[0]}
+                  </div>
+                  <div className="text-[11px] tabular-nums" style={{ color: 'var(--qp-ink-muted)' }}>
+                    {khatamSummary.pagesReadCount}/{khatamSummary.totalPages} muka ({khatamSummary.percent}%) · Sasaran {khatamSummary.pagesPerDay} muka/hari (~{khatamSummary.pagesPerSolat}/solat)
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-testid="reader-khatam-mark-page"
+                disabled={!khatamSummary.nextUnreadPage}
+                onClick={handleMarkNextKhatamPage}
+                className="min-h-[40px] px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-50 qp-touch"
+                style={{
+                  background: 'var(--qp-gold-solid)',
+                  color: 'var(--qp-gold-ink)',
+                }}
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {khatamSummary.nextUnreadPage
+                    ? `+1 Muka (${khatamSummary.nextUnreadPage})`
+                    : 'Khatam 604 Muka'}
+                </span>
+              </button>
             </div>
+
             <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--qp-surface-elevated)' }}>
               <div
-                className="h-full rounded-full"
+                className="h-full rounded-full transition-all duration-300"
                 style={{
-                  width: `${getJuzProgress(surahInfo.juz[0])}%`,
+                  width: `${Math.max(khatamSummary.percent, getJuzProgress(surahInfo.juz[0]) > 0 ? 2 : 0)}%`,
                   background: 'linear-gradient(90deg, var(--qp-accent-strong), var(--qp-gold-solid))',
                 }}
               />
             </div>
-            <div className="text-[11px] mt-1.5" style={{ color: 'var(--qp-ink-muted)' }}>
-              {getJuzProgress(surahInfo.juz[0])}% lengkap · Sumber: islam.gov.my
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>
+              <span>Kemajuan Juz {surahInfo.juz[0]}: {getJuzProgress(surahInfo.juz[0])}%</span>
+              {lastMarkedKhatamPage && (
+                <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--qp-emerald)' }}>
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  Muka {lastMarkedKhatamPage} direkod (+15 XP)
+                </span>
+              )}
             </div>
           </div>
         )}
@@ -914,110 +1035,154 @@ export function QuranVerseView({
       />
 
       {/* Spacer so bottom cards stay clear of the floating recitation bar */}
-      {(isPlaying || isVoiceFollowing) && <div className="h-32" aria-hidden="true" />}
+      {(audioActive || isVoiceFollowing) && <div className="h-36" aria-hidden="true" />}
 
-      {/* Fixed Recitation Player Bar with Live Waveform & Acoustic Pulse */}
+      {/* Fixed Recitation Player Bar with Scrubbable Progress, Live Waveform & Sleep Timer */}
       <AnimatePresence>
-        {(isPlaying || isVoiceFollowing) && (
+        {store.activeTab === 'quran' && (audioActive || isVoiceFollowing) && (
           <motion.div
             key="quran-audio-player-shell"
             initial={{ y: 24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-[76px] left-3 right-3 z-40 lg:bottom-5 lg:left-[280px] lg:right-6 pointer-events-none"
+            className="fixed bottom-[66px] left-2.5 right-2.5 z-40 lg:bottom-5 lg:left-[280px] lg:right-6 pointer-events-none"
           >
             <section
               aria-label="Pemain audio bacaan Al-Quran"
               data-testid="quran-audio-player"
-              className="pointer-events-auto max-w-3xl mx-auto rounded-2xl px-3.5 py-3 shadow-2xl space-y-2.5"
+              className="pointer-events-auto max-w-3xl mx-auto rounded-2xl px-3.5 py-3 shadow-2xl space-y-2"
               style={{
-                background: 'var(--qp-surface-solid, #1e2154)',
-                border: '1px solid var(--qp-gold-border, var(--qp-gold-bg))',
+                background: 'var(--qp-surface-solid)',
+                border: '1px solid var(--qp-gold-border)',
               }}
             >
-            {/* Top metadata + live waveform row */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 text-xs font-semibold truncate" style={{ color: 'var(--qp-ink, var(--qp-ink))' }}>
-                  <span className="truncate">{surahInfo?.nameMs || `Surah ${selectedSurah}`}</span>
-                  <span aria-hidden="true" style={{ color: 'var(--qp-ink-muted)' }}>·</span>
-                  <span className="tabular-nums whitespace-nowrap" style={{ color: 'var(--qp-gold, #ecd078)' }}>
-                    Ayat {currentPlayingAyah || voiceFollowAyah || 1}/{surahInfo?.versesCount || '?'}
-                  </span>
+              {/* Top metadata + live waveform row */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold truncate" style={{ color: 'var(--qp-ink)' }}>
+                    <span className="truncate">{playingSurahMeta?.nameMs || `Surah ${audioSurahId}`}</span>
+                    <span aria-hidden="true" style={{ color: 'var(--qp-ink-muted)' }}>·</span>
+                    <span className="tabular-nums whitespace-nowrap" style={{ color: 'var(--qp-gold)' }}>
+                      Ayat {voiceFollowAyah || audioAyahNumber}/{playingSurahMeta?.versesCount || '?'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[11px] mt-0.5 truncate" style={{ color: 'var(--qp-ink-muted)' }}>
+                    <span className="truncate">{reciterMeta.nameMs}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">{playbackSpeed}x</span>
+                    {audioDuration > 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">
+                          {formatAudioTime(audioCurrentTime)} / {formatAudioTime(audioDuration)}
+                        </span>
+                      </>
+                    )}
+                    {sleepBadge && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-0.5 tabular-nums font-semibold" style={{ color: 'var(--qp-gold)' }}>
+                          <Moon className="h-3 w-3" aria-hidden="true" />
+                          {sleepBadge}
+                        </span>
+                      </>
+                    )}
+                    {isAudioLoading && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span style={{ color: 'var(--qp-gold)' }}>Memuatkan...</span>
+                      </>
+                    )}
+                    {audioError && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span style={{ color: 'var(--qp-rose)' }}>{audioError}</span>
+                      </>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] mt-0.5 truncate" style={{ color: 'var(--qp-ink-muted, #a6b2d0)' }}>
-                  <span className="truncate">
-                    {RECITERS.find((r) => r.id === reciter)?.nameMs || 'Qari'}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{playbackSpeed}x</span>
-                  {audioDuration > 0 && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">
-                        {formatAudioTime(audioCurrentTime)} / {formatAudioTime(audioDuration)}
-                      </span>
-                    </>
-                  )}
-                  {isAudioLoading && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span style={{ color: 'var(--qp-gold, #ecd078)' }}>Memuatkan...</span>
-                    </>
-                  )}
-                  {audioError && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span style={{ color: 'var(--qp-rose, #fda4af)' }}>{audioError}</span>
-                    </>
-                  )}
+
+                {/* Animated multi-bar recitation waveform */}
+                <div className="shrink-0 flex items-center">
+                  <AudioWaveform
+                    active={(isPlaying && !isAudioLoading) || isVoiceFollowing}
+                    loading={isAudioLoading}
+                    bars={16}
+                    size="md"
+                    speed={playbackSpeed}
+                    color="var(--qp-gold)"
+                    mutedColor="rgba(165, 180, 252, 0.28)"
+                    seed={`player-${audioSurahId}-${audioAyahNumber}`}
+                    progress={computeProgressRatio(audioCurrentTime, audioDuration)}
+                    ariaLabel="Gelombang audio bacaan ayat Al-Quran"
+                    testId="quran-player-waveform"
+                  />
                 </div>
               </div>
 
-              {/* Animated multi-bar recitation waveform */}
-              <div className="shrink-0 flex items-center">
-                <AudioWaveform
-                  active={(isPlaying && !isAudioLoading) || isVoiceFollowing}
-                  loading={isAudioLoading}
-                  bars={18}
-                  size="md"
-                  speed={playbackSpeed}
-                  color="var(--qp-gold)"
-                  mutedColor="rgba(165, 180, 252, 0.28)"
-                  seed={`player-${selectedSurah}-${currentPlayingAyah || 1}`}
-                  progress={computeProgressRatio(audioCurrentTime, audioDuration)}
-                  ariaLabel="Gelombang audio bacaan ayat Al-Quran"
-                  testId="quran-player-waveform"
-                />
-              </div>
-            </div>
+              {/* Scrubbable progress bar */}
+              {audioDuration > 0 && seekTo && (
+                <div className="pt-0.5">
+                  <input
+                    type="range"
+                    aria-label="Kedudukan masa audio ayat"
+                    min={0}
+                    max={audioDuration}
+                    step={0.1}
+                    value={Math.min(audioCurrentTime, audioDuration)}
+                    onChange={(e) => seekTo(parseFloat(e.target.value))}
+                    className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[var(--qp-gold-solid)]"
+                    style={{
+                      background: `linear-gradient(to right, var(--qp-gold-solid) ${Math.round(computeProgressRatio(audioCurrentTime, audioDuration) * 100)}%, var(--qp-surface-elevated) ${Math.round(computeProgressRatio(audioCurrentTime, audioDuration) * 100)}%)`,
+                    }}
+                  />
+                </div>
+              )}
 
-            {/* Transport controls row */}
-            <div className="flex items-center justify-between gap-2 pt-1" style={{ borderTop: '1px solid var(--qp-border, rgba(148,163,240,0.2))' }}>
-              <button
-                type="button"
-                onClick={() => prevAyah?.()}
-                disabled={!currentPlayingAyah || currentPlayingAyah <= 1}
-                aria-label="Ayat sebelumnya"
-                className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors disabled:opacity-35 qp-touch"
-                style={{
-                  background: 'var(--qp-surface-elevated, #272b6b)',
-                  color: 'var(--qp-ink-secondary, #d7dff0)',
-                }}
-              >
-                <SkipBack className="h-4 w-4" aria-hidden="true" />
-              </button>
+              {/* Transport controls row */}
+              <div className="flex items-center justify-between gap-2 pt-1" style={{ borderTop: '1px solid var(--qp-border)' }}>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => prevAyah?.()}
+                    disabled={audioAyahNumber <= 1}
+                    aria-label="Ayat sebelumnya"
+                    className="min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center transition-colors disabled:opacity-35 qp-touch"
+                    style={{
+                      background: 'var(--qp-surface-elevated)',
+                      color: 'var(--qp-ink-secondary)',
+                    }}
+                  >
+                    <SkipBack className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAudioSettings(true)}
+                    aria-label="Tetapan paparan tulisan, Qari dan pemasa tidur"
+                    className="min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center transition-colors qp-touch"
+                    style={{
+                      background: repeatMode !== 'none' || sleepTimerMinutes > 0 ? 'var(--qp-gold-bg)' : 'var(--qp-surface-elevated)',
+                      color: repeatMode !== 'none' || sleepTimerMinutes > 0 ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
+                      border: repeatMode !== 'none' || sleepTimerMinutes > 0 ? '1px solid var(--qp-gold-border)' : '1px solid transparent',
+                    }}
+                  >
+                    {repeatMode !== 'none' ? (
+                      <Repeat className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
 
-              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => togglePlay()}
-                  aria-label={isPlaying ? 'Jeda bacaan Al-Quran' : 'Mainkan bacaan Al-Quran'}
+                  aria-label={isPlaying ? 'Jeda bacaan Al-Quran' : 'Sambung bacaan Al-Quran'}
                   className="relative h-11 w-11 rounded-full flex items-center justify-center transition-transform active:scale-95 qp-touch"
                   style={{
-                    background: 'var(--qp-gold-solid, var(--qp-gold))',
-                    color: 'var(--qp-gold-ink, #111232)',
+                    background: 'var(--qp-gold-solid)',
+                    color: 'var(--qp-gold-ink)',
                   }}
                 >
                   <AudioPulseRing
@@ -1035,122 +1200,60 @@ export function QuranVerseView({
                     <Play className="h-5 w-5 relative z-10 translate-x-[1px]" aria-hidden="true" />
                   )}
                 </button>
-              </div>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={nextAyah}
-                  aria-label="Ayat seterusnya"
-                  className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors qp-touch"
-                  style={{
-                    background: 'var(--qp-surface-elevated, #272b6b)',
-                    color: 'var(--qp-ink-secondary, #d7dff0)',
-                  }}
-                >
-                  <SkipForward className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowAudioSettings(true)}
-                  aria-label="Tetapan audio qari dan kelajuan"
-                  className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center gap-1 transition-colors qp-touch"
-                  style={{
-                    background: repeatMode !== 'none' ? 'var(--qp-gold-bg)' : 'var(--qp-surface-elevated, #272b6b)',
-                    color: repeatMode !== 'none' ? 'var(--qp-gold)' : 'var(--qp-ink-secondary, #d7dff0)',
-                    border: repeatMode !== 'none' ? '1px solid var(--qp-gold-border)' : '1px solid transparent',
-                  }}
-                >
-                  {repeatMode !== 'none' ? (
-                    <Repeat className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Volume2 className="h-4 w-4" aria-hidden="true" />
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={nextAyah}
+                    aria-label="Ayat seterusnya"
+                    className="min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center transition-colors qp-touch"
+                    style={{
+                      background: 'var(--qp-surface-elevated)',
+                      color: 'var(--qp-ink-secondary)',
+                    }}
+                  >
+                    <SkipForward className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  {stopAudio && (
+                    <button
+                      type="button"
+                      onClick={stopAudio}
+                      aria-label="Hentikan dan tutup pemain audio"
+                      className="min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center transition-colors qp-touch"
+                      style={{
+                        background: 'var(--qp-surface)',
+                        color: 'var(--qp-ink-muted)',
+                        border: '1px solid var(--qp-border)',
+                      }}
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
                   )}
-                </button>
+                </div>
               </div>
-            </div>
             </section>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Audio Settings Modal */}
-      <AnimatePresence>
-        {showAudioSettings && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-end justify-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <div className="absolute inset-0 bg-black/50" onClick={() => setShowAudioSettings(false)} />
-            <motion.div
-              className="relative w-full max-w-lg sm:max-w-xl md:max-w-2xl rounded-t-2xl p-4"
-              style={{ background: 'var(--qp-surface-elevated)' }}
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-            >
-              <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--qp-ink)' }}>Tetapan Audio</h4>
-              <div className="space-y-3">
-                <div>
-                  <div className="text-xs mb-1" style={{ color: 'var(--qp-ink-secondary)' }}>Qari</div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {RECITERS.map(r => (
-                      <button
-                        key={r.id}
-                        className="py-2 px-3 rounded-lg text-xs text-left flex items-center gap-2"
-                        style={{
-                          background: reciter === r.id ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
-                          color: reciter === r.id ? 'var(--qp-accent)' : 'var(--qp-ink-secondary)',
-                          border: `1px solid ${reciter === r.id ? 'var(--qp-accent-bg)' : 'var(--qp-accent-bg)'}`,
-                        }}
-                        onClick={() => setReciter(r.id)}
-                      >
-                        <Volume2 className="h-3.5 w-3.5 flex-shrink-0" style={{ color: reciter === r.id ? 'var(--qp-accent)' : 'var(--qp-ink-muted)' }} />
-                        <div className="flex flex-col">
-                          <span className="font-medium">{r.nameMs}</span>
-                          <span className="text-[9px]" style={{ color: 'var(--qp-ink-muted)' }}>{r.name}</span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs mb-1" style={{ color: 'var(--qp-ink-secondary)' }}>Kelajuan: {playbackSpeed}x</div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={5}
-                    value={[0.5, 0.75, 1.0, 1.25, 1.5, 2.0].indexOf(playbackSpeed)}
-                    onChange={e => setPlaybackSpeed([0.5, 0.75, 1.0, 1.25, 1.5, 2.0][parseInt(e.target.value)] || 1.0)}
-                    className="w-full"
-                  />
-                </div>
-                <div>
-                  <div className="text-xs mb-1" style={{ color: 'var(--qp-ink-secondary)' }}>Ulangan</div>
-                  <div className="flex gap-2">
-                    {(['none', 'single', 'surah', 'continuous'] as RepeatMode[]).map(mode => (
-                      <button
-                        key={mode}
-                        className="flex-1 py-2 rounded-lg text-xs"
-                        style={{
-                          background: repeatMode === mode ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
-                          color: repeatMode === mode ? 'var(--qp-accent)' : 'var(--qp-ink-secondary)',
-                          border: `1px solid ${repeatMode === mode ? 'var(--qp-accent-bg)' : 'var(--qp-accent-bg)'}`,
-                        }}
-                        onClick={() => setRepeatMode(mode)}
-                      >
-                        {mode === 'none' ? 'Tiada' : mode === 'single' ? 'Satu' : mode === 'surah' ? 'Surah' : 'Berterusan'}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Unified Reader Display, Font Size, Qari, Speed, Repeat & Sleep Timer Sheet */}
+      <QuranReaderSettingsSheet
+        open={showAudioSettings}
+        onClose={() => setShowAudioSettings(false)}
+        showTranslation={showTranslation}
+        setShowTranslation={setShowTranslation}
+        showEnTranslation={showEnTranslation}
+        setShowEnTranslation={setShowEnTranslation}
+        reciter={reciter}
+        setReciter={setReciter}
+        playbackSpeed={playbackSpeed}
+        setPlaybackSpeed={setPlaybackSpeed}
+        repeatMode={repeatMode}
+        setRepeatMode={setRepeatMode}
+        sleepTimerMinutes={sleepTimerMinutes}
+        sleepRemainingSec={sleepRemainingSec}
+        setSleepTimerMinutes={(mins) => setSleepTimerMinutes?.(mins)}
+      />
     </>
   )
 }

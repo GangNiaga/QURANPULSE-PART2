@@ -3,11 +3,12 @@
 import React, { useMemo, useState } from 'react'
 import {
   Search, BookOpen, Bookmark, Mic, X,
-  Clock, Star, Trophy, Target, Grid3X3, Brain, SlidersHorizontal, Zap, BookMarked, ChevronRight,
+  Clock, Star, Trophy, Target, Grid3X3, Brain, SlidersHorizontal, Zap, BookMarked, ChevronRight, WifiOff, Users,
 } from 'lucide-react'
 import type { ReadingMode, FilterType } from './types'
 import { MobileBottomSheet } from '@/components/quranpulse/MobileBottomSheet'
 import { SURAH_LIST } from '@/lib/quran-data'
+import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import {
   BESPOKE_3D_ASSETS,
   POPULAR_QUICK_JUMP_SURAHS,
@@ -78,6 +79,7 @@ export function QuranHeader({
   const [statsSheetOpen, setStatsSheetOpen] = useState(false)
   const [quickJumpOpen, setQuickJumpOpen] = useState(false)
   const [quickJumpQuery, setQuickJumpQuery] = useState('')
+  const openKhatamStudio = useQuranPulseStore((s) => s.openKhatamStudio)
 
   const quickJumpMatch = useMemo(
     () => parseQuranQuickJump(quickJumpQuery, SURAH_LIST),
@@ -102,36 +104,44 @@ export function QuranHeader({
     <div className="shrink-0">
       {/* Compact 1-Row Mode Bar + Mobile Search & Stats Sheet Triggers */}
       <div className="flex items-center gap-1.5 mb-2">
-        <div
-          role="tablist"
-          aria-label="Mod bacaan Al-Quran"
-          className="flex flex-1 min-w-0 gap-1 overflow-x-auto pb-0.5"
-          style={{ scrollbarWidth: 'none' }}
-        >
-          {MODE_TABS.map((tab) => {
-            const active = readingMode === tab.key
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className="flex min-h-[42px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors qp-touch"
-                style={{
-                  background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
-                  color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
-                  border: `1px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
-                }}
-                onClick={() => {
-                  setReadingMode(tab.key)
-                  setView('list')
-                }}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-              </button>
-            )
-          })}
+        <div className="relative flex-1 min-w-0">
+          <div
+            role="tablist"
+            aria-label="Mod bacaan Al-Quran"
+            className="flex gap-1 overflow-x-auto pb-0.5 pr-6 lg:pr-0"
+            style={{ scrollbarWidth: 'none' }}
+          >
+            {MODE_TABS.map((tab) => {
+              const active = readingMode === tab.key
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className="flex min-h-[42px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors qp-touch"
+                  style={{
+                    background: active ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
+                    color: active ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
+                    border: `1px solid ${active ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+                  }}
+                  onClick={() => {
+                    setReadingMode(tab.key)
+                    setView('list')
+                  }}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                </button>
+              )
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            data-testid="quran-tablist-fade"
+            className="pointer-events-none absolute inset-y-0 right-0 w-8 lg:hidden"
+            style={{ background: 'linear-gradient(to left, var(--qp-canvas), transparent)' }}
+          />
         </div>
 
         {/* Mobile Quick Search, Quick Jump & Stats/Filter Triggers (< lg) */}
@@ -229,6 +239,54 @@ export function QuranHeader({
           >
             <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Lompat</span>
+          </button>
+        </div>
+      )}
+
+      {/* Compact Studio Khatam, Offline Packs & Halaqah 30 Juz Strip */}
+      {showStatsBar && (
+        <div className="grid grid-cols-3 gap-1.5 mb-2.5">
+          <button
+            type="button"
+            data-testid="quran-open-khatam-solat"
+            onClick={() => openKhatamStudio('solat')}
+            className="min-h-[40px] rounded-xl px-2.5 text-[11px] font-bold flex items-center justify-center gap-1.5 qp-touch"
+            style={{
+              background: 'var(--qp-gold-bg)',
+              color: 'var(--qp-gold)',
+              border: '1px solid var(--qp-gold-border)',
+            }}
+          >
+            <Target className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">Jadual Solat</span>
+          </button>
+          <button
+            type="button"
+            data-testid="quran-open-offline-packs"
+            onClick={() => openKhatamStudio('offline')}
+            className="min-h-[40px] rounded-xl px-2.5 text-[11px] font-bold flex items-center justify-center gap-1.5 qp-touch"
+            style={{
+              background: 'var(--qp-emerald-bg)',
+              color: 'var(--qp-emerald)',
+              border: '1px solid var(--qp-emerald-border)',
+            }}
+          >
+            <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">Pek Offline</span>
+          </button>
+          <button
+            type="button"
+            data-testid="quran-open-halaqah"
+            onClick={() => openKhatamStudio('halaqah')}
+            className="min-h-[40px] rounded-xl px-2.5 text-[11px] font-bold flex items-center justify-center gap-1.5 qp-touch"
+            style={{
+              background: 'var(--qp-accent-bg)',
+              color: 'var(--qp-accent)',
+              border: '1px solid var(--qp-accent-border)',
+            }}
+          >
+            <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">Halaqah 30J</span>
           </button>
         </div>
       )}

@@ -183,6 +183,14 @@ export function OfflineIndicator() {
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
 
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/' })
+        .catch(() => {
+          // Non-fatal in restricted iframe contexts
+        })
+    }
+
     return () => {
       clearTimeout(syncTimer)
       window.removeEventListener('online', handleOnline)

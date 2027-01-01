@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { quranService } from '@/lib/quran-service'
+import { classifySafeApiError, getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 
 // GET /api/quran/search?q=bismillah&language=ar
 // Search Quran - search Arabic text and translations
 export async function GET(request: NextRequest) {
+  const rateLimitResponse = getRateLimitResponse(request, 60, 60_000)
+  if (rateLimitResponse) return rateLimitResponse
+
   try {
     const { searchParams } = request.nextUrl
     const query = searchParams.get('q')
@@ -35,10 +39,10 @@ export async function GET(request: NextRequest) {
       data: results,
     })
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Search failed'
+    const safe = classifySafeApiError(error, 'Carian Al-Quran gagal buat sementara waktu.')
     return NextResponse.json(
-      { success: false, error: message },
-      { status: 500 }
+      { success: false, error: safe.message, code: safe.code },
+      { status: safe.status }
     )
   }
 }

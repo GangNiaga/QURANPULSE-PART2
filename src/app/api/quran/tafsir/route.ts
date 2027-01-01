@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { quranService } from '@/lib/quran-service'
+import { classifySafeApiError, getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 
 // GET /api/quran/tafsir?surah=1&ayah=1
 // Get tafsir for an ayah
 export async function GET(request: NextRequest) {
+  const rateLimitResponse = getRateLimitResponse(request, 90, 60_000)
+  if (rateLimitResponse) return rateLimitResponse
+
   try {
     const { searchParams } = request.nextUrl
     const surahParam = searchParams.get('surah')
@@ -49,10 +53,10 @@ export async function GET(request: NextRequest) {
       }
     )
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch tafsir'
+    const safe = classifySafeApiError(error, 'Gagal memuatkan tafsir buat sementara waktu.')
     return NextResponse.json(
-      { success: false, error: message },
-      { status: 500 }
+      { success: false, error: safe.message, code: safe.code },
+      { status: safe.status }
     )
   }
 }

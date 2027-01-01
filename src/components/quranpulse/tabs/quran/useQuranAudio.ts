@@ -1,11 +1,8 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { SURAH_LIST } from '@/lib/quran-data'
-import { useShallow } from 'zustand/react/shallow'
-import { useQuranPulseStore } from '@/stores/quranpulse-store'
-import { useMediaSession } from '@/hooks/useMediaSession'
-import { getAbsoluteAyahNumber, type Reciter, type RepeatMode, type VerseData } from './types'
+import { useGlobalQuranAudio } from '@/components/quranpulse/QuranAudioProvider'
+import type { VerseData } from './types'
 
 interface UseQuranAudioParams {
   selectedSurah: number
@@ -20,271 +17,65 @@ export function useQuranAudio({
   verses,
   ayahRefs,
 }: UseQuranAudioParams) {
-  const { setLastRead, addXp } = useQuranPulseStore(
-    useShallow((s) => ({
-      setLastRead: s.setLastRead,
-      addXp: s.addXp,
-    }))
-  )
+  const globalAudio = useGlobalQuranAudio()
 
-  // Audio state
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [currentPlayingAyah, setCurrentPlayingAyah] = useState<number | null>(null)
-  const [reciter, setReciter] = useState<Reciter>('ar.alafasy')
-  const [playbackSpeed, setPlaybackSpeed] = useState(1.0)
-  const [repeatMode, setRepeatMode] = useState<RepeatMode>('none')
+  // Local UI state for reader settings sheet, voice-follow, word highlight & AI Tajwid
   const [showAudioSettings, setShowAudioSettings] = useState(false)
-  const [isAudioLoading, setIsAudioLoading] = useState(false)
-  const [audioError, setAudioError] = useState<string | null>(null)
-  const [audioCurrentTime, setAudioCurrentTime] = useState(0)
-  const [audioDuration, setAudioDuration] = useState(0)
-
-  // A-B Repeat
-  const [abRepeatStart, setAbRepeatStart] = useState<number | null>(null)
-  const [abRepeatEnd, setAbRepeatEnd] = useState<number | null>(null)
-
-  // Voice following
   const [isVoiceFollowing, setIsVoiceFollowing] = useState(false)
   const [voiceFollowAyah, setVoiceFollowAyah] = useState<number | null>(null)
-
-  // Word-by-word highlighting
   const [currentWordIndex, setCurrentWordIndex] = useState<number | null>(null)
-
-  // AI Tajweed feedback
   const [aiTajweedFeedback, setAiTajweedFeedback] = useState<string | null>(null)
   const [isFetchingFeedback, setIsFetchingFeedback] = useState(false)
 
-  // Refs
-  const audioRef = useRef<HTMLAudioElement | null>(null)
   const voiceFollowRef = useRef<MediaRecorder | null>(null)
   const voiceFollowStreamRef = useRef<MediaStream | null>(null)
   const wordHighlightTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  // ─── Real Audio Playback ────────────────────────────────────
-  const playAyahAudio = useCallback((surahId: number, ayahNum: number) => {
-    // Stop any existing audio
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current.removeAttribute('src')
-      audioRef.current.load()
-    }
+  const isCurrentSurahAudio = globalAudio.active && globalAudio.surahId === selectedSurah
+  const isPlayingCurrentSurah = isCurrentSurahAudio && globalAudio.isPlaying
+  const currentPlayingAyah = isCurrentSurahAudio ? globalAudio.ayahNumber : null
 
-    const absoluteAyah = getAbsoluteAyahNumber(surahId, ayahNum)
-    const url = `https://cdn.islamic.network/quran/audio/128/${reciter}/${absoluteAyah}.mp3`
-
-    setAudioError(null)
-    setIsAudioLoading(true)
-    setAudioCurrentTime(0)
-    setAudioDuration(0)
-
-    const audio = new Audio(url)
-    audio.playbackRate = playbackSpeed
-    audioRef.current = audio
-
-    audio.onloadedmetadata = () => {
-      if (Number.isFinite(audio.duration) && audio.duration > 0) {
-        setAudioDuration(audio.duration)
-      }
-    }
-
-    audio.ontimeupdate = () => {
-      setAudioCurrentTime(audio.currentTime || 0)
-      if (Number.isFinite(audio.duration) && audio.duration > 0) {
-        setAudioDuration(audio.duration)
-      }
-    }
-
-    audio.oncanplaythrough = () => {
-      setIsAudioLoading(false)
-      audio.play().catch(() => {
-        setAudioError('Gagal memainkan audio')
-        setIsPlaying(false)
-        setCurrentPlayingAyah(null)
-        setIsAudioLoading(false)
-      })
-    }
-
-    audio.onended = () => {
-      // Handle repeat modes
-      const surah = SURAH_LIST.find(s => s.id === surahId)
-      if (!surah) return
-
-      if (repeatMode === 'single') {
-        audio.currentTime = 0
-        audio.play().catch(() => {
-          setIsPlaying(false)
-          setCurrentPlayingAyah(null)
-        })
-      } else if (repeatMode === 'ab-repeat' && abRepeatEnd !== null && abRepeatStart !== null) {
-        if (ayahNum >= abRepeatEnd) {
-          setCurrentPlayingAyah(abRepeatStart)
-        } else if (ayahNum < surah.versesCount) {
-          setCurrentPlayingAyah(ayahNum + 1)
-        } else {
-          setCurrentPlayingAyah(abRepeatStart)
-        }
-      } else if (ayahNum < surah.versesCount) {
-        setCurrentPlayingAyah(ayahNum + 1)
-      } else if (repeatMode === 'surah') {
-        setCurrentPlayingAyah(1)
-      } else if (repeatMode === 'continuous') {
-        if (surahId < 114) {
-          setSelectedSurah(surahId + 1)
-          setLastRead(surahId + 1, 1)
-          setCurrentPlayingAyah(1)
-        } else {
-          setIsPlaying(false)
-          setCurrentPlayingAyah(null)
-        }
+  const togglePlay = useCallback(
+    (ayah?: number) => {
+      if (ayah !== undefined) {
+        globalAudio.togglePlay(selectedSurah, ayah)
+      } else if (globalAudio.active) {
+        globalAudio.togglePlay(globalAudio.surahId, globalAudio.ayahNumber)
       } else {
-        setIsPlaying(false)
-        setCurrentPlayingAyah(null)
+        globalAudio.togglePlay(selectedSurah, 1)
       }
-    }
-
-    audio.onerror = () => {
-      setAudioError('Gagal memuatkan audio')
-      setIsAudioLoading(false)
-      setIsPlaying(false)
-      setCurrentPlayingAyah(null)
-    }
-
-    // Start loading
-    audio.load()
-  }, [reciter, playbackSpeed, repeatMode, abRepeatEnd, abRepeatStart, setSelectedSurah, setLastRead])
-
-  const togglePlay = useCallback((ayah?: number) => {
-    if (isPlaying && (!ayah || ayah === currentPlayingAyah)) {
-      // Pause/stop current verse
-      if (audioRef.current) {
-        audioRef.current.pause()
-        audioRef.current.removeAttribute('src')
-        audioRef.current.load()
-        audioRef.current = null
-      }
-      setIsPlaying(false)
-      setCurrentPlayingAyah(null)
-      setIsAudioLoading(false)
-      setAudioError(null)
-      setAudioCurrentTime(0)
-      setAudioDuration(0)
-    } else {
-      // Start playing requested ayah (or switch smoothly to newly tapped ayah)
-      const startAyah = ayah || currentPlayingAyah || 1
-      setIsPlaying(true)
-      setCurrentPlayingAyah(startAyah)
-      setAudioError(null)
-      setAudioCurrentTime(0)
-      setAudioDuration(0)
-      addXp(2)
-    }
-  }, [isPlaying, currentPlayingAyah, addXp])
-
-  const prevAyah = useCallback(() => {
-    if (!currentPlayingAyah) return
-    if (currentPlayingAyah > 1) {
-      setCurrentPlayingAyah(currentPlayingAyah - 1)
-    } else if (audioRef.current) {
-      audioRef.current.currentTime = 0
-      setAudioCurrentTime(0)
-    }
-  }, [currentPlayingAyah])
-
-  const nextAyah = useCallback(() => {
-    if (!currentPlayingAyah) return
-    const surah = SURAH_LIST.find(s => s.id === selectedSurah)
-    if (!surah) return
-    if (currentPlayingAyah < surah.versesCount) {
-      setCurrentPlayingAyah(currentPlayingAyah + 1)
-    } else if (repeatMode === 'surah' || repeatMode === 'continuous') {
-      setCurrentPlayingAyah(1)
-    } else {
-      if (audioRef.current) {
-        audioRef.current.pause()
-        audioRef.current = null
-      }
-      setIsPlaying(false)
-      setCurrentPlayingAyah(null)
-      setAudioCurrentTime(0)
-      setAudioDuration(0)
-    }
-  }, [currentPlayingAyah, selectedSurah, repeatMode])
-
-  // Reset audio state (used by goBack)
-  const resetAudio = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current.removeAttribute('src')
-      audioRef.current.load()
-      audioRef.current = null
-    }
-    setIsPlaying(false)
-    setCurrentPlayingAyah(null)
-    setIsAudioLoading(false)
-    setAudioError(null)
-    setAudioCurrentTime(0)
-    setAudioDuration(0)
-  }, [])
-
-  const activeSurahMeta = SURAH_LIST.find((s) => s.id === selectedSurah)
-  useMediaSession(
-    isPlaying && currentPlayingAyah
-      ? {
-          title: `${activeSurahMeta?.nameMs || `Surah ${selectedSurah}`} · Ayat ${currentPlayingAyah}`,
-          artist: reciter,
-          album: 'QuranPulse Malaysia',
-          isPlaying,
-          onPlay: () => {
-            if (!isPlaying) togglePlay(currentPlayingAyah)
-          },
-          onPause: () => {
-            if (isPlaying) togglePlay()
-          },
-          onNext: nextAyah,
-          onPrevious: () => {
-            if (currentPlayingAyah > 1) {
-              setCurrentPlayingAyah(currentPlayingAyah - 1)
-            }
-          },
-        }
-      : null
+    },
+    [globalAudio, selectedSurah]
   )
 
-  // Auto-scroll to playing ayah
+  // Keep selectedSurah synced when continuous repeat advances to the next surah while reading
   useEffect(() => {
-    if (currentPlayingAyah && ayahRefs.current[currentPlayingAyah]) {
+    if (
+      globalAudio.active &&
+      globalAudio.isPlaying &&
+      globalAudio.repeatMode === 'continuous' &&
+      globalAudio.surahId !== selectedSurah
+    ) {
+      setSelectedSurah(globalAudio.surahId)
+    }
+  }, [
+    globalAudio.active,
+    globalAudio.isPlaying,
+    globalAudio.repeatMode,
+    globalAudio.surahId,
+    selectedSurah,
+    setSelectedSurah,
+  ])
+
+  // Auto-scroll gently to actively playing ayah when viewing its surah
+  useEffect(() => {
+    if (isPlayingCurrentSurah && currentPlayingAyah && ayahRefs.current[currentPlayingAyah]) {
       ayahRefs.current[currentPlayingAyah]?.scrollIntoView({
         behavior: 'smooth',
         block: 'center',
       })
     }
-  }, [currentPlayingAyah, ayahRefs])
-
-  // Play audio when currentPlayingAyah changes (and isPlaying is true)
-  useEffect(() => {
-    if (!isPlaying || !currentPlayingAyah) return
-    const timer = setTimeout(() => {
-      playAyahAudio(selectedSurah, currentPlayingAyah)
-    }, 0)
-    return () => clearTimeout(timer)
-  }, [isPlaying, currentPlayingAyah, selectedSurah, playAyahAudio])
-
-  // Update playback speed on existing audio element
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.playbackRate = playbackSpeed
-    }
-  }, [playbackSpeed])
-
-  // Cleanup audio on unmount
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause()
-        audioRef.current = null
-      }
-    }
-  }, [])
+  }, [isPlayingCurrentSurah, currentPlayingAyah, ayahRefs])
 
   // ─── Voice-Following Recitation ─────────────────────────────
   const startVoiceFollowing = useCallback(async () => {
@@ -299,9 +90,9 @@ export function useQuranAudio({
         if (!voiceFollowStreamRef.current) return
         const mediaRecorder = new MediaRecorder(voiceFollowStreamRef.current)
         const chunks: BlobPart[] = []
-        mediaRecorder.ondataavailable = e => chunks.push(e.data)
+        mediaRecorder.ondataavailable = (e) => chunks.push(e.data)
         mediaRecorder.onstop = async () => {
-          if (!isVoiceFollowing) return
+          if (!voiceFollowStreamRef.current) return
           const blob = new Blob(chunks, { type: 'audio/webm' })
           const reader = new FileReader()
           reader.onloadend = async () => {
@@ -317,35 +108,42 @@ export function useQuranAudio({
                 const transcribed = data.text.trim()
                 for (let i = 0; i < verses.length; i++) {
                   const verseWords = verses[i].arabic.split(/\s+/).filter(Boolean)
-                  const matchCount = verseWords.filter(w => transcribed.includes(w) || transcribed.includes(w.replace(/[\u064B-\u065F\u0670]/g, ''))).length
+                  const matchCount = verseWords.filter(
+                    (w) =>
+                      transcribed.includes(w) ||
+                      transcribed.includes(w.replace(/[\u064B-\u065F\u0670]/g, ''))
+                  ).length
                   if (matchCount >= Math.ceil(verseWords.length * 0.3)) {
                     setVoiceFollowAyah(verses[i].verseNumber)
-                    setCurrentPlayingAyah(verses[i].verseNumber)
                     break
                   }
                 }
               }
-            } catch { /* ASR failed, continue */ }
-            if (voiceFollowStreamRef.current && isVoiceFollowing) {
+            } catch {
+              /* ASR failed, continue */
+            }
+            if (voiceFollowStreamRef.current) {
               setTimeout(processChunk, 300)
             }
           }
           reader.readAsDataURL(blob)
         }
         mediaRecorder.start()
-        setTimeout(() => { if (mediaRecorder.state === 'recording') mediaRecorder.stop() }, 4000)
+        setTimeout(() => {
+          if (mediaRecorder.state === 'recording') mediaRecorder.stop()
+        }, 4000)
       }
-      processChunk()
+      void processChunk()
     } catch {
       setIsVoiceFollowing(false)
     }
-  }, [verses, isVoiceFollowing])
+  }, [verses])
 
   const stopVoiceFollowing = useCallback(() => {
     setIsVoiceFollowing(false)
     setVoiceFollowAyah(null)
     if (voiceFollowStreamRef.current) {
-      voiceFollowStreamRef.current.getTracks().forEach(t => t.stop())
+      voiceFollowStreamRef.current.getTracks().forEach((t) => t.stop())
       voiceFollowStreamRef.current = null
     }
     if (voiceFollowRef.current) {
@@ -360,13 +158,16 @@ export function useQuranAudio({
       wordHighlightTimerRef.current = null
     }
     let initTimer: ReturnType<typeof setTimeout> | null = null
-    if (isPlaying && currentPlayingAyah && !isAudioLoading) {
-      const verse = verses.find(v => v.verseNumber === currentPlayingAyah)
+    if (isPlayingCurrentSurah && currentPlayingAyah && !globalAudio.isLoading) {
+      const verse = verses.find((v) => v.verseNumber === currentPlayingAyah)
       if (!verse) return
       const words = verse.arabic.split(/\s+/).filter(Boolean)
       if (words.length === 0) return
-      const estimatedDuration = 4000 / playbackSpeed
-      const intervalPerWord = estimatedDuration / words.length
+      const durationMs =
+        globalAudio.duration > 0.5
+          ? (globalAudio.duration * 1000) / globalAudio.playbackSpeed
+          : 4000 / globalAudio.playbackSpeed
+      const intervalPerWord = Math.max(180, durationMs / words.length)
       let wordIdx = 0
       initTimer = setTimeout(() => setCurrentWordIndex(0), 0)
       wordHighlightTimerRef.current = setInterval(() => {
@@ -385,13 +186,20 @@ export function useQuranAudio({
       if (initTimer) clearTimeout(initTimer)
       if (wordHighlightTimerRef.current) clearInterval(wordHighlightTimerRef.current)
     }
-  }, [isPlaying, currentPlayingAyah, isAudioLoading, verses, playbackSpeed])
+  }, [
+    isPlayingCurrentSurah,
+    currentPlayingAyah,
+    globalAudio.isLoading,
+    globalAudio.duration,
+    globalAudio.playbackSpeed,
+    verses,
+  ])
 
-  // Cleanup voice following on unmount
+  // Cleanup voice-following microphone stream only on unmount (keep global audio alive!)
   useEffect(() => {
     return () => {
       if (voiceFollowStreamRef.current) {
-        voiceFollowStreamRef.current.getTracks().forEach(t => t.stop())
+        voiceFollowStreamRef.current.getTracks().forEach((t) => t.stop())
       }
     }
   }, [])
@@ -423,25 +231,28 @@ export function useQuranAudio({
   }, [])
 
   return {
-    // State
-    isPlaying,
+    // Persistent global audio state
+    audioActive: globalAudio.active,
+    audioSurahId: globalAudio.surahId,
+    audioAyahNumber: globalAudio.ayahNumber,
+    isPlaying: globalAudio.isPlaying,
+    isPlayingCurrentSurah,
     currentPlayingAyah,
-    reciter,
-    setReciter,
-    playbackSpeed,
-    setPlaybackSpeed,
-    repeatMode,
-    setRepeatMode,
+    reciter: globalAudio.reciter,
+    setReciter: globalAudio.setReciter,
+    playbackSpeed: globalAudio.playbackSpeed,
+    setPlaybackSpeed: globalAudio.setPlaybackSpeed,
+    repeatMode: globalAudio.repeatMode,
+    setRepeatMode: globalAudio.setRepeatMode,
+    sleepTimerMinutes: globalAudio.sleepTimerMinutes,
+    sleepRemainingSec: globalAudio.sleepRemainingSec,
+    setSleepTimerMinutes: globalAudio.setSleepTimerMinutes,
     showAudioSettings,
     setShowAudioSettings,
-    isAudioLoading,
-    audioError,
-    audioCurrentTime,
-    audioDuration,
-    abRepeatStart,
-    setAbRepeatStart,
-    abRepeatEnd,
-    setAbRepeatEnd,
+    isAudioLoading: globalAudio.isLoading,
+    audioError: globalAudio.error,
+    audioCurrentTime: globalAudio.currentTime,
+    audioDuration: globalAudio.duration,
     isVoiceFollowing,
     voiceFollowAyah,
     currentWordIndex,
@@ -450,9 +261,11 @@ export function useQuranAudio({
 
     // Actions
     togglePlay,
-    prevAyah,
-    nextAyah,
-    resetAudio,
+    prevAyah: globalAudio.prevAyah,
+    nextAyah: globalAudio.nextAyah,
+    stopAudio: globalAudio.stopAudio,
+    seekTo: globalAudio.seekTo,
+    resetAudio: globalAudio.stopAudio,
     startVoiceFollowing,
     stopVoiceFollowing,
     fetchAiTajweedFeedback,

@@ -634,13 +634,13 @@ export function AmalanMalaysiaView() {
           <div className="qp-card-hero rounded-3xl p-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-bold" style={{ color: '#ECC46C' }}>
+                <div className="text-xs font-bold" style={{ color: 'var(--qp-gold)' }}>
                   Surah Yasin · Surah 36 · 83 Ayat
                 </div>
-                <p className="text-right font-arabic text-2xl mt-1" style={{ color: '#F7F1E3', direction: 'rtl' }} lang="ar">
+                <p className="text-right font-arabic text-2xl mt-1" style={{ color: 'var(--qp-ink)', direction: 'rtl' }} lang="ar">
                   يس ۝ وَالْقُرْآنِ الْحَكِيمِ
                 </p>
-                <p className="text-xs mt-1" style={{ color: '#C8DFDA' }}>
+                <p className="text-xs mt-1" style={{ color: 'var(--qp-ink-secondary)' }}>
                   Buka teks penuh Surah Yasin dengan audio qari &amp; terjemahan Bahasa Melayu.
                 </p>
               </div>
@@ -648,7 +648,7 @@ export function AmalanMalaysiaView() {
                 type="button"
                 onClick={openSurahYasin}
                 className="flex-shrink-0 min-h-[44px] px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 qp-touch"
-                style={{ background: '#E2B34E', color: '#091A18' }}
+                style={{ background: 'var(--qp-gold-solid)', color: 'var(--qp-gold-ink)' }}
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" /> Baca Yasin
               </button>
@@ -687,7 +687,7 @@ export function AmalanMalaysiaView() {
               style={{
                 background: 'linear-gradient(145deg, #F0C65B 0%, #DFA431 100%)',
                 color: '#0A1F1D',
-                boxShadow: zakatCategory === 'emas' ? '0 0 0 3px #F26430' : 'none',
+                boxShadow: zakatCategory === 'emas' ? '0 0 0 3px var(--qp-terracotta)' : 'none',
               }}
             >
               <svg className="absolute right-2 bottom-2 opacity-25" width="74" height="62" viewBox="0 0 74 62" fill="none" aria-hidden="true">
@@ -712,7 +712,7 @@ export function AmalanMalaysiaView() {
               style={{
                 background: 'linear-gradient(145deg, #74D5C7 0%, #3EA89C 100%)',
                 color: '#0A1F1D',
-                boxShadow: zakatCategory === 'wang' ? '0 0 0 3px #F26430' : 'none',
+                boxShadow: zakatCategory === 'wang' ? '0 0 0 3px var(--qp-terracotta)' : 'none',
               }}
             >
               <svg className="absolute right-2 bottom-2 opacity-25" width="74" height="62" viewBox="0 0 74 62" fill="none" aria-hidden="true">

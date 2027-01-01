@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { quranService } from '@/lib/quran-service'
+import { classifySafeApiError, getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,6 +11,9 @@ const QURAN_CACHE_HEADERS = {
 // GET /api/quran/juz?number=1
 // Fetch juz data with all ayahs
 export async function GET(request: NextRequest) {
+  const rateLimitResponse = getRateLimitResponse(request, 90, 60_000)
+  if (rateLimitResponse) return rateLimitResponse
+
   try {
     const { searchParams } = request.nextUrl
     const numberParam = searchParams.get('number')
@@ -45,10 +49,10 @@ export async function GET(request: NextRequest) {
       { headers: QURAN_CACHE_HEADERS }
     )
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch juz'
+    const safe = classifySafeApiError(error, 'Gagal memuatkan data juz buat sementara waktu.')
     return NextResponse.json(
-      { success: false, error: message },
-      { status: 500 }
+      { success: false, error: safe.message, code: safe.code },
+      { status: safe.status }
     )
   }
 }

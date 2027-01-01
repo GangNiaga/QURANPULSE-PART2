@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { jakimService } from '@/lib/jakim-service'
 import { createApiError, createApiSuccess, isValidZoneCode } from '@/lib/api-contract'
+import { getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 
 // GET /api/jakim/solat?zone=WPKL01&date=2024-01-15
 // JAKIM prayer times for a specific zone and date
 export async function GET(request: NextRequest) {
+  const rl = getRateLimitResponse(request, 60, 60_000)
+  if (rl) return rl
   try {
     const { searchParams } = request.nextUrl
     const zone = searchParams.get('zone')

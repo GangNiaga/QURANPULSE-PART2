@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { ai } from '@/lib/gemini'
-import { getRateLimitResponse } from '@/lib/api-auth'
+import { classifySafeApiError, getRateLimitResponse } from '@/lib/api-auth'
 import { myhadithService } from '@/lib/myhadith-service'
 import {
   checkIslamicMediaPolicy,
@@ -183,19 +183,17 @@ export async function POST(req: NextRequest) {
       sources,
     })
   } catch (error) {
-    const rawMsg =
-      error instanceof Error ? error.message : 'Ralat berlaku semasa memproses soalan.'
-    const isQuota =
-      rawMsg.includes('429') || rawMsg.includes('RESOURCE_EXHAUSTED') || rawMsg.includes('Rate limit')
-    const errMsg = isQuota
-      ? 'Had kuota percuma Gemini API telah dicapai buat masa ini. Anda boleh menukar kepada kunci API berbayar di Settings > Secrets atau cuba semula nanti.'
-      : rawMsg
+    const safe = classifySafeApiError(
+      error,
+      'Maaf, Ustaz AI sedang sibuk buat sementara waktu. Sila cuba sebentar lagi.'
+    )
     return NextResponse.json(
       {
         success: false,
-        error: errMsg,
+        error: safe.message,
+        code: safe.code,
       },
-      { status: isQuota ? 429 : 500 }
+      { status: safe.status }
     )
   }
 }

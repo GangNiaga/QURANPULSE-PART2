@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { quranService } from '@/lib/quran-service'
+import { getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,6 +11,8 @@ const QURAN_CACHE_HEADERS = {
 // GET /api/quran/surah?number=1&edition=quran-uthmani
 // Fetch a complete surah with all ayahs
 export async function GET(request: NextRequest) {
+  const rl = getRateLimitResponse(request, 90, 60_000)
+  if (rl) return rl
   try {
     const { searchParams } = request.nextUrl
     const numberParam = searchParams.get('number')

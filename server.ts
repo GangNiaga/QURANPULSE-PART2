@@ -63,12 +63,21 @@ async function attachGeminiLiveBridge(
   const sourceLangRaw = (params.get('sourceLang') || '').toLowerCase()
   const sourceLang = VALID_LANG_CODES.has(sourceLangRaw) ? sourceLangRaw : ''
 
+  const MAX_WS_SESSION_MS = 15 * 60 * 1000 // 15-minute safety cap per live session
+  const MAX_WS_FRAMES_PER_SEC = 45
   let session: LiveSessionHandle | null = null
   let closed = false
+  let frameWindowStart = Date.now()
+  let frameWindowCount = 0
+  let sessionTimer: ReturnType<typeof setTimeout> | null = null
 
   const cleanup = () => {
     if (closed) return
     closed = true
+    if (sessionTimer) {
+      clearTimeout(sessionTimer)
+      sessionTimer = null
+    }
     try {
       session?.close()
     } catch {
@@ -76,6 +85,17 @@ async function attachGeminiLiveBridge(
     }
     session = null
   }
+
+  sessionTimer = setTimeout(() => {
+    if (!closed) {
+      safeSend(clientWs, {
+        type: 'error',
+        error: 'Had masa maksimum sesi suara (15 minit) dicapai. Sila sambung semula jika perlu.',
+      })
+      cleanup()
+      clientWs.close(1000, 'Session duration cap reached')
+    }
+  }, MAX_WS_SESSION_MS)
 
   clientWs.on('close', cleanup)
   clientWs.on('error', cleanup)
@@ -264,12 +284,22 @@ async function attachGeminiLiveBridge(
 
     clientWs.on('message', (raw) => {
       if (!session || closed) return
+      const now = Date.now()
+      if (now - frameWindowStart >= 1000) {
+        frameWindowStart = now
+        frameWindowCount = 0
+      }
+      frameWindowCount += 1
+      if (frameWindowCount > MAX_WS_FRAMES_PER_SEC) {
+        return
+      }
+
       try {
         const msg = JSON.parse(raw.toString()) as {
           audio?: string
           text?: string
         }
-        if (typeof msg.audio === 'string' && msg.audio.length > 0) {
+        if (typeof msg.audio === 'string' && msg.audio.length > 0 && msg.audio.length <= 200_000) {
           session.sendRealtimeInput({
             audio: { data: msg.audio, mimeType: 'audio/pcm;rate=16000' },
           })
@@ -278,22 +308,21 @@ async function attachGeminiLiveBridge(
           typeof msg.text === 'string' &&
           msg.text.trim().length > 0
         ) {
-          session.sendRealtimeInput({ text: msg.text.trim() })
+          session.sendRealtimeInput({ text: msg.text.trim().slice(0, 1000) })
         }
       } catch {
         // Ignore malformed client frames
       }
     })
   } catch (err) {
-    const rawMsg =
-      err instanceof Error ? err.message : 'Gagal membuka sesi Gemini Live.'
+    const rawMsg = err instanceof Error ? err.message : ''
     const isQuota =
       rawMsg.includes('429') || rawMsg.includes('RESOURCE_EXHAUSTED')
     safeSend(clientWs, {
       type: 'error',
       error: isQuota
         ? 'Kuota Gemini API dicapai buat masa ini. Sila semak Settings > Secrets atau cuba semula nanti.'
-        : rawMsg,
+        : 'Gagal membuka sesi suara langsung buat sementara waktu. Sila cuba sebentar lagi.',
     })
     cleanup()
     clientWs.close(1011, 'Gemini Live setup failed')

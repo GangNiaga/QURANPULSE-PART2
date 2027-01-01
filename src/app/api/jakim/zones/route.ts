@@ -1,11 +1,14 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { jakimService } from '@/lib/jakim-service'
+import { getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 
 // GET /api/jakim/zones
 // List all JAKIM prayer time zones in Malaysia
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const rl = getRateLimitResponse(request, 60, 60_000)
+  if (rl) return rl
   try {
     const zones = jakimService.getZones()
 

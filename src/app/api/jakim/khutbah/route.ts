@@ -1,9 +1,12 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { jakimService } from '@/lib/jakim-service'
+import { getRateLimitResponse } from '@/lib/api-auth'
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
+  const rl = getRateLimitResponse(request, 60, 60_000)
+  if (rl) return rl
   try {
-    const { searchParams } = new URL(request.url)
+    const { searchParams } = request.nextUrl
     const date = searchParams.get('date') || undefined
 
     const khutbahList = await jakimService.getKhutbah(date)

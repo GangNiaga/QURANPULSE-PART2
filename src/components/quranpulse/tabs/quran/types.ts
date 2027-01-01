@@ -1,10 +1,15 @@
 import type { HafazanLevel } from '@/stores/quranpulse-store'
 import { SURAH_LIST } from '@/lib/quran-data'
+import {
+  QURAN_RECITERS,
+  type QuranReciterId,
+  type QuranRepeatMode,
+} from '@/lib/quran-reader-controls'
 
 // ─── Types ────────────────────────────────────────────────────
 export type ReadingMode = 'surah' | 'mushaf' | 'juz' | 'bookmarks' | 'hafazan' | 'recite' | 'vocab'
-export type Reciter = 'ar.alafasy' | 'ar.abdurrahmaansudais' | 'ar.saaborimuneer' | 'ar.hudhaify'
-export type RepeatMode = 'none' | 'single' | 'surah' | 'continuous' | 'ab-repeat'
+export type Reciter = QuranReciterId
+export type RepeatMode = QuranRepeatMode
 export type FilterType = 'all' | 'meccan' | 'medinan'
 export type HafazanPhase = 'select' | 'reveal' | 'practice' | 'complete'
 export type ArabicFontSize = 'small' | 'medium' | 'large' | 'xlarge'
@@ -43,12 +48,7 @@ export interface ReciteResult {
 }
 
 // ─── Constants ────────────────────────────────────────────────
-export const RECITERS: { id: Reciter; name: string; nameMs: string }[] = [
-  { id: 'ar.alafasy', name: 'Mishary Alafasy', nameMs: 'Mishary' },
-  { id: 'ar.abdurrahmaansudais', name: 'Abdurrahman Sudais', nameMs: 'Sudais' },
-  { id: 'ar.saaborimuneer', name: 'Saabor Imuneer', nameMs: 'Saabor' },
-  { id: 'ar.hudhaify', name: 'Ali Hudhaify', nameMs: 'Hudhaify' },
-]
+export const RECITERS: { id: Reciter; name: string; nameMs: string; style?: string }[] = QURAN_RECITERS
 
 export const SAJDA_AYAHS: Record<number, { ayahs: number[]; types: Record<number, 'sunnah' | 'wajib'> }> = {
   7: { ayahs: [206], types: { 206: 'sunnah' } },

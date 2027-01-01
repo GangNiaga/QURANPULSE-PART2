@@ -69,8 +69,9 @@ export function HomeTab() {
     khatamPagesCount, khatamTargetDays, menstruationPause, masteredVocabCount,
     tasbihCount, tasbihTarget, tasbihTotal, incrementTasbih,
     ibadahChecklistLogs, toggleIbadahChecklist,
-    bookmarkedIds, wakafPledges, addWakafPledge, setActiveTab, setIbadahView, setQuranInitialMode,
+    bookmarkedIds, wakafPledges, addWakafPledge, setActiveTab, setIbadahView, setQuranInitialMode, jumpToQuranAyah,
     askUstazAboutVerse, openUstazMode, addXp, markPageRead, setKhatamTargetDays, toggleBookmark,
+    openKhatamStudio, setQuickSetupOpen, hasCompletedSetup, alKahfiMilestones, toggleAlKahfiMilestone,
   } = useQuranPulseStore(
     useShallow((s) => ({
       streak: s.streak,
@@ -95,12 +96,18 @@ export function HomeTab() {
       setActiveTab: s.setActiveTab,
       setIbadahView: s.setIbadahView,
       setQuranInitialMode: s.setQuranInitialMode,
+      jumpToQuranAyah: s.jumpToQuranAyah,
       askUstazAboutVerse: s.askUstazAboutVerse,
       openUstazMode: s.openUstazMode,
       addXp: s.addXp,
       markPageRead: s.markPageRead,
       setKhatamTargetDays: s.setKhatamTargetDays,
       toggleBookmark: s.toggleBookmark,
+      openKhatamStudio: s.openKhatamStudio,
+      setQuickSetupOpen: s.setQuickSetupOpen,
+      hasCompletedSetup: s.hasCompletedSetup,
+      alKahfiMilestones: s.alKahfiMilestones,
+      toggleAlKahfiMilestone: s.toggleAlKahfiMilestone,
     }))
   )
 
@@ -399,8 +406,12 @@ export function HomeTab() {
         onOpenDailyPoster={() => setShowDailyPosterModal(true)}
         onOpenQuickTng={() => setShowQuickTngModal(true)}
         onOpenQuran={(mode) => {
-          setQuranInitialMode(mode)
-          setActiveTab('quran')
+          if (mode === 'surah') {
+            jumpToQuranAyah(lastReadSurah || 1, lastReadAyah || 1)
+          } else {
+            setQuranInitialMode(mode)
+            setActiveTab('quran')
+          }
           addXp(5)
         }}
         onOpenIbadah={(view) => {
@@ -470,6 +481,22 @@ export function HomeTab() {
               )}
             </div>
           )}
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            data-testid="desktop-quick-setup-btn"
+            onClick={() => setQuickSetupOpen(true)}
+            className="min-h-[42px] px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 qp-touch"
+            style={{
+              background: hasCompletedSetup ? 'var(--qp-surface)' : 'var(--qp-gold-bg)',
+              color: hasCompletedSetup ? 'var(--qp-ink-secondary)' : 'var(--qp-gold)',
+              border: `1px solid ${hasCompletedSetup ? 'var(--qp-border)' : 'var(--qp-gold-border)'}`,
+            }}
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{hasCompletedSetup ? 'Ubah Zon & Qari' : 'Tetapan Pantas 20s'}</span>
+          </button>
         </div>
       </div>
 
@@ -569,6 +596,36 @@ export function HomeTab() {
                 {khatamPlan.pagesRead}/604 ({khatamPlan.percentComplete}%)
               </span>
             </div>
+
+            <div className="grid grid-cols-3 gap-1.5 mt-3 pt-3" style={{ borderTop: '1px solid var(--qp-border)' }}>
+              <button
+                type="button"
+                data-testid="home-khatam-solat-btn"
+                onClick={() => openKhatamStudio('solat')}
+                className="min-h-[38px] px-2 rounded-xl text-[11px] font-bold qp-touch"
+                style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)', border: '1px solid var(--qp-gold-border)' }}
+              >
+                Jadual 5 Solat
+              </button>
+              <button
+                type="button"
+                data-testid="home-khatam-offline-btn"
+                onClick={() => openKhatamStudio('offline')}
+                className="min-h-[38px] px-2 rounded-xl text-[11px] font-bold qp-touch"
+                style={{ background: 'var(--qp-emerald-bg)', color: 'var(--qp-emerald)', border: '1px solid var(--qp-emerald-border)' }}
+              >
+                Pek Offline
+              </button>
+              <button
+                type="button"
+                data-testid="home-khatam-halaqah-btn"
+                onClick={() => openKhatamStudio('halaqah')}
+                className="min-h-[38px] px-2 rounded-xl text-[11px] font-bold qp-touch"
+                style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-accent-border)' }}
+              >
+                Halaqah 30J
+              </button>
+            </div>
           </div>
         </section>
 
@@ -580,8 +637,7 @@ export function HomeTab() {
           type="button"
           className="qp-card min-w-[82%] sm:min-w-0 snap-start rounded-2xl p-4 text-left min-h-[104px] flex flex-col justify-between gap-2 qp-touch"
           onClick={() => {
-            setQuranInitialMode('surah')
-            setActiveTab('quran')
+            jumpToQuranAyah(lastReadSurah || 1, lastReadAyah || 1)
             addXp(5)
           }}
         >
@@ -686,46 +742,83 @@ export function HomeTab() {
       {mounted && seasonalCard && (
         <section
           aria-label="Kad Bermusim Malaysia"
-          className="qp-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+          className="qp-card rounded-2xl p-4 sm:p-5 space-y-3.5"
           style={{ borderColor: 'var(--qp-emerald-border)', background: 'var(--qp-surface)' }}
         >
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--qp-emerald)' }}>
-              <QpCalendarIcon size={15} className="h-4 w-4 shrink-0" />
-              <span>{seasonalCard.badge}</span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--qp-emerald)' }}>
+                <QpCalendarIcon size={15} className="h-4 w-4 shrink-0" />
+                <span>{seasonalCard.badge}</span>
+              </div>
+              <h2 className="text-sm sm:text-base font-bold leading-snug" style={{ color: 'var(--qp-ink)' }}>
+                {seasonalCard.title}
+              </h2>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-ink-muted)' }}>
+                {seasonalCard.fridayNote || seasonalCard.subtitle}
+              </p>
             </div>
-            <h2 className="text-sm sm:text-base font-bold leading-snug" style={{ color: 'var(--qp-ink)' }}>
-              {seasonalCard.title}
-            </h2>
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-ink-muted)' }}>
-              {seasonalCard.fridayNote || seasonalCard.subtitle}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {seasonalCard.actions.map((act, idx) => (
+                <button
+                  key={act.id}
+                  type="button"
+                  onClick={() => {
+                    if (act.target.type === 'quran') {
+                      jumpToQuranAyah(18, 1)
+                    } else {
+                      setIbadahView(act.target.view)
+                      setActiveTab('ibadah')
+                    }
+                  }}
+                  className="min-h-[44px] px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap qp-touch"
+                  style={{
+                    background: idx === 0 ? 'var(--qp-gold-solid)' : 'var(--qp-surface-elevated)',
+                    color: idx === 0 ? 'var(--qp-gold-ink)' : 'var(--qp-ink)',
+                    border: `1px solid ${idx === 0 ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
+                  }}
+                >
+                  {act.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {seasonalCard.actions.map((act, idx) => (
-              <button
-                key={act.id}
-                type="button"
-                onClick={() => {
-                  if (act.target.type === 'quran') {
-                    setQuranInitialMode('surah')
-                    setActiveTab('quran')
-                  } else {
-                    setIbadahView(act.target.view)
-                    setActiveTab('ibadah')
-                  }
-                }}
-                className="min-h-[44px] px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap qp-touch"
-                style={{
-                  background: idx === 0 ? 'var(--qp-gold-solid)' : 'var(--qp-surface-elevated)',
-                  color: idx === 0 ? 'var(--qp-gold-ink)' : 'var(--qp-ink)',
-                  border: `1px solid ${idx === 0 ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
-                }}
-              >
-                {act.label}
-              </button>
-            ))}
-          </div>
+          {seasonalCard.isFriday && (
+            <div className="w-full pt-3 flex flex-wrap items-center justify-between gap-2" style={{ borderTop: '1px solid var(--qp-border)' }}>
+              <span className="text-xs font-bold" style={{ color: 'var(--qp-gold)' }}>
+                Jejak Al-Kahfi Jumaat ({alKahfiMilestones.length}/4 bahagian):
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { step: 1, label: 'Ayat 1–10', ayah: 1 },
+                  { step: 2, label: 'Ayat 11–50', ayah: 11 },
+                  { step: 3, label: 'Ayat 51–100', ayah: 51 },
+                  { step: 4, label: 'Ayat 101–110', ayah: 101 },
+                ].map((m) => {
+                  const done = alKahfiMilestones.includes(m.step)
+                  return (
+                    <button
+                      key={m.step}
+                      type="button"
+                      onClick={() => {
+                        toggleAlKahfiMilestone(m.step)
+                        if (!done) addXp(15)
+                      }}
+                      className="min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 qp-touch"
+                      style={{
+                        background: done ? 'var(--qp-emerald-bg)' : 'var(--qp-surface-elevated)',
+                        color: done ? 'var(--qp-emerald)' : 'var(--qp-ink-secondary)',
+                        border: `1px solid ${done ? 'var(--qp-emerald-border)' : 'var(--qp-border)'}`,
+                      }}
+                    >
+                      {done && <Check className="h-3 w-3" aria-hidden="true" />}
+                      <span>{m.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
         </section>
       )}
 

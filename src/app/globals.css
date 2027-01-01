@@ -160,10 +160,10 @@
 }
 
 .qp-theme-sepia {
-  /* Theme 2 Typography: Cormorant Garamond + Lora + Scheherazade New + IBM Plex Mono */
+  /* Theme 2 Typography: Fraunces + Lora + Amiri + IBM Plex Mono */
   --qp-font-sans: var(--font-sans-sepia), Georgia, serif;
-  --qp-font-display: var(--font-display-sepia), Georgia, serif;
-  --qp-font-arabic: var(--font-arabic-sepia), 'Amiri', serif;
+  --qp-font-display: var(--font-display-dark), Georgia, serif;
+  --qp-font-arabic: var(--font-arabic-dark), 'Amiri', serif;
   --qp-font-mono: var(--font-mono-classic), ui-monospace, monospace;
   --qp-display-tracking: -0.01em;
   --qp-body-tracking: 0em;
@@ -282,11 +282,11 @@
 }
 
 .qp-theme-light {
-  /* Theme 3 Typography: Outfit + DM Sans + Noto Naskh Arabic + JetBrains Mono */
-  --qp-font-sans: var(--font-sans-light), system-ui, -apple-system, sans-serif;
-  --qp-font-display: var(--font-display-light), system-ui, sans-serif;
-  --qp-font-arabic: var(--font-arabic-light), 'Amiri', serif;
-  --qp-font-mono: var(--font-mono-modern), ui-monospace, monospace;
+  /* Theme 3 Typography: Plus Jakarta Sans + Noto Naskh Arabic + IBM Plex Mono */
+  --qp-font-sans: var(--font-sans-dark), system-ui, -apple-system, sans-serif;
+  --qp-font-display: var(--font-sans-dark), system-ui, sans-serif;
+  --qp-font-arabic: var(--font-arabic-light), 'Noto Naskh Arabic', serif;
+  --qp-font-mono: var(--font-mono-classic), ui-monospace, monospace;
   --qp-display-tracking: -0.025em;
   --qp-body-tracking: -0.005em;
   --qp-arabic-lh: 2.08;
@@ -405,11 +405,11 @@
 
 /* 4th Theme: Kontras Tinggi / Malam OLED (AAA Legibility >= 15:1) */
 .qp-theme-contrast {
-  /* Theme 4 Typography: Lexend + Noto Sans Arabic + JetBrains Mono (High-Legibility AAA) */
+  /* Theme 4 Typography: Lexend + Noto Naskh Arabic + IBM Plex Mono (High-Legibility AAA) */
   --qp-font-sans: var(--font-sans-contrast), system-ui, -apple-system, sans-serif;
   --qp-font-display: var(--font-sans-contrast), system-ui, sans-serif;
-  --qp-font-arabic: var(--font-arabic-contrast), 'Noto Naskh Arabic', sans-serif;
-  --qp-font-mono: var(--font-mono-modern), ui-monospace, monospace;
+  --qp-font-arabic: var(--font-arabic-light), 'Noto Naskh Arabic', sans-serif;
+  --qp-font-mono: var(--font-mono-classic), ui-monospace, monospace;
   --qp-display-tracking: 0em;
   --qp-body-tracking: 0.015em;
   --qp-arabic-lh: 2.2;

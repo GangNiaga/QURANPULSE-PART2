@@ -429,7 +429,7 @@ export const PrayerCountdownCard = React.memo(function PrayerCountdownCard({
               onClick={() => setPreviewPhase((prev) => cyclePrayerPreviewPhase(prev))}
               aria-label={`Latar langit ${atmosphere.phaseLabelMs} (${previewPhase ? 'Mod pratonton' : 'Automatik ikut waktu'}). Ketik untuk tukar pratonton waktu solat`}
               title={previewPhase ? 'Ketik untuk tukar langit waktu seterusnya (atau kembali ke Auto)' : 'Automatik ikut waktu solat semasa — ketik untuk pratonton semua 6 langit waktu'}
-              className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 -ml-1.5 font-semibold transition-colors qp-touch"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2 -ml-2 -my-1 font-semibold transition-colors qp-touch"
               style={{
                 color: atmosphere.phaseText,
                 background: previewPhase ? atmosphere.activeSlotBg : 'transparent',
@@ -454,7 +454,7 @@ export const PrayerCountdownCard = React.memo(function PrayerCountdownCard({
               aria-label={azanEnabled ? 'Senyapkan peringatan Azan' : 'Aktifkan peringatan Azan'}
               title={azanEnabled ? 'Azan aktif — ketik untuk senyapkan' : 'Azan senyap — ketik untuk aktifkan'}
               onClick={() => setAzanEnabled(!azanEnabled)}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10.5px] font-semibold transition-colors qp-touch"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 -my-1 text-[10.5px] font-semibold transition-colors qp-touch"
               style={{
                 background: azanEnabled ? atmosphere.activeSlotBg : atmosphere.stripBg,
                 color: azanEnabled ? atmosphere.goldText : atmosphere.mutedText,
