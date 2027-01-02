@@ -43,7 +43,7 @@ export function IbadahHubView({ onSelectTool }: IbadahHubViewProps) {
   return (
     <div
       data-testid="ibadah-hub-grid"
-      className="mx-auto flex flex-1 min-h-0 w-full max-w-5xl flex-col justify-between gap-2.5 lg:gap-6 px-3 py-2.5 sm:px-5 lg:px-8 lg:py-6 overflow-hidden lg:overflow-y-auto"
+      className="mx-auto flex flex-1 min-h-0 w-full max-w-5xl flex-col justify-between gap-3 lg:gap-6 px-3 py-2.5 sm:px-5 lg:px-8 lg:py-6 overflow-hidden lg:overflow-y-auto"
     >
       {/* Compact Header */}
       <div className="flex items-end justify-between gap-2 shrink-0">
@@ -58,7 +58,7 @@ export function IbadahHubView({ onSelectTool }: IbadahHubViewProps) {
         <button
           type="button"
           onClick={() => onSelectTool('prayer')}
-          className="min-h-[44px] px-3 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 qp-touch"
+          className="min-h-[44px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 qp-touch"
           style={{
             background: 'var(--qp-gold-solid)',
             color: 'var(--qp-gold-ink)',
@@ -68,11 +68,15 @@ export function IbadahHubView({ onSelectTool }: IbadahHubViewProps) {
         </button>
       </div>
 
-      {/* 3 Grouped Rows x 4 Tiles = 12 Tools */}
-      <div className="flex flex-1 min-h-0 flex-col justify-evenly gap-2.5 lg:gap-5">
+      {/* 3 Grouped Rows x 4 Tiles = 12 Tools — fluid height fills mobile viewport harmoniously */}
+      <div className="flex flex-1 min-h-0 flex-col justify-between gap-3 lg:gap-5">
         {IBADAH_HUB_GROUPS.map((group) => (
-          <section key={group.id} aria-labelledby={`ibadah-group-${group.id}`} className="flex flex-col gap-1.5 lg:gap-2.5">
-            <div className="flex items-center justify-between px-0.5">
+          <section
+            key={group.id}
+            aria-labelledby={`ibadah-group-${group.id}`}
+            className="flex flex-1 min-h-0 flex-col gap-1.5 lg:gap-2.5"
+          >
+            <div className="flex items-center justify-between px-0.5 shrink-0">
               <h2
                 id={`ibadah-group-${group.id}`}
                 className="text-[11px] lg:text-xs font-bold tracking-wide"
@@ -85,7 +89,7 @@ export function IbadahHubView({ onSelectTool }: IbadahHubViewProps) {
               </span>
             </div>
 
-            <div className="grid grid-cols-4 gap-2 lg:gap-3">
+            <div className="grid flex-1 min-h-0 grid-cols-4 gap-2 lg:gap-3">
               {group.items.map((item) => {
                 const palette = ACCENT_STYLES[item.accent]
                 return (
@@ -93,10 +97,10 @@ export function IbadahHubView({ onSelectTool }: IbadahHubViewProps) {
                     key={item.key}
                     type="button"
                     onClick={() => onSelectTool(item.key)}
-                    className="qp-card rounded-2xl p-2 lg:p-4 min-h-[82px] sm:min-h-[92px] lg:min-h-[112px] flex flex-col items-center justify-center gap-1.5 lg:gap-2.5 text-center transition-colors qp-touch"
+                    className="qp-card rounded-2xl p-2 lg:p-4 h-full min-h-[82px] max-h-[136px] lg:max-h-none lg:min-h-[112px] flex flex-col items-center justify-center gap-1.5 lg:gap-2.5 text-center transition-colors qp-touch"
                   >
                     <span
-                      className="h-9 w-9 lg:h-11 lg:w-11 rounded-xl flex items-center justify-center shrink-0"
+                      className="h-10 w-10 lg:h-11 lg:w-11 rounded-xl flex items-center justify-center shrink-0"
                       style={{
                         background: palette.bg,
                         color: palette.color,
@@ -118,6 +122,53 @@ export function IbadahHubView({ onSelectTool }: IbadahHubViewProps) {
             </div>
           </section>
         ))}
+      </div>
+
+      {/* Mobile Thumb-Zone Quick Ibadah Strip (keeps bottom reachable & balanced on tall phones) */}
+      <div className="grid grid-cols-2 gap-2 shrink-0 lg:hidden">
+        <button
+          type="button"
+          onClick={() => onSelectTool('qibla')}
+          className="qp-card min-h-[48px] rounded-2xl px-3 py-2 flex items-center justify-between gap-2 text-left qp-touch"
+          style={{ borderColor: 'var(--qp-emerald-border)' }}
+        >
+          <span className="min-w-0">
+            <span className="block text-xs font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
+              Arah Kiblat
+            </span>
+            <span className="block text-[10.5px] tabular-nums truncate" style={{ color: 'var(--qp-emerald)' }}>
+              292° · Kompas
+            </span>
+          </span>
+          <span
+            className="h-8 w-8 rounded-xl flex items-center justify-center shrink-0"
+            style={{ background: 'var(--qp-emerald-bg)', color: 'var(--qp-emerald)' }}
+          >
+            {renderQpIbadahIcon('qibla', { size: 16, className: 'h-4 w-4' })}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectTool('tasbih')}
+          className="qp-card min-h-[48px] rounded-2xl px-3 py-2 flex items-center justify-between gap-2 text-left qp-touch"
+          style={{ borderColor: 'var(--qp-gold-border)' }}
+        >
+          <span className="min-w-0">
+            <span className="block text-xs font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
+              Tasbih Pantas
+            </span>
+            <span className="block text-[10.5px] tabular-nums truncate" style={{ color: 'var(--qp-gold)' }}>
+              {tasbihTotal.toLocaleString('en-US')} jumlah
+            </span>
+          </span>
+          <span
+            className="h-8 w-8 rounded-xl flex items-center justify-center shrink-0"
+            style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}
+          >
+            {renderQpIbadahIcon('tasbih', { size: 16, className: 'h-4 w-4' })}
+          </span>
+        </button>
       </div>
     </div>
   )

@@ -633,7 +633,7 @@ export function EdgeStudioPanel({
                     type="button"
                     aria-pressed={compareView === mode.id}
                     onClick={() => setCompareView(mode.id)}
-                    className="min-h-[34px] px-3 rounded-lg text-xs font-semibold"
+                    className="min-h-[40px] px-3 rounded-lg text-xs font-semibold qp-touch"
                     style={{
                       background: compareView === mode.id ? 'var(--qp-gold-solid)' : 'transparent',
                       color: compareView === mode.id ? 'var(--qp-gold-ink)' : 'var(--qp-ink-muted)',

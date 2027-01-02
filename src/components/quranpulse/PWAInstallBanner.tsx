@@ -117,21 +117,25 @@ export function PWAInstallButton() {
 
         {showIOSGuide && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--qp-modal-backdrop)] p-4"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[var(--qp-modal-backdrop)] p-0 sm:p-4 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
             aria-labelledby="ios-install-title"
             onClick={() => setShowIOSGuide(false)}
           >
             <div
-              className="w-full max-w-sm rounded-2xl p-5"
+              className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl px-5 pt-3 sm:pt-5 shadow-2xl"
               style={{
                 background: 'var(--qp-surface-solid)',
                 border: '1px solid var(--qp-border-strong)',
                 color: 'var(--qp-ink)',
+                paddingBottom: 'max(20px, env(safe-area-inset-bottom))',
               }}
               onClick={(e) => e.stopPropagation()}
             >
+              <div className="flex justify-center pb-2.5 sm:hidden" aria-hidden="true">
+                <div className="h-1.5 w-10 rounded-full opacity-35" style={{ background: 'var(--qp-ink-muted)' }} />
+              </div>
               <div className="flex items-center justify-between mb-3">
                 <h3 id="ios-install-title" className="text-sm font-bold" style={{ color: 'var(--qp-gold)' }}>
                   Pasang QuranPulse di iPhone / iPad
@@ -140,10 +144,10 @@ export function PWAInstallButton() {
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
                   aria-label="Tutup panduan pemasangan iOS"
-                  className="qp-touch-target rounded-lg"
+                  className="qp-touch-target rounded-xl qp-touch"
                   style={{ color: 'var(--qp-ink-muted)' }}
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
               <ol className="space-y-2 text-xs list-decimal pl-4" style={{ color: 'var(--qp-ink-secondary)' }}>
@@ -154,7 +158,7 @@ export function PWAInstallButton() {
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="mt-4 w-full min-h-[44px] rounded-xl text-xs font-semibold"
+                className="mt-4 w-full min-h-[46px] rounded-xl text-xs font-semibold qp-touch"
                 style={{ background: 'var(--qp-gold-solid)', color: 'var(--qp-gold-ink)' }}
               >
                 Faham

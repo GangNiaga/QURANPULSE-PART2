@@ -812,7 +812,12 @@ export function HadithView() {
           style={{ background: 'var(--qp-rose-bg)', color: 'var(--qp-rose)', border: '1px solid var(--qp-rose-border)' }}
         >
           <span>{detailError}</span>
-          <button type="button" aria-label="Tutup ralat" onClick={() => setDetailError(null)} className="p-1">
+          <button
+            type="button"
+            aria-label="Tutup ralat"
+            onClick={() => setDetailError(null)}
+            className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center shrink-0 qp-touch"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>

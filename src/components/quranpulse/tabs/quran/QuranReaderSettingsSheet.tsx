@@ -3,10 +3,16 @@
 import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  BookOpen,
   Check,
+  Eye,
+  EyeOff,
   Gauge,
+  Headphones,
   Moon,
+  Radio,
   Repeat,
+  Sparkles,
   Type,
   Volume2,
   X,
@@ -44,6 +50,15 @@ interface QuranReaderSettingsSheetProps {
   sleepTimerMinutes: number
   sleepRemainingSec: number | null
   setSleepTimerMinutes: (minutes: number) => void
+  // Optional mobile-first reader mode toggles (keeps phone reader header 1 clean row)
+  isVoiceFollowing?: boolean
+  onToggleVoiceFollow?: () => void
+  hideVerses?: boolean
+  onToggleHideVerses?: () => void
+  showWordByWord?: boolean
+  onToggleWordByWord?: () => void
+  showTajwid?: boolean
+  onToggleTajwid?: () => void
 }
 
 const ARABIC_SIZE_KEYS: ArabicFontSizeKey[] = ['small', 'medium', 'large', 'x-large']
@@ -71,6 +86,14 @@ export function QuranReaderSettingsSheet({
   sleepTimerMinutes,
   sleepRemainingSec,
   setSleepTimerMinutes,
+  isVoiceFollowing = false,
+  onToggleVoiceFollow,
+  hideVerses = false,
+  onToggleHideVerses,
+  showWordByWord = false,
+  onToggleWordByWord,
+  showTajwid = false,
+  onToggleTajwid,
 }: QuranReaderSettingsSheetProps) {
   const { arabicFontSize, setArabicFontSize, fontSize, setFontSize, seniorMode } = useQuranPulseStore(
     useShallow((s) => ({
@@ -114,11 +137,12 @@ export function QuranReaderSettingsSheet({
             aria-modal="true"
             aria-labelledby="reader-settings-title"
             data-testid="quran-reader-settings-sheet"
-            className="relative w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl max-h-[86dvh] flex flex-col"
+            className="relative w-full max-w-lg rounded-t-3xl sm:rounded-3xl px-4 pt-2 sm:p-5 shadow-2xl max-h-[86dvh] flex flex-col"
             style={{
               background: 'var(--qp-surface-solid)',
               border: '1px solid var(--qp-border-strong)',
               color: 'var(--qp-ink)',
+              paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
             }}
             initial={{ y: 36, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -126,6 +150,11 @@ export function QuranReaderSettingsSheet({
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile drag affordance */}
+            <div className="flex justify-center pt-1 pb-2 sm:hidden shrink-0" aria-hidden="true">
+              <div className="h-1.5 w-10 rounded-full" style={{ background: 'var(--qp-border-strong)' }} />
+            </div>
+
             {/* Sheet Header */}
             <div className="flex items-center justify-between gap-2 pb-3 mb-3 shrink-0" style={{ borderBottom: '1px solid var(--qp-border)' }}>
               <div className="flex items-center gap-2">
@@ -288,6 +317,89 @@ export function QuranReaderSettingsSheet({
                   )}
                 </div>
               </div>
+
+              {/* Section 2b: Interactive Reading Modes (accessible on mobile from 1 sheet) */}
+              {(onToggleVoiceFollow || onToggleHideVerses || onToggleWordByWord || onToggleTajwid) && (
+                <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--qp-border)' }}>
+                  <div className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>
+                    Mod Bacaan &amp; Hafazan
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {onToggleVoiceFollow && (
+                      <button
+                        type="button"
+                        aria-pressed={isVoiceFollowing}
+                        onClick={onToggleVoiceFollow}
+                        className="min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-2 qp-touch"
+                        style={{
+                          background: isVoiceFollowing ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
+                          color: isVoiceFollowing ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
+                          border: `1px solid ${isVoiceFollowing ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
+                        }}
+                      >
+                        {isVoiceFollowing ? (
+                          <Radio className="h-4 w-4 animate-pulse shrink-0" aria-hidden="true" />
+                        ) : (
+                          <Headphones className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        )}
+                        <span className="truncate">{isVoiceFollowing ? 'Ikut Suara Aktif' : 'Ikut Suara'}</span>
+                      </button>
+                    )}
+                    {onToggleHideVerses && (
+                      <button
+                        type="button"
+                        aria-pressed={hideVerses}
+                        onClick={onToggleHideVerses}
+                        className="min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-2 qp-touch"
+                        style={{
+                          background: hideVerses ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
+                          color: hideVerses ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
+                          border: `1px solid ${hideVerses ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
+                        }}
+                      >
+                        {hideVerses ? (
+                          <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <EyeOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        )}
+                        <span className="truncate">{hideVerses ? 'Tunjuk Ayat' : 'Mod Hafazan'}</span>
+                      </button>
+                    )}
+                    {onToggleWordByWord && (
+                      <button
+                        type="button"
+                        aria-pressed={showWordByWord}
+                        onClick={onToggleWordByWord}
+                        className="min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-2 qp-touch"
+                        style={{
+                          background: showWordByWord ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
+                          color: showWordByWord ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
+                          border: `1px solid ${showWordByWord ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
+                        }}
+                      >
+                        <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span className="truncate">Perkataan</span>
+                      </button>
+                    )}
+                    {onToggleTajwid && (
+                      <button
+                        type="button"
+                        aria-pressed={showTajwid}
+                        onClick={onToggleTajwid}
+                        className="min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-2 qp-touch"
+                        style={{
+                          background: showTajwid ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
+                          color: showTajwid ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
+                          border: `1px solid ${showTajwid ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
+                        }}
+                      >
+                        <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span className="truncate">Warna Tajwid</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Section 3: Qari Selector */}
               <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--qp-border)' }}>

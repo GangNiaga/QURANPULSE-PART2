@@ -500,8 +500,12 @@ function AppShellInner() {
         <div className={`relative flex flex-1 min-w-0 flex-col ${lockedMobile ? 'h-full min-h-0 overflow-hidden lg:h-auto lg:overflow-visible' : ''}`}>
           {/* Mobile / Tablet Compact 1-Row Top Bar (~52px, non-sticky so fixed mobile chrome stays <= 8%) */}
           <header
-            className="flex lg:hidden items-center justify-between gap-2 px-3 py-1 shrink-0"
-            style={{ borderBottom: '1px solid var(--qp-border)', background: 'var(--qp-canvas)' }}
+            className="flex lg:hidden items-center justify-between gap-2 px-3 pb-1 shrink-0"
+            style={{
+              borderBottom: '1px solid var(--qp-border)',
+              background: 'var(--qp-canvas)',
+              paddingTop: 'max(4px, env(safe-area-inset-top))',
+            }}
           >
             {/* Left Zone: Bespoke Emblem + Brand Wordmark + Compact Hijri/Zone */}
             <button
@@ -568,20 +572,21 @@ function AppShellInner() {
               <button
                 type="button"
                 onClick={() => setShowPrivacyModal(true)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 qp-touch"
+                className="inline-flex min-h-[44px] min-w-[44px] sm:px-2.5 items-center justify-center gap-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 qp-touch"
                 style={{
                   background: 'var(--qp-surface)',
                   color: 'var(--qp-ink)',
                   border: '1px solid var(--qp-border)',
                 }}
                 aria-label="Buka tetapan, Mod Warga Emas, privasi dan segerak awan"
+                title="Tetapan"
               >
                 {user ? (
                   <Cloud className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-emerald)' }} aria-hidden="true" />
                 ) : (
                   <SlidersHorizontal className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-accent)' }} aria-hidden="true" />
                 )}
-                <span>Tetapan</span>
+                <span className="hidden sm:inline">Tetapan</span>
               </button>
             </div>
           </header>
@@ -607,11 +612,11 @@ function AppShellInner() {
         </div>
       </div>
 
-      {/* Accessible Privacy, Cloud Sync & Backup Dialog */}
+      {/* Accessible Privacy, Cloud Sync & Backup Bottom Sheet (mobile) / Dialog (desktop) */}
       <AnimatePresence>
         {showPrivacyModal && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-sm"
             style={{ background: 'var(--qp-modal-backdrop)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -624,19 +629,25 @@ function AppShellInner() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="privacy-modal-title"
-              className="w-full max-w-md rounded-2xl p-5 shadow-2xl"
+              className="w-full max-w-md rounded-t-3xl sm:rounded-2xl px-4 pt-2 sm:p-5 shadow-2xl flex flex-col max-h-[88dvh]"
               style={{
                 background: 'var(--qp-surface-solid)',
                 border: '1px solid var(--qp-border-strong)',
                 color: 'var(--qp-ink)',
+                paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
               }}
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              transition={{ duration: 0.15 }}
+              initial={{ y: 36, opacity: 0.9 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 36, opacity: 0 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between mb-3">
+              {/* Mobile drag affordance handle */}
+              <div className="flex justify-center pt-1 pb-2 sm:hidden shrink-0" aria-hidden="true">
+                <div className="h-1.5 w-10 rounded-full" style={{ background: 'var(--qp-border-strong)' }} />
+              </div>
+
+              <div className="flex items-center justify-between mb-3 shrink-0">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-5 w-5" style={{ color: 'var(--qp-emerald)' }} aria-hidden="true" />
                   <h2 id="privacy-modal-title" className="text-base font-bold">
@@ -655,7 +666,7 @@ function AppShellInner() {
                 </button>
               </div>
 
-              <div className="max-h-[75vh] overflow-y-auto space-y-3.5 pr-0.5 qp-scroll">
+              <div className="flex-1 min-h-0 overflow-y-auto space-y-3.5 pr-0.5 qp-scroll">
                 {/* Mod Warga Emas + Live Arabic Font Size Preview */}
                 <div
                   className="rounded-xl p-3.5 space-y-3"

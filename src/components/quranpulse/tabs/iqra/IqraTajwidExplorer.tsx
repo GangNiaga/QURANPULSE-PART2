@@ -199,29 +199,31 @@ export function IqraTajwidExplorer({
                                 </div>
 
                                 {/* Action Buttons */}
-                                <div className="flex items-center gap-2 mt-2">
+                                <div className="flex flex-wrap items-center gap-2 mt-2.5">
                                   <button
-                                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px] font-medium transition-all"
+                                    type="button"
+                                    className="min-h-[40px] flex items-center gap-1.5 px-3 rounded-xl text-xs font-semibold transition-all qp-touch"
                                     style={{
                                       background: isMastered ? 'var(--qp-emerald-bg)' : 'var(--qp-accent-bg)',
-                                      border: `1px solid ${isMastered ? 'var(--qp-emerald-bg)' : 'var(--qp-accent-bg)'}`,
+                                      border: `1px solid ${isMastered ? 'var(--qp-emerald-border)' : 'var(--qp-accent-border)'}`,
                                       color: isMastered ? 'var(--qp-emerald)' : 'var(--qp-accent)',
                                     }}
                                     onClick={() => toggleMastery(rule.id)}
                                   >
-                                    {isMastered ? <CheckCircle className="h-3 w-3" /> : <Circle className="h-3 w-3" />}
+                                    {isMastered ? <CheckCircle className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
                                     {isMastered ? 'Dikuasai' : 'Tandai Kuasai'}
                                   </button>
                                   <button
-                                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px] transition-all"
+                                    type="button"
+                                    className="min-h-[40px] flex items-center gap-1.5 px-3 rounded-xl text-xs font-semibold transition-all qp-touch"
                                     style={{
                                       background: playingAudio === `tajwid-${rule.id}` ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
-                                      border: `1px solid ${playingAudio === `tajwid-${rule.id}` ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)'}`,
-                                      color: playingAudio === `tajwid-${rule.id}` ? 'var(--qp-gold)' : 'var(--qp-ink-muted)',
+                                      border: `1px solid ${playingAudio === `tajwid-${rule.id}` ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
+                                      color: playingAudio === `tajwid-${rule.id}` ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
                                     }}
                                     onClick={() => playAudio(rule.example, `tajwid-${rule.id}`)}
                                   >
-                                    <Volume2 className="h-3 w-3" />
+                                    <Volume2 className="h-3.5 w-3.5" />
                                     Dengar
                                   </button>
                                 </div>
@@ -233,9 +235,9 @@ export function IqraTajwidExplorer({
 
                       {/* JAKIM Reference */}
                       {JAKIM_TAJWID_REFS[cat.id] && (
-                        <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
-                          <Shield className="h-3 w-3 shrink-0" style={{ color: 'var(--qp-gold)' }} />
-                          <span className="text-[9px]" style={{ color: 'var(--qp-gold-bg)' }}>{JAKIM_TAJWID_REFS[cat.id]}</span>
+                        <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
+                          <Shield className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold)' }} />
+                          <span className="text-[11px]" style={{ color: 'var(--qp-gold)' }}>{JAKIM_TAJWID_REFS[cat.id]}</span>
                         </div>
                       )}
                     </div>
@@ -534,17 +536,18 @@ export function IqraTajwidExplorer({
             <div className="rounded-lg p-2 text-center" style={{ background: 'var(--qp-surface-2)' }}>
               <div className="text-lg font-arabic" style={{ color: 'var(--qp-gold)', direction: 'rtl' as const }}>{mad.example}</div>
             </div>
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-2 mt-2.5">
               <button
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px] transition-all"
+                type="button"
+                className="min-h-[40px] flex items-center gap-1.5 px-3 rounded-xl text-xs font-semibold transition-all qp-touch"
                 style={{
                   background: playingAudio === `mad-${mad.id}` ? `color-mix(in srgb, ${mad.color} 14%, transparent)` : 'var(--qp-surface)',
-                  border: `1px solid ${playingAudio === `mad-${mad.id}` ? `color-mix(in srgb, ${mad.color} 20%, transparent)` : 'var(--qp-accent-bg)'}`,
-                  color: playingAudio === `mad-${mad.id}` ? mad.color : 'var(--qp-ink-muted)',
+                  border: `1px solid ${playingAudio === `mad-${mad.id}` ? `color-mix(in srgb, ${mad.color} 28%, transparent)` : 'var(--qp-border)'}`,
+                  color: playingAudio === `mad-${mad.id}` ? mad.color : 'var(--qp-ink-secondary)',
                 }}
                 onClick={() => playAudio(mad.example, `mad-${mad.id}`)}
               >
-                <Volume2 className="h-3 w-3" />
+                <Volume2 className="h-3.5 w-3.5" />
                 Dengar
               </button>
             </div>
@@ -617,21 +620,22 @@ export function IqraTajwidExplorer({
                   transition={{ duration: 0.5 }}
                 />
               </div>
-              <div className="flex flex-wrap gap-1 mt-2">
+              <div className="flex flex-wrap gap-1.5 mt-2.5">
                 {cat.rules.map(rule => {
                   const isMastered = tajwidMastered.has(rule.id)
                   return (
                     <button
+                      type="button"
                       key={rule.id}
-                      className="flex items-center gap-0.5 px-2 py-1 rounded-full text-[8px] transition-all"
+                      className="min-h-[40px] flex items-center gap-1 px-3 rounded-xl text-[11px] font-medium transition-all qp-touch"
                       style={{
                         background: isMastered ? 'var(--qp-emerald-bg)' : 'var(--qp-surface)',
-                        border: `1px solid ${isMastered ? 'var(--qp-emerald-bg)' : 'var(--qp-accent-bg)'}`,
-                        color: isMastered ? 'var(--qp-emerald)' : 'var(--qp-ink-muted)',
+                        border: `1px solid ${isMastered ? 'var(--qp-emerald-border)' : 'var(--qp-border)'}`,
+                        color: isMastered ? 'var(--qp-emerald)' : 'var(--qp-ink-secondary)',
                       }}
                       onClick={() => toggleMastery(rule.id)}
                     >
-                      {isMastered ? <CheckCircle className="h-2.5 w-2.5" /> : <Circle className="h-2.5 w-2.5" />}
+                      {isMastered ? <CheckCircle className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
                       {rule.name}
                     </button>
                   )

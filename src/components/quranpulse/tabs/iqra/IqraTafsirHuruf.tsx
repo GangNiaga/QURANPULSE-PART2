@@ -81,13 +81,14 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
       </div>
 
       {/* Category Filter */}
-      <div className="flex gap-1 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
         <button
-          className="shrink-0 px-2.5 py-1 rounded-full text-[9px] font-medium transition-all"
+          type="button"
+          className="shrink-0 min-h-[40px] px-3 rounded-xl text-xs font-semibold transition-all qp-touch"
           style={{
             background: filterCategory === null ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
-            border: `1px solid ${filterCategory === null ? 'var(--qp-gold-bg)' : 'transparent'}`,
-            color: filterCategory === null ? 'var(--qp-gold)' : 'var(--qp-ink-muted)',
+            border: `1px solid ${filterCategory === null ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
+            color: filterCategory === null ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
           }}
           onClick={() => setFilterCategory(null)}
         >
@@ -98,16 +99,17 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
           const style = getCategoryStyle(cat)
           return (
             <button
+              type="button"
               key={cat}
-              className="shrink-0 px-2.5 py-1 rounded-full text-[9px] font-medium transition-all flex items-center gap-1"
+              className="shrink-0 min-h-[40px] px-3 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 qp-touch"
               style={{
                 background: filterCategory === cat ? style.bg : 'var(--qp-surface)',
-                border: `1px solid ${filterCategory === cat ? style.border : 'transparent'}`,
-                color: filterCategory === cat ? style.text : 'var(--qp-ink-muted)',
+                border: `1px solid ${filterCategory === cat ? style.border : 'var(--qp-border)'}`,
+                color: filterCategory === cat ? style.text : 'var(--qp-ink-secondary)',
               }}
               onClick={() => setFilterCategory(filterCategory === cat ? null : cat)}
             >
-              <div className="h-1.5 w-1.5 rounded-full" style={{ background: style.dot }} />
+              <div className="h-2 w-2 rounded-full" style={{ background: style.dot }} />
               {cat} ({count})
             </button>
           )

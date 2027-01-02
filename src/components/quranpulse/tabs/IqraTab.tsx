@@ -8,6 +8,8 @@ import {
   Zap, Flame, Volume2, Play, Pause, Star, CheckCircle,
   Award, Shield, ChevronLeft, ChevronRight, Lock, Calendar,
   AlertCircle, RotateCcw, Check, MicOff,
+  Baby, User, Sparkles, Languages, PenLine, Layers, Compass, Palette,
+  BarChart3, Link2, HelpCircle, Activity, Droplets, Landmark,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import {
@@ -411,132 +413,182 @@ export function IqraTab() {
     { key: 'hafazan', label: 'Hafazan', icon: <GraduationCap className="h-4 w-4" /> },
   ]
 
+  const isBookReaderActive = subTab === 'belajar' && view === 'reader'
+
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
-      {/* Header */}
-      <div className="px-4 pt-2 pb-2">
-        <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold" style={{ color: 'var(--qp-ink)' }}>Iqra Digital</h2>
-              {playingAudio && (
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium" style={{ color: 'var(--qp-gold)' }}>
-                  <AudioWaveform
-                    active
-                    bars={4}
-                    size="xs"
-                    color="var(--qp-gold)"
-                    speed={audioSpeed}
-                    seed={playingAudio}
-                    testId="iqra-header-waveform"
-                  />
-                  <span>Sedang dibaca</span>
-                </span>
-              )}
+      {/* Header — auto-hidden during full-focus Buku Iqra' reading so physical pages fill phone screens */}
+      {!isBookReaderActive && (
+        <div className="px-3.5 sm:px-4 pt-2.5 pb-2 space-y-2 shrink-0">
+          {/* Row 1: Title + Compact Stats */}
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-bold tracking-tight" style={{ color: 'var(--qp-ink)' }}>Iqra Digital</h2>
+                {playingAudio && (
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium" style={{ color: 'var(--qp-gold)' }}>
+                    <AudioWaveform
+                      active
+                      bars={4}
+                      size="xs"
+                      color="var(--qp-gold)"
+                      speed={audioSpeed}
+                      seed={playingAudio}
+                      testId="iqra-header-waveform"
+                    />
+                    <span className="hidden sm:inline">Sedang dibaca</span>
+                  </span>
+                )}
+              </div>
+              <p className="text-xs truncate" style={{ color: 'var(--qp-ink-secondary)' }}>
+                <span className="hidden sm:inline">Kaedah </span>Iqra&rsquo; 1–6 · Rasm Uthmani
+              </p>
             </div>
-            <p className="text-[11px]" style={{ color: 'var(--qp-ink-secondary)' }}>Kaedah Iqra&rsquo; 1–6 · Rasm Uthmani (Inisiatif Bebas)</p>
-            {/* Learning Mode Toggle */}
-            <div className="flex flex-wrap gap-1 mt-1">
-              {(['kids', 'adult'] as const).map(mode => (
-                <button
-                  key={mode}
-                  className="px-2.5 py-1 rounded-full text-[10px] font-medium transition-all whitespace-nowrap"
-                  style={{
-                    background: learningMode === mode ? 'var(--qp-gold-bg)' : 'transparent',
-                    color: learningMode === mode ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
-                    border: learningMode === mode ? '1px solid var(--qp-gold-border)' : '1px solid transparent',
-                  }}
-                  onClick={() => setLearningMode(mode)}
-                >{mode === 'kids' ? '🧒 Kanak-kanak' : '👨 Dewasa'}</button>
-              ))}
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div
+                className="flex items-center gap-1 min-h-[38px] px-2.5 rounded-xl tabular-nums"
+                style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}
+                aria-label={`Streak ${streak} hari`}
+              >
+                <Flame className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} />
+                <span className="text-xs font-bold" style={{ color: 'var(--qp-gold)' }}>{streak}</span>
+              </div>
+              <div
+                className="flex items-center gap-1 min-h-[38px] px-2.5 rounded-xl tabular-nums"
+                style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}
+                aria-label={`${xp} XP`}
+              >
+                <Zap className="h-3.5 w-3.5" style={{ color: 'var(--qp-accent)' }} />
+                <span className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>{xp}</span>
+              </div>
               <button
-                className="px-2.5 py-1 rounded-full text-[10px] font-medium transition-all whitespace-nowrap"
+                type="button"
+                className="h-10 w-10 rounded-xl flex items-center justify-center transition-transform active:scale-95 qp-touch"
+                style={{
+                  background: 'var(--qp-gold-solid)',
+                  color: 'var(--qp-gold-ink)',
+                }}
+                onClick={() => setShowAITutor(true)}
+                aria-label="Tanya Cikgu AI"
+                title="Tanya Cikgu AI"
+              >
+                <MessageCircle className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Row 2: Clean Controls Toolbar (Mode + Audio Speed) */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+            <div
+              className="flex flex-1 min-w-[216px] sm:flex-initial items-center p-0.5 rounded-xl"
+              style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}
+              role="group"
+              aria-label="Mod pembelajaran"
+            >
+              {(['kids', 'adult'] as const).map(mode => {
+                const active = learningMode === mode
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 min-h-[40px] px-2.5 rounded-[10px] text-[11px] font-semibold transition-all whitespace-nowrap qp-touch"
+                    style={{
+                      background: active ? 'var(--qp-gold-bg)' : 'transparent',
+                      color: active ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
+                    }}
+                    onClick={() => setLearningMode(mode)}
+                  >
+                    {mode === 'kids' ? <Baby className="h-3.5 w-3.5 hidden sm:inline" /> : <User className="h-3.5 w-3.5 hidden sm:inline" />}
+                    {mode === 'kids' ? 'Kanak-kanak' : 'Dewasa'}
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 min-h-[40px] px-2.5 rounded-[10px] text-[11px] font-semibold transition-all whitespace-nowrap qp-touch"
                 style={{
                   background: geniusMode ? 'var(--qp-purple-bg)' : 'transparent',
                   color: geniusMode ? 'var(--qp-purple)' : 'var(--qp-ink-secondary)',
-                  border: geniusMode ? '1px solid var(--qp-purple-border)' : '1px solid transparent',
                 }}
                 onClick={() => setGeniusMode(!geniusMode)}
-              >🧬 Genius</button>
+              >
+                <Sparkles className="h-3.5 w-3.5 hidden sm:inline" />
+                Genius
+              </button>
             </div>
-          </div>
 
-          <div className="flex flex-col items-end gap-1 shrink-0">
-            <div className="flex items-center gap-1.5">
-              <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
-                <Flame className="h-3 w-3" style={{ color: 'var(--qp-gold)' }} />
-                <span className="text-[10px] font-bold" style={{ color: 'var(--qp-gold)' }}>{streak}</span>
-              </div>
-              <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-accent-border)' }}>
-                <Zap className="h-3 w-3" style={{ color: 'var(--qp-accent)' }} />
-                <span className="text-[10px] font-bold" style={{ color: 'var(--qp-accent)' }}>{xp}</span>
-              </div>
-            </div>
-            {/* Audio Speed */}
-            <div className="flex items-center gap-1">
-              <span className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>Laju:</span>
-              {[{ label: '🐢', speed: 0.6 }, { label: '🔄', speed: 1.0 }, { label: '🚀', speed: 1.3 }].map(s => (
-                <button
-                  key={s.speed}
-                  className="px-1.5 py-1 rounded text-[10px]"
-                  style={{
-                    background: Math.abs(audioSpeed - s.speed) < 0.01 ? 'var(--qp-gold-bg)' : 'transparent',
-                    border: Math.abs(audioSpeed - s.speed) < 0.01 ? '1px solid var(--qp-gold-border)' : '1px solid transparent',
-                    color: Math.abs(audioSpeed - s.speed) < 0.01 ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
-                  }}
-                  onClick={() => setAudioSpeed(s.speed)}
-                >{s.label}</button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Sub-tab Navigation */}
-        <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'var(--qp-surface)' }}>
-          {SUB_TABS.map(tab => (
-            <button
-              key={tab.key}
-              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg text-[11px] font-medium transition-all"
-              style={{
-                background: subTab === tab.key ? 'var(--qp-accent-bg)' : 'transparent',
-                color: subTab === tab.key ? 'var(--qp-ink)' : 'var(--qp-ink-muted)',
-                border: subTab === tab.key ? '1px solid var(--qp-accent-border)' : '1px solid transparent',
-              }}
-              onClick={() => { setSubTab(tab.key); setView('books') }}
+            <div
+              className="inline-flex items-center p-0.5 rounded-xl shrink-0"
+              style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}
+              role="group"
+              aria-label="Kelajuan audio"
             >
-              {tab.icon}
-              <span>{tab.label}</span>
-            </button>
-          ))}
+              {[{ label: '0.6×', speed: 0.6 }, { label: '1×', speed: 1.0 }, { label: '1.3×', speed: 1.3 }].map(s => {
+                const active = Math.abs(audioSpeed - s.speed) < 0.01
+                return (
+                  <button
+                    key={s.speed}
+                    type="button"
+                    className="min-h-[40px] min-w-[40px] px-2 rounded-[10px] text-[11px] font-semibold tabular-nums flex items-center justify-center transition-all qp-touch"
+                    style={{
+                      background: active ? 'var(--qp-accent-bg)' : 'transparent',
+                      color: active ? 'var(--qp-accent)' : 'var(--qp-ink-muted)',
+                    }}
+                    onClick={() => setAudioSpeed(s.speed)}
+                  >
+                    {s.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Row 3: Primary Sub-tab Navigation */}
+          <div
+            className="flex gap-1 p-1 rounded-2xl"
+            style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}
+          >
+            {SUB_TABS.map(tab => {
+              const active = subTab === tab.key
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  className="flex-1 min-h-[42px] flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold transition-all qp-touch"
+                  style={{
+                    background: active ? 'var(--qp-accent-bg)' : 'transparent',
+                    color: active ? 'var(--qp-ink)' : 'var(--qp-ink-muted)',
+                    border: active ? '1px solid var(--qp-accent-border)' : '1px solid transparent',
+                  }}
+                  onClick={() => { setSubTab(tab.key); setView('books') }}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Content */}
       <AnimatePresence mode="wait">
         <motion.div
           key={subTab}
-          className="qp-scroll flex-1 overflow-y-auto px-4 pb-6"
+          className={`qp-scroll flex-1 overflow-y-auto px-3 sm:px-4 pb-8 ${isBookReaderActive ? 'pt-2.5' : ''}`}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.15 }}
         >
-          {!(subTab === 'belajar' && view === 'reader') && <IqraFamilyPanel />}
+          {subTab === 'belajar' && view === 'books' && <IqraFamilyPanel />}
           {subTab === 'belajar' && <BelajarView />}
           {subTab === 'latihan' && <LatihanView />}
           {subTab === 'tajwid' && <TajwidExplorerView />}
           {subTab === 'hafazan' && <HafazanView />}
         </motion.div>
       </AnimatePresence>
-
-      {/* AI Tutor FAB */}
-      <button
-        className="fixed bottom-24 right-4 z-30 h-12 w-12 rounded-full flex items-center justify-center shadow-lg"
-        style={{ background: 'linear-gradient(135deg, var(--qp-accent), var(--qp-accent))', boxShadow: '0 4px 15px var(--qp-accent-bg)' }}
-        onClick={() => setShowAITutor(true)}
-      >
-        <MessageCircle className="h-5 w-5 text-[var(--qp-ink)]" />
-      </button>
 
       {/* AI Tutor Bottom Sheet */}
       <AnimatePresence>
@@ -545,29 +597,36 @@ export function IqraTab() {
             <div className="absolute inset-0" style={{ background: 'var(--qp-modal-backdrop)' }} onClick={() => setShowAITutor(false)} />
             <motion.div
               className="relative w-full max-w-lg sm:max-w-xl md:max-w-2xl rounded-t-2xl flex flex-col"
-              style={{ background: 'var(--qp-surface-solid)', border: '1px solid var(--qp-border)', maxHeight: '70vh' }}
+              style={{ background: 'var(--qp-surface-solid)', border: '1px solid var(--qp-border-strong)', maxHeight: '80dvh' }}
               initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 25 }}
             >
+              <div className="flex justify-center pt-2.5 pb-1 sm:hidden shrink-0" aria-hidden="true">
+                <div className="h-1.5 w-10 rounded-full opacity-35" style={{ background: 'var(--qp-ink-muted)' }} />
+              </div>
               <div className="px-4 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid var(--qp-border)' }}>
-                <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: 'var(--qp-accent-bg)' }}>
-                    <GraduationCap className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} />
+                <div className="flex items-center gap-2.5">
+                  <div className="h-9 w-9 rounded-xl flex items-center justify-center" style={{ background: 'var(--qp-gold-bg)' }}>
+                    <GraduationCap className="h-4.5 w-4.5" style={{ color: 'var(--qp-gold)' }} />
                   </div>
                   <div>
-                    <div className="text-xs font-semibold" style={{ color: 'var(--qp-ink)' }}>Tanya Cikgu</div>
-                    <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>Guru Iqra AI</div>
+                    <div className="text-sm font-semibold" style={{ color: 'var(--qp-ink)' }}>Tanya Cikgu</div>
+                    <div className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>Guru Iqra AI</div>
                   </div>
                 </div>
-                <button onClick={() => setShowAITutor(false)}><X className="h-5 w-5" style={{ color: 'var(--qp-ink-muted)' }} /></button>
+                <button type="button" className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center qp-touch" onClick={() => setShowAITutor(false)} aria-label="Tutup">
+                  <X className="h-5 w-5" style={{ color: 'var(--qp-ink-muted)' }} />
+                </button>
               </div>
-              <div className="flex-1 overflow-y-auto p-4 space-y-3 qp-scroll" style={{ maxHeight: '40vh' }}>
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 qp-scroll" style={{ maxHeight: '45dvh' }}>
                 {aiMessages.length === 0 && (
-                  <div className="text-center py-4">
-                    <div className="text-2xl mb-2">🤲</div>
-                    <div className="text-xs" style={{ color: 'var(--qp-ink-secondary)' }}>Tanya apa-apa tentang tajwid, harakat, atau Iqra</div>
-                    <div className="flex flex-wrap gap-1.5 mt-3 justify-center">
+                  <div className="text-center py-5">
+                    <div className="h-12 w-12 rounded-2xl mx-auto mb-3 flex items-center justify-center" style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}>
+                      <GraduationCap className="h-6 w-6" />
+                    </div>
+                    <div className="text-xs font-medium" style={{ color: 'var(--qp-ink-secondary)' }}>Tanya apa-apa tentang tajwid, harakat, atau Iqra&apos;</div>
+                    <div className="flex flex-wrap gap-2 mt-3 justify-center">
                       {['Apa itu Idgham?', 'Bila guna Mad Wajib?', 'Cara baca Tanwin', 'Apa itu Qalqalah?'].map(q => (
-                        <button key={q} className="px-2.5 py-1 rounded-full text-[10px]" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-border)' }} onClick={() => setAiInput(q)}>{q}</button>
+                        <button key={q} type="button" className="min-h-[40px] px-3.5 rounded-xl text-xs font-medium qp-touch" style={{ background: 'var(--qp-surface)', color: 'var(--qp-ink)', border: '1px solid var(--qp-border)' }} onClick={() => setAiInput(q)}>{q}</button>
                       ))}
                     </div>
                   </div>
@@ -586,10 +645,40 @@ export function IqraTab() {
                 )}
                 <div ref={chatEndRef} />
               </div>
-              <div className="px-3 py-2 flex items-center gap-2" style={{ borderTop: '1px solid var(--qp-border)' }}>
-                <button className="p-2 rounded-lg" style={{ background: 'var(--qp-accent-bg)' }} onClick={() => playAudio('Sila baca selepas ini', 'voice-input')}><Mic className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>
-                <input className="flex-1 rounded-lg px-3 py-2 text-xs outline-none" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink)' }} placeholder="Tanya soalan..." value={aiInput} onChange={e => setAiInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendAI()} />
-                <button className="p-2 rounded-lg" style={{ background: 'var(--qp-accent-bg)' }} onClick={sendAI} disabled={aiLoading}><Send className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>
+              <div
+                className="px-3 py-2 flex items-center gap-2"
+                style={{
+                  borderTop: '1px solid var(--qp-border)',
+                  paddingBottom: 'max(10px, env(safe-area-inset-bottom))',
+                }}
+              >
+                <button
+                  type="button"
+                  aria-label="Arahan suara"
+                  className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center qp-touch"
+                  style={{ background: 'var(--qp-accent-bg)' }}
+                  onClick={() => playAudio('Sila baca selepas ini', 'voice-input')}
+                >
+                  <Mic className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} />
+                </button>
+                <input
+                  className="flex-1 min-h-[44px] rounded-xl px-3 py-2 text-sm outline-none"
+                  style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink)' }}
+                  placeholder="Tanya soalan..."
+                  value={aiInput}
+                  onChange={e => setAiInput(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && sendAI()}
+                />
+                <button
+                  type="button"
+                  aria-label="Hantar soalan"
+                  className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center qp-touch"
+                  style={{ background: 'var(--qp-gold-solid)', color: 'var(--qp-gold-ink)' }}
+                  onClick={sendAI}
+                  disabled={aiLoading}
+                >
+                  <Send className="h-4 w-4" />
+                </button>
               </div>
             </motion.div>
           </motion.div>
@@ -694,24 +783,40 @@ export function IqraTab() {
     if (view === 'letters') {
       return (
         <div>
-          <div className="flex items-center justify-between mb-3">
-            <button className="flex items-center gap-1 text-xs" style={{ color: 'var(--qp-accent)' }} onClick={() => setView('books')}><ChevronLeft className="h-4 w-4" /> Kembali</button>
-            <span className="text-xs font-semibold" style={{ color: 'var(--qp-ink)' }}>Huruf Hijaiyah</span>
-            <div style={{ width: 60 }} />
-          </div>
-          <div className="flex gap-1.5 mb-3 overflow-x-auto">
-            {(['all', 'hijaiyah', 'harakat', 'tanwin', 'mad'] as LetterFilter[]).map(f => (
-              <button key={f} className="px-3 py-1 rounded-full text-[10px] capitalize whitespace-nowrap" style={{ background: letterFilter === f ? 'var(--qp-accent-bg)' : 'var(--qp-surface)', color: letterFilter === f ? 'var(--qp-ink)' : 'var(--qp-ink-muted)', border: `1px solid ${letterFilter === f ? 'var(--qp-accent-bg)' : 'transparent'}` }} onClick={() => setLetterFilter(f)}>{f === 'all' ? 'Semua' : f === 'hijaiyah' ? 'Huruf' : f === 'harakat' ? 'Baris' : f === 'tanwin' ? 'Tanwin' : 'Mad'}</button>
-            ))}
-            {(letterFilter === 'all' || letterFilter === 'hijaiyah') && filteredLetters.length > 0 && (
-              <button className="px-2.5 py-1 rounded-full text-[10px] whitespace-nowrap flex items-center gap-1" style={{ background: isAutoPlaying ? 'var(--qp-gold-bg)' : 'var(--qp-surface)', border: `1px solid ${isAutoPlaying ? 'var(--qp-gold-bg)' : 'transparent'}`, color: isAutoPlaying ? 'var(--qp-gold)' : 'var(--qp-ink-muted)' }} onClick={startAutoPlay}>
-                {isAutoPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+          <div className="relative flex items-center justify-between gap-2 mb-3">
+            <button type="button" className="min-h-[38px] px-2.5 rounded-xl flex items-center gap-1 text-xs font-semibold shrink-0" style={{ color: 'var(--qp-accent)', background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }} onClick={() => setView('books')}><ChevronLeft className="h-4 w-4" /> Kembali</button>
+            <span className="text-sm font-bold text-center truncate" style={{ color: 'var(--qp-ink)' }}>Huruf Hijaiyah</span>
+            {(letterFilter === 'all' || letterFilter === 'hijaiyah') && filteredLetters.length > 0 ? (
+              <button type="button" className="min-h-[38px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5" style={{ background: isAutoPlaying ? 'var(--qp-gold-bg)' : 'var(--qp-surface)', border: `1px solid ${isAutoPlaying ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`, color: isAutoPlaying ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)' }} onClick={startAutoPlay}>
+                {isAutoPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 {isAutoPlaying ? 'Henti' : 'Auto'}
               </button>
+            ) : (
+              <div className="w-[74px] shrink-0" />
             )}
           </div>
+          <div className="grid grid-cols-5 gap-1.5 mb-3">
+            {(['all', 'hijaiyah', 'harakat', 'tanwin', 'mad'] as LetterFilter[]).map(f => {
+              const active = letterFilter === f
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  className="min-h-[38px] px-1 rounded-xl text-[11px] sm:text-xs font-semibold capitalize whitespace-nowrap text-center"
+                  style={{
+                    background: active ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
+                    color: active ? 'var(--qp-ink)' : 'var(--qp-ink-muted)',
+                    border: `1px solid ${active ? 'var(--qp-accent-border)' : 'var(--qp-border)'}`,
+                  }}
+                  onClick={() => setLetterFilter(f)}
+                >
+                  {f === 'all' ? 'Semua' : f === 'hijaiyah' ? 'Huruf' : f === 'harakat' ? 'Baris' : f === 'tanwin' ? 'Tanwin' : 'Mad'}
+                </button>
+              )
+            })}
+          </div>
           {(letterFilter === 'all' || letterFilter === 'hijaiyah') && (
-            <div className={`grid ${learningMode === 'kids' ? 'grid-cols-3' : 'grid-cols-5'} gap-2`}>
+            <div className={`grid ${learningMode === 'kids' ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5' : 'grid-cols-5 md:grid-cols-6'} gap-2`}>
               {filteredLetters.map((letter, i) => {
                 const tafsir = TAFSIR_HURUF_FUNGSI.find(t => t.letter === letter.letter)
                 const isQalqalah = tafsir?.isQalqalah ?? false
@@ -722,27 +827,28 @@ export function IqraTab() {
                 return (
                   <motion.button
                     key={letter.id}
-                    className="aspect-square rounded-xl flex flex-col items-center justify-center relative"
+                    type="button"
+                    className="aspect-square rounded-2xl flex flex-col items-center justify-center relative"
                     style={{
                       background: isLetterPlaying ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
-                      border: isLetterPlaying ? '2px solid #e5c158' : isThick && geniusMode ? '1px solid var(--qp-gold-border)' : '1px solid var(--qp-border)',
+                      border: isLetterPlaying ? '2px solid var(--qp-gold-solid)' : isThick && geniusMode ? '1px solid var(--qp-gold-border)' : '1px solid var(--qp-border)',
                     }}
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: i * 0.015 }}
                     onClick={() => { setShowLetterDetail(i); playAudio(letter.name, `letter-grid-${letter.id}`) }}
                   >
-                    <AudioPulseRing active={isLetterPlaying} color="var(--qp-gold-bg)" speed={audioSpeed} rounded="xl" subtle />
-                    <span className={`${learningMode === 'kids' ? 'text-3xl' : 'text-lg'} relative z-10`} style={{ color: isThick && geniusMode ? 'var(--qp-gold)' : 'var(--qp-ink)' }}>{letter.letter}</span>
-                    <span className={`${learningMode === 'kids' ? 'text-[10px]' : 'text-[9px]'} mt-0.5 relative z-10`} style={{ color: 'var(--qp-ink-muted)' }}>{letter.name}</span>
+                    <AudioPulseRing active={isLetterPlaying} color="var(--qp-gold-solid)" speed={audioSpeed} rounded="xl" subtle />
+                    <span className={`${learningMode === 'kids' ? 'text-3xl' : 'text-xl'} relative z-10`} style={{ color: isThick && geniusMode ? 'var(--qp-gold)' : 'var(--qp-ink)' }}>{letter.letter}</span>
+                    <span className="text-[11px] mt-0.5 relative z-10" style={{ color: 'var(--qp-ink-muted)' }}>{letter.name}</span>
                     {isLetterPlaying && (
                       <span className="absolute top-1.5 right-1.5 z-10">
                         <AudioWaveform active bars={3} size="xs" color="var(--qp-gold)" speed={audioSpeed} seed={`letter-${letter.id}`} />
                       </span>
                     )}
-                    {!isLetterPlaying && dotColor && geniusMode && <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full" style={{ background: dotColor }} />}
-                    {geniusMode && tafsir && tafsir.categories.length > 0 && <span className="absolute bottom-0.5 left-0.5 text-[7px] px-0.5 rounded" style={{ background: 'var(--qp-purple-bg)', color: 'var(--qp-purple)' }}>{tafsir.categories[0]}</span>}
-                    {learningMode === 'kids' && !geniusMode && !isLetterPlaying && <Volume2 className="h-3 w-3 absolute bottom-1.5 right-1.5" style={{ color: 'var(--qp-gold-bg)' }} aria-hidden="true" />}
+                    {!isLetterPlaying && dotColor && geniusMode && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full" style={{ background: dotColor }} />}
+                    {geniusMode && tafsir && tafsir.categories.length > 0 && <span className="absolute bottom-1 left-1 text-[9px] px-1 rounded" style={{ background: 'var(--qp-purple-bg)', color: 'var(--qp-purple)' }}>{tafsir.categories[0]}</span>}
+                    {learningMode === 'kids' && !geniusMode && !isLetterPlaying && <Volume2 className="h-3 w-3 absolute bottom-1.5 right-1.5 opacity-60" style={{ color: 'var(--qp-ink-muted)' }} aria-hidden="true" />}
                   </motion.button>
                 )
               })}
@@ -754,18 +860,18 @@ export function IqraTab() {
                 const hColor = h.id === 'fathah' ? HARAKAT_COLORS.fathah : h.id === 'kasrah' ? HARAKAT_COLORS.kasrah : h.id === 'dhammah' ? HARAKAT_COLORS.dhammah : (h as { color?: string }).color || 'var(--qp-gold)'
                 const isHarakatPlaying = playingAudio === `harakat-${h.id}`
                 return (
-                  <motion.button key={h.id} className="relative rounded-xl p-4 text-center" style={{ background: `color-mix(in srgb, ${hColor} 8%, transparent)`, border: `1px solid ${isHarakatPlaying ? hColor : `color-mix(in srgb, ${hColor} 16%, transparent)`}` }} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} onClick={() => playAudio(h.example.replace(/[()]/g, '').trim(), `harakat-${h.id}`, 0.7)}>
+                  <motion.button key={h.id} type="button" className="relative rounded-2xl p-4 text-center" style={{ background: `color-mix(in srgb, ${hColor} 8%, var(--qp-surface))`, border: `1px solid ${isHarakatPlaying ? hColor : 'var(--qp-border)'}` }} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} onClick={() => playAudio(h.example.replace(/[()]/g, '').trim(), `harakat-${h.id}`, 0.7)}>
                     <AudioPulseRing active={isHarakatPlaying} color={hColor} speed={audioSpeed} rounded="xl" subtle />
                     <div className="text-4xl font-arabic mb-1 relative z-10" style={{ color: hColor }}>{h.symbol}</div>
-                    <div className="text-[11px] font-semibold relative z-10" style={{ color: 'var(--qp-ink)' }}>{h.name}</div>
-                    <div className="text-2xl font-arabic my-1 relative z-10" style={{ color: 'rgba(255,255,255,0.7)' }}>{h.nameAr}</div>
-                    <div className="text-[9px] mb-1.5 relative z-10" style={{ color: 'var(--qp-ink-muted)' }}>{h.desc}</div>
+                    <div className="text-xs font-semibold relative z-10" style={{ color: 'var(--qp-ink)' }}>{h.name}</div>
+                    <div className="text-2xl font-arabic my-1 relative z-10" style={{ color: 'var(--qp-ink-secondary)' }}>{h.nameAr}</div>
+                    <div className="text-[11px] mb-1.5 relative z-10" style={{ color: 'var(--qp-ink-muted)' }}>{h.desc}</div>
                     <div className="text-lg font-arabic relative z-10" style={{ color: hColor }}>{h.example}</div>
                     <div className="mt-1.5 flex justify-center relative z-10">
                       {isHarakatPlaying ? (
                         <AudioWaveform active bars={4} size="xs" color={hColor} speed={audioSpeed} seed={`harakat-${h.id}`} />
                       ) : (
-                        <Volume2 className="h-3.5 w-3.5" style={{ color: `color-mix(in srgb, ${hColor} 60%, transparent)` }} />
+                        <Volume2 className="h-3.5 w-3.5" style={{ color: `color-mix(in srgb, ${hColor} 70%, transparent)` }} />
                       )}
                     </div>
                   </motion.button>
@@ -779,22 +885,22 @@ export function IqraTab() {
                 const tColor = t.id === 'tanwin-fath' ? HARAKAT_COLORS.tanwinFath : t.id === 'tanwin-kasr' ? HARAKAT_COLORS.tanwinKasr : HARAKAT_COLORS.tanwinDham
                 const isTanwinPlaying = playingAudio === `tanwin-${t.id}`
                 return (
-                  <motion.div key={t.id} className="rounded-xl p-4" style={{ background: `color-mix(in srgb, ${tColor} 8%, transparent)`, border: `1px solid ${isTanwinPlaying ? tColor : `color-mix(in srgb, ${tColor} 16%, transparent)`}` }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
+                  <motion.div key={t.id} className="rounded-2xl p-4" style={{ background: `color-mix(in srgb, ${tColor} 8%, var(--qp-surface))`, border: `1px solid ${isTanwinPlaying ? tColor : 'var(--qp-border)'}` }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
                     <div className="flex items-center gap-3">
                       <div className="text-4xl font-arabic" style={{ color: tColor }}>{t.symbol}</div>
                       <div className="flex-1">
-                        <div className="text-[11px] font-semibold" style={{ color: 'var(--qp-ink)' }}>{t.name}</div>
-                        <div className="text-xl font-arabic" style={{ color: 'rgba(255,255,255,0.6)' }}>{t.nameAr}</div>
-                        <div className="text-[9px]" style={{ color: 'var(--qp-ink-muted)' }}>{t.desc}</div>
+                        <div className="text-xs font-semibold" style={{ color: 'var(--qp-ink)' }}>{t.name}</div>
+                        <div className="text-xl font-arabic" style={{ color: 'var(--qp-ink-secondary)' }}>{t.nameAr}</div>
+                        <div className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>{t.desc}</div>
                       </div>
                       <div className="text-2xl font-arabic" style={{ color: tColor }}>{t.example}</div>
                     </div>
-                    <button className="relative mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-medium" style={{ background: `color-mix(in srgb, ${tColor} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${tColor} 24%, transparent)`, color: tColor }} onClick={() => playAudio(t.example.replace(/[()]/g, '').trim(), `tanwin-${t.id}`, 0.7)}>
+                    <button type="button" className="relative mt-2.5 min-h-[36px] inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-medium" style={{ background: `color-mix(in srgb, ${tColor} 12%, transparent)`, border: `1px solid color-mix(in srgb, ${tColor} 28%, transparent)`, color: tColor }} onClick={() => playAudio(t.example.replace(/[()]/g, '').trim(), `tanwin-${t.id}`, 0.7)}>
                       <AudioPulseRing active={isTanwinPlaying} color={tColor} rounded="lg" subtle />
                       {isTanwinPlaying ? (
                         <AudioWaveform active bars={4} size="xs" color={tColor} speed={audioSpeed} seed={`tanwin-${t.id}`} />
                       ) : (
-                        <Volume2 className="h-3 w-3" />
+                        <Volume2 className="h-3.5 w-3.5" />
                       )}
                       <span className="relative z-10">{isTanwinPlaying ? 'Memainkan...' : 'Dengar'}</span>
                     </button>
@@ -827,12 +933,12 @@ export function IqraTab() {
                   <div className="rounded-lg p-2 text-center" style={{ background: 'var(--qp-surface-2)' }}>
                     <div className="text-lg font-arabic" style={{ color: 'var(--qp-gold)', direction: 'rtl' as const }}>{m.example}</div>
                   </div>
-                  <button className="relative mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-medium" style={{ background: `color-mix(in srgb, ${m.color} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${m.color} 24%, transparent)`, color: m.color }} onClick={() => playAudio(m.example, `mad-${m.id}`)}>
+                  <button type="button" className="relative mt-2.5 min-h-[40px] inline-flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold qp-touch" style={{ background: `color-mix(in srgb, ${m.color} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${m.color} 24%, transparent)`, color: m.color }} onClick={() => playAudio(m.example, `mad-${m.id}`)}>
                     <AudioPulseRing active={isMadPlaying} color={m.color} rounded="lg" subtle />
                     {isMadPlaying ? (
                       <AudioWaveform active bars={4} size="xs" color={m.color} speed={audioSpeed} seed={`mad-${m.id}`} />
                     ) : (
-                      <Volume2 className="h-3 w-3" />
+                      <Volume2 className="h-3.5 w-3.5" />
                     )}
                     <span className="relative z-10">{isMadPlaying ? 'Memainkan...' : 'Dengar'}</span>
                   </button>
@@ -865,18 +971,50 @@ export function IqraTab() {
         />
 
         {/* Quick access buttons */}
-        <div className="grid grid-cols-3 gap-2 mt-3">
-          <button className="rounded-xl p-2.5 text-center" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }} onClick={() => setView('letters')}>
-            <div className="text-lg">🔤</div>
-            <div className="text-[9px] font-medium" style={{ color: 'var(--qp-ink)' }}>Huruf</div>
+        <div className="grid grid-cols-3 gap-2.5 mt-3">
+          <button
+            type="button"
+            className="rounded-2xl p-3 flex flex-col sm:flex-row items-center sm:text-left text-center gap-2 transition-colors active:scale-[0.98]"
+            style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}
+            onClick={() => setView('letters')}
+          >
+            <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)' }}>
+              <Languages className="h-4.5 w-4.5" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold truncate" style={{ color: 'var(--qp-ink)' }}>Huruf</div>
+              <div className="hidden sm:block text-[11px] truncate" style={{ color: 'var(--qp-ink-muted)' }}>29 huruf &amp; baris</div>
+            </div>
           </button>
-          <button className="rounded-xl p-2.5 text-center" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }} onClick={() => setSubTab('latihan')}>
-            <div className="text-lg">🧠</div>
-            <div className="text-[9px] font-medium" style={{ color: 'var(--qp-ink)' }}>Latihan</div>
+
+          <button
+            type="button"
+            className="rounded-2xl p-3 flex flex-col sm:flex-row items-center sm:text-left text-center gap-2 transition-colors active:scale-[0.98]"
+            style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}
+            onClick={() => setSubTab('latihan')}
+          >
+            <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'var(--qp-emerald-bg)', color: 'var(--qp-emerald)' }}>
+              <Brain className="h-4.5 w-4.5" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold truncate" style={{ color: 'var(--qp-ink)' }}>Latihan</div>
+              <div className="hidden sm:block text-[11px] truncate" style={{ color: 'var(--qp-ink-muted)' }}>Kuiz, padan &amp; tulis</div>
+            </div>
           </button>
-          <button className="rounded-xl p-2.5 text-center" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }} onClick={() => setShowAITutor(true)}>
-            <div className="text-lg">🙋</div>
-            <div className="text-[9px] font-medium" style={{ color: 'var(--qp-ink)' }}>Tanya Cikgu</div>
+
+          <button
+            type="button"
+            className="rounded-2xl p-3 flex flex-col sm:flex-row items-center sm:text-left text-center gap-2 transition-colors active:scale-[0.98]"
+            style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}
+            onClick={() => setShowAITutor(true)}
+          >
+            <span className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}>
+              <MessageCircle className="h-4.5 w-4.5" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold truncate" style={{ color: 'var(--qp-ink)' }}>Tanya Cikgu</div>
+              <div className="hidden sm:block text-[11px] truncate" style={{ color: 'var(--qp-ink-muted)' }}>Guru Iqra AI</div>
+            </div>
           </button>
         </div>
 
@@ -1401,10 +1539,10 @@ export function IqraTab() {
                 {/* ASR transcript display */}
                 {asrResult && (
                   <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--qp-border)' }}>
-                    <div className="text-[9px] mb-1" style={{ color: 'var(--qp-ink-muted)' }}>
+                    <div className="text-[11px] mb-1" style={{ color: 'var(--qp-ink-muted)' }}>
                       Anda sebut:
                     </div>
-                    <div className="text-lg font-arabic" style={{ color: 'rgba(255,255,255,0.7)', direction: 'rtl' }}>
+                    <div className="text-lg font-arabic" style={{ color: 'var(--qp-ink-secondary)', direction: 'rtl' }}>
                       {asrResult}
                     </div>
                   </div>
@@ -1539,14 +1677,39 @@ export function IqraTab() {
   }
 
   function LatihanView() {
+    const PRACTICE_MODES: { key: PracticeMode; label: string; icon: React.ReactNode }[] = [
+      { key: 'flashcard', label: 'Kad', icon: <Layers className="h-3.5 w-3.5" /> },
+      { key: 'quiz', label: 'Kuiz', icon: <HelpCircle className="h-3.5 w-3.5" /> },
+      { key: 'matching', label: 'Padan', icon: <Link2 className="h-3.5 w-3.5" /> },
+      { key: 'tulis', label: 'Tulis', icon: <PenLine className="h-3.5 w-3.5" /> },
+      { key: 'sebut', label: 'Sebut', icon: <Mic className="h-3.5 w-3.5" /> },
+      { key: 'qalqalah', label: 'Qalqalah', icon: <Activity className="h-3.5 w-3.5" /> },
+      { key: 'speed', label: 'Pantas', icon: <Zap className="h-3.5 w-3.5" /> },
+      { key: 'ikhfa-iqlab', label: 'Ikhfa/Iqlab', icon: <Droplets className="h-3.5 w-3.5" /> },
+      { key: 'lam-jalalah', label: 'Lam Jalalah', icon: <Landmark className="h-3.5 w-3.5" /> },
+    ]
     return (
       <div>
-        <div className="flex gap-1.5 mb-4 flex-wrap">
-          {(['flashcard', 'quiz', 'matching', 'tulis', 'sebut', 'qalqalah', 'speed', 'ikhfa-iqlab', 'lam-jalalah'] as const).map(mode => (
-            <button key={mode} className="px-3 py-1.5 rounded-full text-[10px] capitalize whitespace-nowrap" style={{ background: practiceMode === mode ? 'var(--qp-accent-bg)' : 'var(--qp-surface)', color: practiceMode === mode ? 'var(--qp-ink)' : 'var(--qp-ink-muted)', border: `1px solid ${practiceMode === mode ? 'var(--qp-accent-bg)' : 'transparent'}` }} onClick={() => setPracticeMode(mode)}>
-              {mode === 'tulis' ? '✏️ Tulis' : mode === 'sebut' ? '🎤 Sebut' : mode === 'flashcard' ? '🃏 Kad' : mode === 'quiz' ? '❓ Kuiz' : mode === 'matching' ? '🔗 Padan' : mode === 'qalqalah' ? '💥 Qalqalah' : mode === 'speed' ? '⚡ Pantas' : mode === 'ikhfa-iqlab' ? '🫧 Ikhfa/Iqlab' : '🕌 Lam Jalalah'}
-            </button>
-          ))}
+        <div className="flex gap-1.5 mb-4 overflow-x-auto no-scrollbar pb-1 md:flex-wrap">
+          {PRACTICE_MODES.map(m => {
+            const active = practiceMode === m.key
+            return (
+              <button
+                key={m.key}
+                type="button"
+                className="min-h-[38px] px-3 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all"
+                style={{
+                  background: active ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
+                  color: active ? 'var(--qp-ink)' : 'var(--qp-ink-secondary)',
+                  border: `1px solid ${active ? 'var(--qp-accent-border)' : 'var(--qp-border)'}`,
+                }}
+                onClick={() => setPracticeMode(m.key)}
+              >
+                <span style={{ color: active ? 'var(--qp-accent)' : 'var(--qp-ink-muted)' }}>{m.icon}</span>
+                {m.label}
+              </button>
+            )
+          })}
         </div>
 
         {practiceMode === 'sebut' && (
@@ -1574,49 +1737,50 @@ export function IqraTab() {
         )}
 
         {practiceMode === 'flashcard' && filteredLetters.length > 0 && (
-          <div className="flex flex-col items-center">
-            <div className="text-[10px] mb-2" style={{ color: 'var(--qp-ink-muted)' }}>{flashcardIdx + 1} / {filteredLetters.length}</div>
-            <motion.div className="w-full max-w-[280px] aspect-[3/2] rounded-2xl flex flex-col items-center justify-center cursor-pointer" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }} onClick={() => setFlashcardFlipped(!flashcardFlipped)} layout>
+          <div className="flex flex-col items-center py-2">
+            <div className="text-xs font-medium tabular-nums mb-2" style={{ color: 'var(--qp-ink-muted)' }}>{flashcardIdx + 1} / {filteredLetters.length}</div>
+            <motion.div className="w-full max-w-[300px] aspect-[3/2] rounded-2xl flex flex-col items-center justify-center cursor-pointer" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }} onClick={() => setFlashcardFlipped(!flashcardFlipped)} layout>
               <AnimatePresence mode="wait">
                 {!flashcardFlipped ? (
                   <motion.div key="front" className="flex flex-col items-center" initial={{ rotateY: 0 }} animate={{ rotateY: 0 }} exit={{ rotateY: 90 }} transition={{ duration: 0.15 }}>
-                    <span className="text-5xl" style={{ color: 'var(--qp-ink)' }}>{filteredLetters[flashcardIdx]?.letter}</span>
+                    <span className="text-6xl font-arabic" style={{ color: 'var(--qp-ink)' }}>{filteredLetters[flashcardIdx]?.letter}</span>
+                    <span className="text-[11px] mt-3" style={{ color: 'var(--qp-ink-muted)' }}>Ketik untuk lihat nama</span>
                   </motion.div>
                 ) : (
-                  <motion.div key="back" className="flex flex-col items-center gap-2" initial={{ rotateY: -90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.15 }}>
-                    <span className="text-2xl font-semibold" style={{ color: 'var(--qp-gold)' }}>{filteredLetters[flashcardIdx]?.name}</span>
-                    <span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>{filteredLetters[flashcardIdx]?.nameMs}</span>
-                    <button className="mt-2 p-2 rounded-full" style={{ background: 'var(--qp-accent-bg)' }} onClick={(e) => { e.stopPropagation(); playAudio(filteredLetters[flashcardIdx]?.name || '', `fc-${flashcardIdx}`) }}><Volume2 className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>
+                  <motion.div key="back" className="flex flex-col items-center gap-1.5" initial={{ rotateY: -90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.15 }}>
+                    <span className="text-2xl font-bold" style={{ color: 'var(--qp-gold)' }}>{filteredLetters[flashcardIdx]?.name}</span>
+                    <span className="text-xs" style={{ color: 'var(--qp-ink-muted)' }}>{filteredLetters[flashcardIdx]?.nameMs}</span>
+                    <button type="button" className="mt-2 h-10 w-10 rounded-full flex items-center justify-center" style={{ background: 'var(--qp-accent-bg)' }} onClick={(e) => { e.stopPropagation(); playAudio(filteredLetters[flashcardIdx]?.name || '', `fc-${flashcardIdx}`) }} aria-label="Dengar sebutan"><Volume2 className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>
                   </motion.div>
                 )}
               </AnimatePresence>
             </motion.div>
-            <div className="flex gap-3 mt-3">
-              <button className="px-4 py-2 rounded-xl text-[11px]" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-accent)' }} onClick={() => { setFlashcardIdx(prev => (prev - 1 + filteredLetters.length) % filteredLetters.length); setFlashcardFlipped(false) }}>← Sebelum</button>
-              <button className="px-4 py-2 rounded-xl text-[11px]" style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-accent-border)', color: 'var(--qp-accent)' }} onClick={() => { setFlashcardIdx(prev => (prev + 1) % filteredLetters.length); setFlashcardFlipped(false) }}>Seterusnya →</button>
+            <div className="flex gap-2.5 mt-4">
+              <button type="button" className="min-h-[42px] px-4 rounded-xl text-xs font-semibold" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink-secondary)' }} onClick={() => { setFlashcardIdx(prev => (prev - 1 + filteredLetters.length) % filteredLetters.length); setFlashcardFlipped(false) }}>← Sebelum</button>
+              <button type="button" className="min-h-[42px] px-4 rounded-xl text-xs font-semibold" style={{ background: 'var(--qp-gold-solid)', color: 'var(--qp-gold-ink)' }} onClick={() => { setFlashcardIdx(prev => (prev + 1) % filteredLetters.length); setFlashcardFlipped(false) }}>Seterusnya →</button>
             </div>
           </div>
         )}
 
         {practiceMode === 'quiz' && quizQuestion && (
-          <div className="flex flex-col items-center">
-            <div className="text-5xl mb-4" style={{ color: 'var(--qp-ink)' }}>{quizQuestion.letter}</div>
-            <div className="text-[10px] mb-3" style={{ color: 'var(--qp-ink-muted)' }}>Apakah nama huruf ini?</div>
-            <div className="grid grid-cols-2 gap-2.5 w-full max-w-[320px]">
+          <div className="flex flex-col items-center py-2">
+            <div className="text-6xl font-arabic mb-3" style={{ color: 'var(--qp-ink)' }}>{quizQuestion.letter}</div>
+            <div className="text-xs mb-4" style={{ color: 'var(--qp-ink-muted)' }}>Apakah nama huruf ini?</div>
+            <div className="grid grid-cols-2 gap-2.5 w-full max-w-[340px]">
               {quizQuestion.options.map((opt, i) => (
-                <motion.button key={i} className="py-3 rounded-xl text-[11px] font-medium" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink)' }} whileTap={{ scale: 0.95 }} onClick={() => { if (opt === quizQuestion.answer) { setQuizScore(prev => prev + 1); addXp(10) } generateQuiz() }}>{opt}</motion.button>
+                <motion.button key={i} type="button" className="min-h-[46px] rounded-xl text-xs font-semibold" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink)' }} whileTap={{ scale: 0.96 }} onClick={() => { if (opt === quizQuestion.answer) { setQuizScore(prev => prev + 1); addXp(10) } generateQuiz() }}>{opt}</motion.button>
               ))}
             </div>
-            <div className="mt-3 text-[10px]" style={{ color: 'var(--qp-gold)' }}>Skor: {quizScore}</div>
+            <div className="mt-4 text-xs font-semibold tabular-nums" style={{ color: 'var(--qp-gold)' }}>Skor: {quizScore}</div>
           </div>
         )}
 
         {practiceMode === 'matching' && matchingPairs.length > 0 && (
           <div>
-            <div className="text-center mb-3"><span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>Padankan huruf dengan nama — Skor: {matchScore}</span></div>
+            <div className="text-center mb-3"><span className="text-xs" style={{ color: 'var(--qp-ink-muted)' }}>Padankan huruf dengan nama · Skor: <strong style={{ color: 'var(--qp-gold)' }}>{matchScore}</strong></span></div>
             <div className="grid grid-cols-3 gap-2">
               {matchingPairs.map(pair => (
-                <motion.button key={pair.id} className="py-3 rounded-xl text-center" style={{ background: pair.matched ? 'var(--qp-emerald-bg)' : selectedMatch === pair.id ? 'var(--qp-gold-bg)' : 'var(--qp-surface)', border: `1px solid ${pair.matched ? 'var(--qp-emerald-bg)' : selectedMatch === pair.id ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)'}`, opacity: pair.matched ? 0.5 : 1 }} disabled={pair.matched} onClick={() => {
+                <motion.button key={pair.id} type="button" className="min-h-[68px] py-3 rounded-2xl text-center" style={{ background: pair.matched ? 'var(--qp-emerald-bg)' : selectedMatch === pair.id ? 'var(--qp-gold-bg)' : 'var(--qp-surface)', border: `1px solid ${pair.matched ? 'var(--qp-emerald-border)' : selectedMatch === pair.id ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`, opacity: pair.matched ? 0.55 : 1 }} disabled={pair.matched} onClick={() => {
                   if (selectedMatch === null) { setSelectedMatch(pair.id) }
                   else if (selectedMatch === pair.id) { setSelectedMatch(null) }
                   else {
@@ -1629,8 +1793,8 @@ export function IqraTab() {
                     setSelectedMatch(null)
                   }
                 }}>
-                  <span className="text-xl" style={{ color: 'var(--qp-ink)', direction: 'rtl' }}>{pair.arabic}</span>
-                  <span className="text-[9px] block mt-1" style={{ color: 'var(--qp-ink-muted)' }}>{pair.name}</span>
+                  <span className="text-2xl font-arabic block" style={{ color: 'var(--qp-ink)', direction: 'rtl' }}>{pair.arabic}</span>
+                  <span className="text-[11px] block mt-1" style={{ color: 'var(--qp-ink-muted)' }}>{pair.name}</span>
                 </motion.button>
               ))}
             </div>
@@ -1644,23 +1808,30 @@ export function IqraTab() {
     return (
       <div>
         {/* Tajwid Sub-view Navigation */}
-        <div className="flex gap-1 mb-3 overflow-x-auto pb-1">
+        <div className="inline-flex gap-1 p-1 rounded-2xl mb-3" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}>
           {([
-            { key: 'explorer', label: '🧭 Hukum', viewKey: 'explorer' },
-            { key: 'reading', label: '🎨 Bacaan', viewKey: 'tajwid-reading' },
-            { key: 'weak', label: '📊 Analisis', viewKey: 'weak-area' },
-          ] as const).map(tab => (
-            <button
-              key={tab.key}
-              className="px-3 py-1.5 rounded-full text-[10px] whitespace-nowrap font-medium transition-all"
-              style={{
-                background: view === tab.viewKey || (tab.key === 'explorer' && view === 'books') ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
-                color: view === tab.viewKey || (tab.key === 'explorer' && view === 'books') ? 'var(--qp-ink)' : 'var(--qp-ink-muted)',
-                border: `1px solid ${view === tab.viewKey || (tab.key === 'explorer' && view === 'books') ? 'var(--qp-accent-bg)' : 'transparent'}`,
-              }}
-              onClick={() => setView(tab.viewKey)}
-            >{tab.label}</button>
-          ))}
+            { key: 'explorer', label: 'Hukum', viewKey: 'explorer', icon: <Compass className="h-3.5 w-3.5" /> },
+            { key: 'reading', label: 'Bacaan', viewKey: 'tajwid-reading', icon: <Palette className="h-3.5 w-3.5" /> },
+            { key: 'weak', label: 'Analisis', viewKey: 'weak-area', icon: <BarChart3 className="h-3.5 w-3.5" /> },
+          ] as const).map(tab => {
+            const active = view === tab.viewKey || (tab.key === 'explorer' && view === 'books')
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                className="min-h-[38px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-all"
+                style={{
+                  background: active ? 'var(--qp-accent-bg)' : 'transparent',
+                  color: active ? 'var(--qp-ink)' : 'var(--qp-ink-muted)',
+                  border: `1px solid ${active ? 'var(--qp-accent-border)' : 'transparent'}`,
+                }}
+                onClick={() => setView(tab.viewKey)}
+              >
+                {tab.icon}
+                {tab.label}
+              </button>
+            )
+          })}
         </div>
 
         {(view === 'books' || view === 'explorer') && (
@@ -1679,33 +1850,33 @@ export function IqraTab() {
   function HafazanView() {
     return (
       <div>
-        <div className="flex items-center gap-1.5 mb-3">
-          <GraduationCap className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} />
-          <span className="text-[11px] font-semibold" style={{ color: 'var(--qp-ink)' }}>Hafazan Surah</span>
-          <span className="text-[9px] ml-auto" style={{ color: 'var(--qp-ink-muted)' }}>{hafazanVersesDone}/{totalHafazanVerses} ayat</span>
+        <div className="flex items-center gap-2 mb-3">
+          <GraduationCap className="h-4 w-4" style={{ color: 'var(--qp-gold)' }} />
+          <span className="text-sm font-bold" style={{ color: 'var(--qp-ink)' }}>Hafazan Surah</span>
+          <span className="text-xs ml-auto tabular-nums font-medium" style={{ color: 'var(--qp-ink-muted)' }}>{hafazanVersesDone}/{totalHafazanVerses} ayat</span>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {HAFAZAN_SURAHS.map(surah => {
             const progress = hafazanProgress[surah.id] || 0
             const isComplete = progress >= surah.verses
             return (
-              <motion.div key={surah.id} className="rounded-xl p-3" style={{ background: isComplete ? 'var(--qp-emerald-bg)' : 'var(--qp-surface-2)', border: `1px solid ${isComplete ? 'var(--qp-emerald-bg)' : 'var(--qp-accent-bg)'}` }} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg font-arabic" style={{ color: isComplete ? 'var(--qp-emerald)' : 'var(--qp-ink)' }}>{surah.name}</span>
-                    <span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>{surah.nameMs}</span>
+              <motion.div key={surah.id} className="rounded-2xl p-3.5" style={{ background: isComplete ? 'var(--qp-emerald-bg)' : 'var(--qp-surface)', border: `1px solid ${isComplete ? 'var(--qp-emerald-border)' : 'var(--qp-border)'}` }} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xl font-arabic" style={{ color: isComplete ? 'var(--qp-emerald)' : 'var(--qp-ink)' }}>{surah.name}</span>
+                    <span className="text-xs font-medium" style={{ color: 'var(--qp-ink-secondary)' }}>{surah.nameMs}</span>
                   </div>
-                  {isComplete && <CheckCircle className="h-3.5 w-3.5" style={{ color: 'var(--qp-emerald)' }} />}
+                  {isComplete && <CheckCircle className="h-4 w-4" style={{ color: 'var(--qp-emerald)' }} />}
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--qp-accent-bg)' }}>
-                    <motion.div className="h-full rounded-full" style={{ background: isComplete ? 'var(--qp-emerald)' : 'var(--qp-accent)' }} animate={{ width: `${(progress / surah.verses) * 100}%` }} />
+                <div className="flex items-center gap-2.5">
+                  <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--qp-surface-2)' }}>
+                    <motion.div className="h-full rounded-full" style={{ background: isComplete ? 'var(--qp-emerald)' : 'var(--qp-gold-solid)' }} animate={{ width: `${(progress / surah.verses) * 100}%` }} />
                   </div>
-                  <span className="text-[9px]" style={{ color: isComplete ? 'var(--qp-emerald)' : 'var(--qp-ink-muted)' }}>{progress}/{surah.verses}</span>
+                  <span className="text-[11px] font-medium tabular-nums" style={{ color: isComplete ? 'var(--qp-emerald)' : 'var(--qp-ink-muted)' }}>{progress}/{surah.verses}</span>
                 </div>
-                <div className="flex gap-1.5 mt-2">
-                  <button className="px-2 py-1 rounded-lg text-[9px]" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-border)' }} onClick={() => playAudio(surah.nameMs, `hafazan-${surah.id}`)}><Volume2 className="h-3 w-3 inline mr-1" />Dengar</button>
-                  <button className="px-2 py-1 rounded-lg text-[9px]" style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)', border: '1px solid var(--qp-gold-border)' }} onClick={() => { updateIqraHafazanProgress(surah.id, Math.min(surah.verses, (iqraHafazanProgress[surah.id] || 0) + 1)); addXp(15) }}>+1 Ayat</button>
+                <div className="flex gap-2 mt-2.5">
+                  <button type="button" className="min-h-[36px] px-3 rounded-xl text-xs font-medium inline-flex items-center gap-1.5" style={{ background: 'var(--qp-surface-2)', color: 'var(--qp-ink)', border: '1px solid var(--qp-border)' }} onClick={() => playAudio(surah.nameMs, `hafazan-${surah.id}`)}><Volume2 className="h-3.5 w-3.5" />Dengar</button>
+                  <button type="button" className="min-h-[36px] px-3 rounded-xl text-xs font-semibold" style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)', border: '1px solid var(--qp-gold-border)' }} onClick={() => { updateIqraHafazanProgress(surah.id, Math.min(surah.verses, (iqraHafazanProgress[surah.id] || 0) + 1)); addXp(15) }}>+1 Ayat</button>
                 </div>
               </motion.div>
             )
@@ -1717,39 +1888,39 @@ export function IqraTab() {
 
   function ProgressSummary() {
     return (
-      <div className="mt-3 space-y-2.5">
+      <div className="mt-4 space-y-3">
         {/* Overall progress */}
-        <div className="rounded-xl p-3" style={{ background: 'linear-gradient(135deg, var(--qp-accent-bg), var(--qp-gold-bg))', border: '1px solid var(--qp-border)' }}>
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] font-medium" style={{ color: 'var(--qp-ink)' }}>Progres Keseluruhan</span>
-            <span className="text-[10px] font-semibold" style={{ color: 'var(--qp-accent)' }}>{overallProgress}%</span>
+        <div className="rounded-2xl p-4" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}>
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>Progres Keseluruhan</span>
+            <span className="text-xs font-bold tabular-nums" style={{ color: 'var(--qp-gold)' }}>{overallProgress}%</span>
           </div>
-          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--qp-accent-bg)' }}>
-            <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, var(--qp-accent), #d4af37)' }} animate={{ width: `${overallProgress}%` }} />
+          <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--qp-surface-2)' }}>
+            <motion.div className="h-full rounded-full" style={{ background: 'var(--qp-gold-solid)' }} animate={{ width: `${overallProgress}%` }} />
           </div>
-          <div className="flex justify-between mt-2">
-            <div className="text-center"><div className="text-xs font-bold" style={{ color: 'var(--qp-accent)' }}>{totalPagesCompleted}</div><div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>Halaman</div></div>
-            <div className="text-center"><div className="text-xs font-bold" style={{ color: 'var(--qp-gold)' }}>{tajwidMastered.size}/{totalTajwidRules}</div><div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>Tajwid</div></div>
-            <div className="text-center"><div className="text-xs font-bold" style={{ color: 'var(--qp-purple)' }}>{hafazanVersesDone}/{totalHafazanVerses}</div><div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>Hafazan</div></div>
+          <div className="grid grid-cols-3 gap-2 mt-3 pt-3" style={{ borderTop: '1px solid var(--qp-border)' }}>
+            <div className="text-center"><div className="text-sm font-bold tabular-nums" style={{ color: 'var(--qp-ink)' }}>{totalPagesCompleted}</div><div className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>Halaman</div></div>
+            <div className="text-center"><div className="text-sm font-bold tabular-nums" style={{ color: 'var(--qp-gold)' }}>{tajwidMastered.size}/{totalTajwidRules}</div><div className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>Tajwid</div></div>
+            <div className="text-center"><div className="text-sm font-bold tabular-nums" style={{ color: 'var(--qp-emerald)' }}>{hafazanVersesDone}/{totalHafazanVerses}</div><div className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>Hafazan</div></div>
           </div>
         </div>
 
         {/* Badges */}
-        <div className="rounded-xl p-3" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
-          <div className="flex items-center gap-1.5 mb-2">
-            <Award className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} />
-            <span className="text-[10px] font-semibold" style={{ color: 'var(--qp-gold)' }}>Pencapaian</span>
-            <span className="text-[9px] ml-auto" style={{ color: 'var(--qp-ink-muted)' }}>{earnedBadges.length}/{BADGES.length}</span>
+        <div className="rounded-2xl p-4" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}>
+          <div className="flex items-center gap-2 mb-3">
+            <Award className="h-4 w-4" style={{ color: 'var(--qp-gold)' }} />
+            <span className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>Pencapaian</span>
+            <span className="text-[11px] font-medium tabular-nums ml-auto" style={{ color: 'var(--qp-ink-muted)' }}>{earnedBadges.length}/{BADGES.length}</span>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
             {BADGES.map(badge => {
               const earned = earnedBadges.includes(badge.id)
               return (
-                <div key={badge.id} className="flex flex-col items-center gap-1 flex-shrink-0">
-                  <div className="h-10 w-10 rounded-full flex items-center justify-center text-sm" style={{ background: earned ? 'var(--qp-gold-bg)' : 'var(--qp-surface)', border: `2px solid ${earned ? 'var(--qp-gold)' : 'var(--qp-accent-bg)'}`, boxShadow: earned ? '0 0 8px var(--qp-gold-bg)' : 'none' }}>
-                    {earned ? badge.icon : <Lock className="h-3.5 w-3.5" style={{ color: 'var(--qp-ink-muted)' }} />}
+                <div key={badge.id} className="flex flex-col items-center gap-1.5 shrink-0 w-[68px]">
+                  <div className="h-11 w-11 rounded-2xl flex items-center justify-center text-base" style={{ background: earned ? 'var(--qp-gold-bg)' : 'var(--qp-surface-2)', border: `1px solid ${earned ? 'var(--qp-gold-border)' : 'var(--qp-border)'}` }}>
+                    {earned ? badge.icon : <Lock className="h-4 w-4" style={{ color: 'var(--qp-ink-muted)' }} />}
                   </div>
-                  <span className="text-[9px] text-center max-w-[64px]" style={{ color: earned ? 'var(--qp-gold)' : 'var(--qp-ink-muted)' }}>{badge.name}</span>
+                  <span className="text-[10px] font-medium text-center leading-tight line-clamp-2" style={{ color: earned ? 'var(--qp-gold)' : 'var(--qp-ink-muted)' }}>{badge.name}</span>
                 </div>
               )
             })}
@@ -1757,49 +1928,49 @@ export function IqraTab() {
         </div>
 
         {/* JAKIM Skill Level */}
-        <div className="rounded-xl p-3" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
-          <div className="flex items-center gap-1.5 mb-1.5">
-            <Shield className="h-3.5 w-3.5" style={{ color: jakimLevel.color }} />
-            <span className="text-[10px] font-semibold" style={{ color: 'var(--qp-ink)' }}>Tahap Kemahiran JAKIM</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="h-1.5 flex-1 rounded-full overflow-hidden" style={{ background: 'var(--qp-accent-bg)' }}>
-              <div className="h-full rounded-full" style={{ width: `${overallMastery}%`, background: jakimLevel.color }} />
+        <div className="rounded-2xl p-4" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <div className="flex items-center gap-2">
+              <Shield className="h-4 w-4" style={{ color: jakimLevel.color }} />
+              <span className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>Tahap Kemahiran</span>
             </div>
-            <span className="text-[9px] font-semibold" style={{ color: jakimLevel.color }}>{jakimLevel.level}</span>
+            <span className="text-[11px] font-semibold" style={{ color: jakimLevel.color }}>{jakimLevel.level}</span>
+          </div>
+          <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--qp-surface-2)' }}>
+            <div className="h-full rounded-full" style={{ width: `${overallMastery}%`, background: jakimLevel.color }} />
           </div>
         </div>
 
         {/* Daily Challenge */}
-        <div className="rounded-xl p-3" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
-          <div className="flex items-center gap-1.5 mb-2">
-            <Calendar className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} />
-            <span className="text-[10px] font-semibold" style={{ color: 'var(--qp-gold)' }}>Cabaran Harian</span>
-            <span className="text-[10px] ml-auto px-1.5 py-0.5 rounded-full" style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}>+20 XP</span>
+        <div className="rounded-2xl p-4" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-gold-border)' }}>
+          <div className="flex items-center gap-2 mb-2.5">
+            <Calendar className="h-4 w-4" style={{ color: 'var(--qp-gold)' }} />
+            <span className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>Cabaran Harian</span>
+            <span className="text-[11px] font-semibold ml-auto px-2 py-0.5 rounded-lg" style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}>+20 XP</span>
           </div>
-          <div className="rounded-lg p-3 text-center" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
-            <div className="text-[10px] mb-2" style={{ color: 'var(--qp-ink-secondary)' }}>{dailyChallenge.instruction}</div>
+          <div className="rounded-xl p-3.5 text-center" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
+            <div className="text-xs mb-2.5" style={{ color: 'var(--qp-ink-secondary)' }}>{dailyChallenge.instruction}</div>
             {dailyChallenge.type === 'sebut' ? (
               <>
-                <div className="text-5xl font-arabic mb-2" style={{ color: 'var(--qp-gold)' }}>{dailyItem}</div>
-                <button className="flex items-center gap-1.5 mx-auto px-3 py-1.5 rounded-lg text-[10px]" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-border)' }} onClick={() => { playAudio(dailyItem, 'daily-challenge'); addXp(20) }}><Volume2 className="h-3 w-3" /> Sebut & Dengar</button>
+                <div className="text-5xl font-arabic mb-3" style={{ color: 'var(--qp-gold)' }}>{dailyItem}</div>
+                <button type="button" className="min-h-[40px] inline-flex items-center gap-1.5 mx-auto px-4 rounded-xl text-xs font-semibold" style={{ background: 'var(--qp-gold-solid)', color: 'var(--qp-gold-ink)' }} onClick={() => { playAudio(dailyItem, 'daily-challenge'); addXp(20) }}><Volume2 className="h-4 w-4" /> Sebut &amp; Dengar</button>
               </>
             ) : (
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-3 gap-2">
                 {(dailyChallenge.instruction.toLowerCase().includes('tanwin')
                   ? ['تَنْوِين فَتْحَة (an)', 'تَنْوِين كَسْرَة (in)', 'تَنْوِين ضَمَّة (un)']
                   : ['فَتْحَة (a)', 'كَسْرَة (i)', 'ضَمَّة (u)']
                 ).map((opt, i) => (
-                  <button key={i} className="py-2 rounded-lg text-[9px] font-medium" style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink)' }} onClick={() => handleHarakatChallenge(opt)}>{opt}</button>
+                  <button key={i} type="button" className="min-h-[42px] px-2 rounded-xl text-[11px] font-medium" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink)' }} onClick={() => handleHarakatChallenge(opt)}>{opt}</button>
                 ))}
               </div>
             )}
           </div>
-          {challengeXp > 0 && <div className="text-[9px] mt-1.5 text-right" style={{ color: 'var(--qp-gold)' }}>+{challengeXp} XP hari ini</div>}
+          {challengeXp > 0 && <div className="text-[11px] font-medium mt-2 text-right tabular-nums" style={{ color: 'var(--qp-gold)' }}>+{challengeXp} XP hari ini</div>}
         </div>
 
-        <div className="text-center py-2" style={{ borderTop: '1px solid var(--qp-border)' }}>
-          <span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>Sumber: Kementerian Pendidikan Malaysia & JAKIM</span>
+        <div className="text-center pt-2 pb-1">
+          <span className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>Rujukan: Kementerian Pendidikan Malaysia &amp; JAKIM (Inisiatif Bebas)</span>
         </div>
       </div>
     )
@@ -1824,23 +1995,45 @@ function LetterDetailModal({ letter, learningMode, playAudio, onClose, onPrev, o
   const tafsir = TAFSIR_HURUF_FUNGSI.find(t => t.letter === letter.letter)
 
   return (
-    <motion.div className="fixed inset-0 z-50 flex items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="absolute inset-0" style={{ background: 'var(--qp-modal-backdrop)' }} onClick={onClose} />
-      <motion.div className="relative w-[90%] max-w-[420px] rounded-2xl p-5 max-h-[85vh] overflow-y-auto qp-scroll" style={{ background: 'var(--qp-surface-solid)', border: '1px solid var(--qp-accent-border)' }} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}>
-        <button className="absolute top-3 right-3" onClick={onClose}><X className="h-4 w-4" style={{ color: 'var(--qp-ink-muted)' }} /></button>
-        {onPrev && <button className="absolute top-3 left-3 p-1 rounded-lg" style={{ background: 'var(--qp-accent-bg)' }} onClick={onPrev}><ChevronLeft className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>}
-        {onNext && <button className="absolute top-3 left-10 p-1 rounded-lg" style={{ background: 'var(--qp-accent-bg)' }} onClick={onNext}><ChevronRight className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} /></button>}
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Perincian Huruf ${letter.name}`}
+        className="relative w-full sm:max-w-[440px] rounded-t-3xl sm:rounded-2xl px-5 pt-3 sm:pt-5 max-h-[88dvh] overflow-y-auto qp-scroll shadow-2xl"
+        style={{
+          background: 'var(--qp-surface-solid)',
+          border: '1px solid var(--qp-border-strong)',
+          paddingBottom: 'max(20px, env(safe-area-inset-bottom))',
+        }}
+        initial={{ y: 24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 24, opacity: 0 }}
+        transition={{ duration: 0.16, ease: 'easeOut' }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex justify-center pb-2.5 sm:hidden" aria-hidden="true">
+          <div className="h-1.5 w-10 rounded-full opacity-35" style={{ background: 'var(--qp-ink-muted)' }} />
+        </div>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2">
+            {onPrev && <button type="button" className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center qp-touch" style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-border)' }} onClick={onPrev} aria-label="Huruf sebelumnya"><ChevronLeft className="h-5 w-5" style={{ color: 'var(--qp-ink)' }} /></button>}
+            {onNext && <button type="button" className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center qp-touch" style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-border)' }} onClick={onNext} aria-label="Huruf seterusnya"><ChevronRight className="h-5 w-5" style={{ color: 'var(--qp-ink)' }} /></button>}
+          </div>
+          <button type="button" className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center qp-touch" style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-border)' }} onClick={onClose} aria-label="Tutup"><X className="h-5 w-5" style={{ color: 'var(--qp-ink)' }} /></button>
+        </div>
 
         {/* Letter display */}
-        <div className="text-center mb-3">
+        <div className="text-center mb-4">
           <div className={`${learningMode === 'kids' ? 'text-7xl' : 'text-5xl'} font-arabic`} style={{ color: sifat?.thick ? 'var(--qp-gold)' : 'var(--qp-ink)' }}>{letter.letter}</div>
-          <div className="text-sm font-semibold mt-1" style={{ color: 'var(--qp-gold)' }}>{letter.name}</div>
-          {tafsir && <div className="flex flex-wrap gap-1 mt-1.5 justify-center">
+          <div className="text-base font-bold mt-1" style={{ color: 'var(--qp-gold)' }}>{letter.name}</div>
+          {tafsir && <div className="flex flex-wrap gap-1.5 mt-2 justify-center">
             {tafsir.categories.map((cat, i) => (
-              <span key={i} className="px-1.5 py-0.5 rounded-full text-[7px] font-bold" style={{
+              <span key={i} className="px-2 py-0.5 rounded-lg text-[10px] font-semibold" style={{
                 background: cat === 'Qalqalah' ? 'var(--qp-rose-bg)' : cat === 'Huruf Madd' || cat === 'Madd' ? 'var(--qp-info-bg)' : cat === 'Syamsiyyah' ? 'var(--qp-gold-bg)' : cat === 'Qamariyyah' ? 'var(--qp-accent-bg)' : 'var(--qp-purple-bg)',
                 color: cat === 'Qalqalah' ? 'var(--qp-rose)' : cat === 'Huruf Madd' || cat === 'Madd' ? 'var(--qp-info)' : cat === 'Syamsiyyah' ? 'var(--qp-gold)' : cat === 'Qamariyyah' ? 'var(--qp-accent)' : 'var(--qp-purple)',
-                border: `1px solid ${cat === 'Qalqalah' ? 'var(--qp-rose-bg)' : cat === 'Huruf Madd' || cat === 'Madd' ? 'var(--qp-info-bg)' : 'var(--qp-purple-bg)'}`
+                border: '1px solid var(--qp-border)',
               }}>{cat}</span>
             ))}
           </div>}
@@ -1848,12 +2041,12 @@ function LetterDetailModal({ letter, learningMode, playAudio, onClose, onPrev, o
 
         {/* All 4 Letter Forms */}
         <div className="rounded-xl p-3 mb-3" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
-          <div className="text-[10px] font-semibold mb-2" style={{ color: 'var(--qp-purple)' }}>📝 Bentuk Huruf</div>
+          <div className="text-xs font-semibold mb-2" style={{ color: 'var(--qp-ink)' }}>Bentuk Huruf</div>
           <div className="grid grid-cols-4 gap-1.5">
             {(['isolated', 'initial', 'medial', 'final'] as const).map(form => (
-              <div key={form} className="rounded-lg p-2 text-center" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
+              <div key={form} className="rounded-lg p-2 text-center" style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}>
                 <div className="text-2xl font-arabic" style={{ color: 'var(--qp-ink)', direction: 'rtl' }}>{letter.forms[form]}</div>
-                <div className="text-[7px] mt-0.5" style={{ color: 'var(--qp-ink-muted)' }}>{form === 'isolated' ? 'Tunggal' : form === 'initial' ? 'Depan' : form === 'medial' ? 'Tengah' : 'Belakang'}</div>
+                <div className="text-[10px] mt-0.5" style={{ color: 'var(--qp-ink-muted)' }}>{form === 'isolated' ? 'Tunggal' : form === 'initial' ? 'Depan' : form === 'medial' ? 'Tengah' : 'Belakang'}</div>
               </div>
             ))}
           </div>
@@ -1864,9 +2057,9 @@ function LetterDetailModal({ letter, learningMode, playAudio, onClose, onPrev, o
           {Object.entries(letter.harakat).map(([key, val]) => {
             const hColor = key === 'fathah' ? HARAKAT_COLORS.fathah : key === 'kasrah' ? HARAKAT_COLORS.kasrah : key === 'dhammah' ? HARAKAT_COLORS.dhammah : key === 'shaddah' ? HARAKAT_COLORS.shaddah : HARAKAT_COLORS.sukun
             return (
-              <button key={key} className="rounded-xl p-2 text-center" style={{ background: `color-mix(in srgb, ${hColor} 8%, transparent)`, border: `1px solid color-mix(in srgb, ${hColor} 16%, transparent)` }} onClick={() => playAudio(val, `${letter.id}-${key}`)}>
+              <button key={key} type="button" className="rounded-xl p-2 text-center" style={{ background: `color-mix(in srgb, ${hColor} 10%, var(--qp-surface))`, border: `1px solid color-mix(in srgb, ${hColor} 24%, transparent)` }} onClick={() => playAudio(val, `${letter.id}-${key}`)}>
                 <div className="text-2xl font-arabic" style={{ color: hColor }}>{val}</div>
-                <div className="text-[7px] capitalize" style={{ color: hColor }}>{key === 'fathah' ? 'Atas' : key === 'kasrah' ? 'Bawah' : key === 'dhammah' ? 'Depan' : key === 'shaddah' ? 'Ganda' : 'Mati'}</div>
+                <div className="text-[10px] font-medium" style={{ color: hColor }}>{key === 'fathah' ? 'Atas' : key === 'kasrah' ? 'Bawah' : key === 'dhammah' ? 'Depan' : key === 'shaddah' ? 'Ganda' : 'Mati'}</div>
               </button>
             )
           })}
@@ -1875,11 +2068,11 @@ function LetterDetailModal({ letter, learningMode, playAudio, onClose, onPrev, o
         {/* Makhraj info */}
         {makhraj && (
           <div className="rounded-xl p-3 mb-3" style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-border)' }}>
-            <div className="text-[10px] font-semibold mb-1" style={{ color: 'var(--qp-accent)' }}>🗣️ Makhraj</div>
-            <div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>{makhraj.makhraj}</div>
-            <div className="flex items-center gap-1 mt-1">
-              <span className="px-1.5 py-0.5 rounded-full text-[8px] font-bold" style={{ background: makhraj.group === 'Halqi' ? 'var(--qp-accent-bg)' : makhraj.group === 'Syafawi' ? 'var(--qp-emerald-bg)' : 'rgba(128,90,182,0.12)', color: makhraj.group === 'Halqi' ? 'var(--qp-accent)' : makhraj.group === 'Syafawi' ? 'var(--qp-emerald)' : 'var(--qp-accent)' }}>{makhraj.group}</span>
-              <span className="text-[9px] font-arabic" style={{ color: 'var(--qp-ink-muted)' }}>{makhraj.makhrajAr}</span>
+            <div className="text-xs font-semibold mb-1" style={{ color: 'var(--qp-accent)' }}>Makhraj</div>
+            <div className="text-xs" style={{ color: 'var(--qp-ink-secondary)' }}>{makhraj.makhraj}</div>
+            <div className="flex items-center gap-2 mt-1.5">
+              <span className="px-2 py-0.5 rounded-lg text-[10px] font-semibold" style={{ background: makhraj.group === 'Halqi' ? 'var(--qp-surface)' : makhraj.group === 'Syafawi' ? 'var(--qp-emerald-bg)' : 'var(--qp-purple-bg)', color: makhraj.group === 'Halqi' ? 'var(--qp-accent)' : makhraj.group === 'Syafawi' ? 'var(--qp-emerald)' : 'var(--qp-purple)' }}>{makhraj.group}</span>
+              <span className="text-xs font-arabic" style={{ color: 'var(--qp-ink-muted)' }}>{makhraj.makhrajAr}</span>
             </div>
           </div>
         )}
@@ -1887,28 +2080,28 @@ function LetterDetailModal({ letter, learningMode, playAudio, onClose, onPrev, o
         {/* Sifat info */}
         {sifat && (
           <div className="rounded-xl p-3 mb-3" style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}>
-            <div className="text-[10px] font-semibold mb-1" style={{ color: 'var(--qp-gold)' }}>✨ Sifat</div>
-            <div className="flex flex-wrap gap-1">
+            <div className="text-xs font-semibold mb-1.5" style={{ color: 'var(--qp-gold)' }}>Sifat</div>
+            <div className="flex flex-wrap gap-1.5">
               {sifat.sifat.map((s, i) => (
-                <span key={i} className="px-1.5 py-0.5 rounded-full text-[8px]" style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)', border: '1px solid var(--qp-gold-border)' }}>{s}</span>
+                <span key={i} className="px-2 py-0.5 rounded-lg text-[10px] font-medium" style={{ background: 'var(--qp-surface)', color: 'var(--qp-gold)', border: '1px solid var(--qp-gold-border)' }}>{s}</span>
               ))}
-              <span className="px-1.5 py-0.5 rounded-full text-[8px] font-bold" style={{ background: sifat.thick ? 'var(--qp-rose-bg)' : 'var(--qp-accent-bg)', color: sifat.thick ? 'var(--qp-rose)' : 'var(--qp-accent)', border: `1px solid ${sifat.thick ? 'var(--qp-rose-bg)' : 'var(--qp-accent-bg)'}` }}>{sifat.thick ? 'Tebal (Tafkhim)' : 'Nipis (Tarqiq)'}</span>
+              <span className="px-2 py-0.5 rounded-lg text-[10px] font-semibold" style={{ background: sifat.thick ? 'var(--qp-rose-bg)' : 'var(--qp-accent-bg)', color: sifat.thick ? 'var(--qp-rose)' : 'var(--qp-accent)' }}>{sifat.thick ? 'Tebal (Tafkhim)' : 'Nipis (Tarqiq)'}</span>
             </div>
           </div>
         )}
 
         {/* Writing tip */}
         <div className="rounded-xl p-3 mb-3" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
-          <div className="text-[10px] font-semibold mb-1" style={{ color: 'var(--qp-ink)' }}>✏️ Cara Menulis</div>
-          <div className="text-[10px]" style={{ color: 'var(--qp-ink-secondary)' }}>{letter.writingTip}</div>
+          <div className="text-xs font-semibold mb-1" style={{ color: 'var(--qp-ink)' }}>Cara Menulis</div>
+          <div className="text-xs" style={{ color: 'var(--qp-ink-secondary)' }}>{letter.writingTip}</div>
         </div>
 
         {/* Play all button */}
-        <button className="w-full py-2.5 rounded-xl text-[11px] font-medium flex items-center justify-center gap-2" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-accent-border)' }} onClick={() => {
+        <button type="button" className="w-full min-h-[42px] rounded-xl text-xs font-semibold flex items-center justify-center gap-2" style={{ background: 'var(--qp-gold-solid)', color: 'var(--qp-gold-ink)' }} onClick={() => {
           const entries = Object.entries(letter.harakat)
           entries.forEach(([key, val], i) => { setTimeout(() => playAudio(val, `${letter.id}-all-${key}`), i * 1500) })
         }}>
-          <Volume2 className="h-3.5 w-3.5" /> Mainkan Semua Baris
+          <Volume2 className="h-4 w-4" /> Mainkan Semua Baris
         </button>
       </motion.div>
     </motion.div>

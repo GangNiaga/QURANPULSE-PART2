@@ -173,7 +173,7 @@ export function IqraProgressCardModal({
             role="dialog"
             aria-modal="true"
             aria-label="Kad Rekod Kemajuan Iqra"
-            className="relative w-full max-w-xl rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[88vh] shadow-2xl"
+            className="relative w-full max-w-xl rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[88dvh] shadow-2xl"
             style={{
               background: 'var(--qp-surface-solid)',
               color: 'var(--qp-ink)',
@@ -183,43 +183,52 @@ export function IqraProgressCardModal({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Harmonized Malaysian Kad Kemajuan Header */}
             <div
-              className="px-4 py-3.5 flex items-center justify-between gap-3"
+              className="px-4 pt-2.5 pb-3.5 sm:py-3.5 shrink-0"
               style={{
                 background: 'var(--qp-gold-solid)',
                 color: 'var(--qp-gold-ink)',
               }}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div
-                  className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0"
-                  style={{ background: 'rgba(0,0,0,0.12)' }}
-                >
-                  <ClipboardCheck className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-sm font-bold truncate">
-                    Kad Rekod Kemajuan Bacaan Iqra&apos;
-                  </h3>
-                  <p className="text-[11px] opacity-85 truncate">
-                    Pelajar: {activeProfileName} · Semakan Guru / Ibu Bapa
-                  </p>
-                </div>
+              <div className="flex justify-center pb-2 sm:hidden" aria-hidden="true">
+                <div className="h-1.5 w-10 rounded-full opacity-35" style={{ background: 'var(--qp-gold-ink)' }} />
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Tutup Kad Rekod Kemajuan"
-                className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: 'rgba(0,0,0,0.12)', color: 'var(--qp-gold-ink)' }}
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0"
+                    style={{ background: 'rgba(0,0,0,0.12)' }}
+                  >
+                    <ClipboardCheck className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold truncate">
+                      Kad Rekod Kemajuan Bacaan Iqra&apos;
+                    </h3>
+                    <p className="text-[11px] opacity-85 truncate">
+                      Pelajar: {activeProfileName} · Semakan Guru / Ibu Bapa
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Tutup Kad Rekod Kemajuan"
+                  className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center shrink-0 qp-touch"
+                  style={{ background: 'rgba(0,0,0,0.12)', color: 'var(--qp-gold-ink)' }}
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
-            <div className="p-4 sm:p-5 overflow-y-auto space-y-4 qp-scroll">
+            <div
+              className="p-4 sm:p-5 overflow-y-auto space-y-4 qp-scroll"
+              style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}
+            >
               {/* Quick Stamp Form */}
               <form
                 onSubmit={handleSubmit}
@@ -504,10 +513,10 @@ export function IqraProgressCardModal({
                                 type="button"
                                 onClick={() => onDeleteRecord(rec.id)}
                                 aria-label={`Padam rekod Iqra ${rec.book} muka ${rec.page}`}
-                                className="p-1.5 rounded-lg"
+                                className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center qp-touch"
                                 style={{ color: 'var(--qp-rose)' }}
                               >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
                               </button>
                             </div>
                           </div>

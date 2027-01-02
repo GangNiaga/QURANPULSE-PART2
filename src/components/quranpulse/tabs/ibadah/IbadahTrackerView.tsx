@@ -234,7 +234,7 @@ export function IbadahTrackerView() {
               <Moon className="h-4 w-4" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-white">Mod Uzur / Haid (Muslimah)</h4>
+              <h4 className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>Mod Uzur / Haid (Muslimah)</h4>
               <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: 'var(--qp-ink-secondary)' }}>
                 Rehatkan semakan solat fardu tanpa menjejaskan rekod istiqamah. Anda masih boleh berzikir, berdoa, dan mendengar al-Quran.
               </p>
@@ -246,26 +246,30 @@ export function IbadahTrackerView() {
             aria-checked={menstruationPause}
             aria-label="Aktifkan Mod Uzur atau Haid"
             onClick={() => setMenstruationPause(!menstruationPause)}
-            className="relative h-6 w-11 rounded-full flex-shrink-0 transition-colors"
-            style={{ background: menstruationPause ? '#ec4899' : 'var(--qp-accent-bg)' }}
+            className="min-h-[44px] min-w-[52px] flex items-center justify-end flex-shrink-0 qp-touch"
           >
             <span
-              className="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all"
-              style={{ left: menstruationPause ? '22px' : '2px' }}
-            />
+              className="relative h-7 w-12 rounded-full transition-colors inline-block"
+              style={{ background: menstruationPause ? 'var(--qp-rose)' : 'var(--qp-accent-bg)', border: '1px solid var(--qp-border)' }}
+            >
+              <span
+                className="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all shadow-sm"
+                style={{ left: menstruationPause ? '24px' : '2px' }}
+              />
+            </span>
           </button>
         </div>
 
         {menstruationPause && (
-          <div className="mt-3 pt-3 flex items-center justify-between gap-2" style={{ borderTop: '1px solid rgba(236,72,153,0.2)' }}>
-            <span className="text-[11px]" style={{ color: '#f9a8d4' }}>
+          <div className="mt-3 pt-3 flex items-center justify-between gap-2" style={{ borderTop: '1px solid var(--qp-rose-border)' }}>
+            <span className="text-[11px]" style={{ color: 'var(--qp-rose)' }}>
               Bulan Ramadan? Tambah 1 hari ke rekod Puasa Qada&apos;:
             </span>
             <button
               type="button"
               onClick={() => setQadaFasting(qadaFastingOwed + 1, qadaFastingDone)}
-              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold"
-              style={{ background: 'rgba(236,72,153,0.22)', color: '#fbcfe8', border: '1px solid rgba(236,72,153,0.35)' }}
+              className="min-h-[40px] px-3 rounded-xl text-xs font-semibold shrink-0 qp-touch"
+              style={{ background: 'var(--qp-rose-bg)', color: 'var(--qp-rose)', border: '1px solid var(--qp-rose-border)' }}
             >
               +1 Hari Qada&apos;
             </button>
@@ -280,14 +284,14 @@ export function IbadahTrackerView() {
       >
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h4 className="text-xs font-bold text-white">Penjejak Puasa Qada&apos; (Ganti)</h4>
+            <h4 className="text-xs font-bold" style={{ color: 'var(--qp-ink)' }}>Penjejak Puasa Qada&apos; (Ganti)</h4>
             <p className="text-[11px]" style={{ color: 'var(--qp-ink-secondary)' }}>
               {remainingQada === 0 && qadaFastingOwed > 0
                 ? 'Tahniah! Semua hari puasa qada telah selesai diganti.'
                 : `Baki perlu diganti: ${remainingQada} hari`}
             </p>
           </div>
-          <span className="text-xs font-bold" style={{ color: 'var(--qp-gold)' }}>
+          <span className="text-xs font-bold tabular-nums" style={{ color: 'var(--qp-gold)' }}>
             {qadaFastingDone}/{qadaFastingOwed}
           </span>
         </div>
@@ -303,51 +307,51 @@ export function IbadahTrackerView() {
 
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-xl p-3" style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-accent-border)' }}>
-            <div className="text-[10px] mb-1.5" style={{ color: 'var(--qp-ink-secondary)' }}>Jumlah Hari Qada&apos;</div>
-            <div className="flex items-center justify-between">
+            <div className="text-[10px] mb-2" style={{ color: 'var(--qp-ink-secondary)' }}>Jumlah Hari Qada&apos;</div>
+            <div className="flex items-center justify-between gap-1">
               <button
                 type="button"
                 aria-label="Kurangkan jumlah hari qada"
                 onClick={() => setQadaFasting(Math.max(0, qadaFastingOwed - 1), qadaFastingDone)}
-                className="h-7 w-7 rounded-lg flex items-center justify-center"
+                className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center qp-touch"
                 style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-ink)' }}
               >
-                <Minus className="h-3.5 w-3.5" />
+                <Minus className="h-4 w-4" />
               </button>
-              <span className="text-base font-bold text-white">{qadaFastingOwed}</span>
+              <span className="text-base font-bold tabular-nums" style={{ color: 'var(--qp-ink)' }}>{qadaFastingOwed}</span>
               <button
                 type="button"
                 aria-label="Tambahkan jumlah hari qada"
                 onClick={() => setQadaFasting(qadaFastingOwed + 1, qadaFastingDone)}
-                className="h-7 w-7 rounded-lg flex items-center justify-center"
+                className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center qp-touch"
                 style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-ink)' }}
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
               </button>
             </div>
           </div>
 
           <div className="rounded-xl p-3" style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-emerald-border)' }}>
-            <div className="text-[10px] mb-1.5" style={{ color: 'var(--qp-ink-secondary)' }}>Telah Diganti</div>
-            <div className="flex items-center justify-between">
+            <div className="text-[10px] mb-2" style={{ color: 'var(--qp-ink-secondary)' }}>Telah Diganti</div>
+            <div className="flex items-center justify-between gap-1">
               <button
                 type="button"
                 aria-label="Kurangkan hari telah diganti"
                 onClick={() => setQadaFasting(qadaFastingOwed, Math.max(0, qadaFastingDone - 1))}
-                className="h-7 w-7 rounded-lg flex items-center justify-center"
+                className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center qp-touch"
                 style={{ background: 'var(--qp-emerald-bg)', color: 'var(--qp-emerald)' }}
               >
-                <Minus className="h-3.5 w-3.5" />
+                <Minus className="h-4 w-4" />
               </button>
-              <span className="text-base font-bold" style={{ color: 'var(--qp-emerald)' }}>{qadaFastingDone}</span>
+              <span className="text-base font-bold tabular-nums" style={{ color: 'var(--qp-emerald)' }}>{qadaFastingDone}</span>
               <button
                 type="button"
                 aria-label="Tambahkan hari telah diganti"
                 onClick={() => setQadaFasting(qadaFastingOwed, Math.min(qadaFastingOwed, qadaFastingDone + 1))}
-                className="h-7 w-7 rounded-lg flex items-center justify-center"
+                className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center qp-touch"
                 style={{ background: 'var(--qp-emerald-bg)', color: 'var(--qp-emerald)' }}
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
               </button>
             </div>
           </div>

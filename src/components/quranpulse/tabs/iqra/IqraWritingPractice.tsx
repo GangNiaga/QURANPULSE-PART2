@@ -307,21 +307,22 @@ export function IqraWritingPractice({
       {/* Letter Selector */}
       <div className="rounded-xl p-2" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
         <div className="text-[9px] font-semibold mb-1.5 text-center" style={{ color: 'var(--qp-ink-muted)' }}>Pilih Huruf</div>
-        <div className="flex gap-1 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
+        <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {lettersToShow.map((letter, idx) => (
             <button
+              type="button"
               key={letter.id}
-              className="shrink-0 rounded-lg px-2 py-1.5 text-center transition-all"
+              className="shrink-0 min-h-[44px] min-w-[44px] rounded-xl px-2.5 py-1.5 text-center transition-all qp-touch"
               style={{
                 background: idx === writingLetter ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
-                border: `1px solid ${idx === writingLetter ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)'}`,
+                border: `1px solid ${idx === writingLetter ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
                 color: idx === writingLetter ? 'var(--qp-gold)' : 'var(--qp-ink)',
                 boxShadow: idx === writingLetter ? '0 0 8px var(--qp-gold-bg)' : 'none',
               }}
               onClick={() => { setWritingLetter(idx); resetSession() }}
             >
-              <span className="text-base font-arabic" style={{ direction: 'rtl' as const }}>{letter.letter}</span>
-              <div className="text-[7px] mt-0.5" style={{ color: idx === writingLetter ? 'var(--qp-gold)' : 'var(--qp-ink-muted)' }}>{letter.name}</div>
+              <span className="text-lg font-arabic" style={{ direction: 'rtl' as const }}>{letter.letter}</span>
+              <div className="text-[9px] mt-0.5" style={{ color: idx === writingLetter ? 'var(--qp-gold)' : 'var(--qp-ink-muted)' }}>{letter.name}</div>
             </button>
           ))}
         </div>

@@ -104,12 +104,11 @@ function QuranVerseCardComponent({
         border: `1px solid ${isPlayingAyah ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
       }}
     >
-      {/* Top Ayah Action Bar */}
+      {/* Top Ayah Action Bar — Clean hairline divider (zero nested card clutter) */}
       <div
-        className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 mb-3.5"
+        className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3"
         style={{
-          background: isPlayingAyah ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
-          border: `1px solid ${isPlayingAyah ? 'var(--qp-gold-border)' : 'var(--qp-accent-border)'}`,
+          borderBottom: `1px solid ${isPlayingAyah ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
         }}
       >
         {/* Left: Ayah Medallion + Juz + Sajda */}
@@ -160,13 +159,13 @@ function QuranVerseCardComponent({
           )}
         </div>
 
-        {/* Right: Inline Action Controls */}
+        {/* Right: Inline Action Controls (>= 42px touch targets) */}
         <div className="flex items-center gap-1 flex-wrap">
           <button
             type="button"
-            className="relative px-3 py-1 min-h-[40px] rounded-lg text-xs flex items-center gap-1.5 transition-colors qp-touch"
+            className="relative px-3 py-1 min-h-[42px] rounded-xl text-xs flex items-center gap-1.5 transition-colors qp-touch"
             style={{
-              background: isPlayingAyah ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
+              background: isPlayingAyah ? 'var(--qp-gold-solid)' : 'var(--qp-surface-elevated)',
               border: `1px solid ${isPlayingAyah ? 'var(--qp-gold-solid)' : 'var(--qp-border)'}`,
               color: isPlayingAyah ? 'var(--qp-gold-ink)' : 'var(--qp-ink)',
             }}
@@ -209,9 +208,9 @@ function QuranVerseCardComponent({
           <button
             type="button"
             data-testid={`verse-recite-check-${verse.verseNumber}`}
-            className="min-h-[40px] px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 qp-touch"
+            className="min-h-[42px] min-w-[42px] sm:px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 qp-touch"
             style={{
-              background: isCheckingRecitation ? 'var(--qp-rose-bg)' : 'var(--qp-surface)',
+              background: isCheckingRecitation ? 'var(--qp-rose-bg)' : 'var(--qp-surface-elevated)',
               color: isCheckingRecitation ? 'var(--qp-rose)' : 'var(--qp-accent)',
               border: `1px solid ${isCheckingRecitation ? 'var(--qp-rose-border)' : 'var(--qp-border)'}`,
             }}
@@ -226,11 +225,11 @@ function QuranVerseCardComponent({
             aria-pressed={isCheckingRecitation}
           >
             {isAnalyzingRecitation ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : isCheckingRecitation ? (
               <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
             ) : (
-              <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+              <Mic className="h-4 w-4" aria-hidden="true" />
             )}
             <span className="text-[11px] hidden sm:inline">
               {isAnalyzingRecitation ? 'Menyemak...' : isCheckingRecitation ? 'Tamat' : 'Semak'}
@@ -239,35 +238,35 @@ function QuranVerseCardComponent({
 
           <button
             type="button"
-            className="min-h-[40px] min-w-[40px] px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 qp-touch"
+            className="min-h-[42px] min-w-[42px] sm:px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 qp-touch"
             style={{ background: 'var(--qp-gold-bg)', color: 'var(--qp-gold)' }}
             onClick={() => onAskUstaz(verse)}
             title="Tanya Ustaz AI tentang ayat ini"
             aria-label={`Tanya Ustaz AI tentang ayat ${verse.verseNumber}`}
           >
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span className="text-[11px] hidden sm:inline">Tanya AI</span>
           </button>
 
           <button
             type="button"
-            className="min-h-[40px] min-w-[40px] rounded-lg flex items-center justify-center qp-touch"
+            className="min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center qp-touch"
             style={{
-              background: isBookmarked ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
+              background: isBookmarked ? 'var(--qp-gold-bg)' : 'var(--qp-surface-elevated)',
               color: isBookmarked ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
             }}
             onClick={() => onToggleBookmark(verse.verseNumber)}
             title="Simpan penanda buku"
             aria-label={`Tanda ayat ${verse.verseNumber}`}
           >
-            <Bookmark className="h-3.5 w-3.5" fill={isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+            <Bookmark className="h-4 w-4" fill={isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
           </button>
 
           <button
             type="button"
-            className="min-h-[40px] min-w-[40px] rounded-lg flex items-center justify-center qp-touch"
+            className="min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center qp-touch"
             style={{
-              background: copied ? 'var(--qp-emerald-bg)' : 'var(--qp-surface)',
+              background: copied ? 'var(--qp-emerald-bg)' : 'var(--qp-surface-elevated)',
               color: copied ? 'var(--qp-emerald)' : 'var(--qp-ink-secondary)',
             }}
             onClick={() => onShare(verse)}
@@ -275,21 +274,21 @@ function QuranVerseCardComponent({
             aria-label={`Kongsi ayat ${verse.verseNumber}`}
           >
             {copied ? (
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              <Check className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <Share2 className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
 
           <button
             type="button"
-            className="min-h-[40px] min-w-[40px] rounded-lg flex items-center justify-center qp-touch"
+            className="min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center qp-touch"
             style={{ background: 'var(--qp-emerald-bg)', color: 'var(--qp-emerald)' }}
             onClick={() => onOpenPoster(verse)}
             title="Jana Poster 1080p"
             aria-label={`Jana poster 1080p untuk ayat ${verse.verseNumber}`}
           >
-            <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            <ImageIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -219,11 +219,13 @@ export function IqraLamJalalahPractice({ playAudio, addXp, playingAudio }: IqraL
                 {questionNumber}/{QUESTIONS_PER_ROUND}
               </span>
               <button
-                className="p-1.5 rounded-lg"
-                style={{ background: 'var(--qp-surface)' }}
+                type="button"
+                aria-label="Tutup kuiz"
+                className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center qp-touch"
+                style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}
                 onClick={() => { setQuizMode(false); setQuizQuestion(null) }}
               >
-                <XIcon className="h-3 w-3" style={{ color: 'var(--qp-ink-muted)' }} />
+                <XIcon className="h-4 w-4" style={{ color: 'var(--qp-ink-muted)' }} />
               </button>
             </div>
           </div>
@@ -252,11 +254,12 @@ export function IqraLamJalalahPractice({ playAudio, addXp, playingAudio }: IqraL
               {quizQuestion.word}
             </div>
             <button
-              className="px-3 py-1.5 rounded-lg text-[10px] flex items-center gap-1 mx-auto"
+              type="button"
+              className="min-h-[40px] px-4 rounded-xl text-xs font-semibold flex items-center gap-1.5 mx-auto qp-touch"
               style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)', color: 'var(--qp-gold)' }}
               onClick={() => playAudio(quizQuestion.word, 'lam-jalalah-quiz-play')}
             >
-              <Volume2 className="h-3 w-3" /> Dengar
+              <Volume2 className="h-4 w-4" /> Dengar
             </button>
           </motion.div>
 
@@ -331,21 +334,22 @@ export function IqraLamJalalahPractice({ playAudio, addXp, playingAudio }: IqraL
                 </div>
                 <div className="text-[9px]" style={{ color: 'var(--qp-ink-muted)' }}>{quizQuestion.explanation}</div>
                 <button
-                  className="mt-2 px-3 py-1.5 rounded-lg text-[10px] flex items-center gap-1"
+                  type="button"
+                  className="mt-2.5 min-h-[40px] px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 qp-touch"
                   style={{
                     background: questionNumber >= QUESTIONS_PER_ROUND ? 'var(--qp-purple-bg)' : 'var(--qp-accent-bg)',
-                    border: `1px solid ${questionNumber >= QUESTIONS_PER_ROUND ? 'var(--qp-purple-bg)' : 'var(--qp-accent-bg)'}`,
+                    border: `1px solid ${questionNumber >= QUESTIONS_PER_ROUND ? 'var(--qp-purple-border)' : 'var(--qp-accent-border)'}`,
                     color: questionNumber >= QUESTIONS_PER_ROUND ? 'var(--qp-purple)' : 'var(--qp-accent)',
                   }}
                   onClick={nextQuizQuestion}
                 >
                   {questionNumber >= QUESTIONS_PER_ROUND ? (
                     <>
-                      <Star className="h-3 w-3" /> Lihat Keputusan
+                      <Star className="h-3.5 w-3.5" /> Lihat Keputusan
                     </>
                   ) : (
                     <>
-                      Seterusnya <RotateCcw className="h-3 w-3" />
+                      Seterusnya <RotateCcw className="h-3.5 w-3.5" />
                     </>
                   )}
                 </button>
@@ -372,7 +376,8 @@ export function IqraLamJalalahPractice({ playAudio, addXp, playingAudio }: IqraL
             +{quizScore * 10} XP diperolehi
           </div>
           <button
-            className="mt-3 px-4 py-2 rounded-xl text-[10px] font-semibold"
+            type="button"
+            className="mt-3 min-h-[44px] px-5 rounded-xl text-xs font-semibold qp-touch"
             style={{ background: 'var(--qp-purple-bg)', border: '1px solid var(--qp-purple-border)', color: 'var(--qp-purple)' }}
             onClick={() => { setQuizTotal(0); setQuizScore(0); startQuiz() }}
           >

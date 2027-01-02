@@ -442,31 +442,42 @@ export function QuranVerseView({
 
   return (
     <>
-      {/* Reader Header — Row 1: Back + Untruncated Surah Title + Primary BM & Audio Controls */}
-      <div className="flex items-center justify-between gap-2 mb-2">
+      {/* Reader Header — Sticky 1-Row Mobile Bar (< md) + Full Desktop Toolbar (>= md) */}
+      <div
+        className="sticky top-0 z-20 -mx-3 px-3 py-1.5 mb-2 md:static md:mx-0 md:px-0 md:py-0 flex items-center justify-between gap-2 backdrop-blur-md md:backdrop-blur-none"
+        style={{
+          background: 'color-mix(in srgb, var(--qp-canvas) 92%, transparent)',
+          borderBottom: '1px solid var(--qp-border)',
+        }}
+      >
         <button
           type="button"
-          className="flex min-h-[44px] items-center gap-1 text-sm font-semibold px-2 -ml-2 rounded-xl shrink-0 qp-touch"
+          className="flex min-h-[44px] min-w-[44px] sm:px-2 sm:-ml-2 items-center justify-center sm:justify-start gap-1 text-sm font-semibold rounded-xl shrink-0 qp-touch"
           style={{ color: 'var(--qp-accent)' }}
           onClick={goBack}
+          aria-label="Kembali ke senarai surah"
         >
-          <ChevronLeft className="h-5 w-5" aria-hidden="true" /> Kembali
+          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          <span className="hidden sm:inline">Kembali</span>
         </button>
+
         <div className="text-center min-w-0 flex-1 px-1">
-          <div className="text-[11px] font-medium truncate" style={{ color: 'var(--qp-ink-muted)' }}>
-            Surah {selectedSurah} · {surahInfo?.versesCount || verses.length} Ayat
-          </div>
-          <div className="text-sm font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
+          <div className="text-sm font-bold truncate leading-tight" style={{ color: 'var(--qp-ink)' }}>
             {surahInfo?.nameMs}
           </div>
+          <div className="text-[11px] font-medium truncate tabular-nums" style={{ color: 'var(--qp-ink-muted)' }}>
+            Surah {selectedSurah} · {surahInfo?.versesCount || verses.length} Ayat
+          </div>
         </div>
+
         <div className="flex items-center gap-1 shrink-0">
+          {/* Desktop BM quick toggle */}
           <button
             type="button"
             data-testid="reader-bm-toggle"
             aria-label={showTranslation ? 'Sembunyikan terjemahan Bahasa Melayu' : 'Tunjukkan terjemahan Bahasa Melayu'}
             aria-pressed={showTranslation}
-            className="min-h-[42px] px-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 transition-colors qp-touch"
+            className="hidden md:inline-flex min-h-[42px] px-2.5 rounded-xl text-xs font-bold items-center gap-1 transition-colors qp-touch"
             style={{
               background: showTranslation ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
               color: showTranslation ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
@@ -476,15 +487,54 @@ export function QuranVerseView({
           >
             <span>BM</span>
           </button>
+
+          {/* Mobile Bookmark toggle right in Row 1 */}
+          <button
+            type="button"
+            aria-label={store.isSurahBookmarked(selectedSurah) ? 'Buang tanda surah ini' : 'Tanda surah ini'}
+            aria-pressed={store.isSurahBookmarked(selectedSurah)}
+            className="flex md:hidden min-h-[44px] min-w-[44px] rounded-xl items-center justify-center qp-touch"
+            style={{
+              background: store.isSurahBookmarked(selectedSurah) ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
+              border: `1px solid ${store.isSurahBookmarked(selectedSurah) ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
+            }}
+            onClick={() => store.toggleSurahBookmark(selectedSurah)}
+          >
+            <Bookmark
+              className="h-4 w-4"
+              style={{ color: store.isSurahBookmarked(selectedSurah) ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)' }}
+              fill={store.isSurahBookmarked(selectedSurah) ? 'currentColor' : 'none'}
+              aria-hidden="true"
+            />
+          </button>
+
+          {/* Mobile Display, Font, Audio & Modes Sheet Trigger */}
+          <button
+            type="button"
+            data-testid="reader-display-audio-btn-mobile"
+            aria-label="Paparan tulisan, mod bacaan dan tetapan audio"
+            aria-expanded={showAudioSettings}
+            className="flex md:hidden min-h-[44px] min-w-[44px] rounded-xl items-center justify-center text-xs font-bold qp-touch"
+            style={{
+              background: showAudioSettings ? 'var(--qp-gold-solid)' : 'var(--qp-gold-bg)',
+              color: showAudioSettings ? 'var(--qp-gold-ink)' : 'var(--qp-gold)',
+              border: `1px solid ${showAudioSettings ? 'var(--qp-gold-solid)' : 'var(--qp-gold-border)'}`,
+            }}
+            onClick={() => setShowAudioSettings(true)}
+          >
+            <span>Aa</span>
+          </button>
+
+          {/* Play / Pause Surah */}
           <button
             type="button"
             aria-label={isPlayingCurrentSurah ? 'Jeda bacaan surah' : 'Mainkan bacaan surah'}
             aria-pressed={isPlayingCurrentSurah}
             className="qp-touch-target rounded-xl qp-touch"
             style={{
-              background: isPlayingCurrentSurah ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
-              color: isPlayingCurrentSurah ? 'var(--qp-gold)' : 'var(--qp-accent)',
-              border: `1px solid ${isPlayingCurrentSurah ? 'var(--qp-gold-border)' : 'var(--qp-accent-border)'}`,
+              background: isPlayingCurrentSurah ? 'var(--qp-gold-solid)' : 'var(--qp-accent-bg)',
+              color: isPlayingCurrentSurah ? 'var(--qp-gold-ink)' : 'var(--qp-accent)',
+              border: `1px solid ${isPlayingCurrentSurah ? 'var(--qp-gold-solid)' : 'var(--qp-accent-border)'}`,
             }}
             onClick={() => togglePlay(currentPlayingAyah || 1)}
           >
@@ -493,8 +543,8 @@ export function QuranVerseView({
         </div>
       </div>
 
-      {/* Row 2: Voice Follow + Mod Hafazan + Reader Toggles (Word-by-Word, Tajwid, Bookmark) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      {/* Desktop Row 2: Voice Follow + Mod Hafazan + Reader Toggles (on mobile, all live cleanly inside Aa Bottom Sheet) */}
+      <div className="hidden md:flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <motion.button
             type="button"
@@ -588,8 +638,8 @@ export function QuranVerseView({
         </div>
       </div>
 
-      {/* Clean unboxed Rasm Uthmani & Hijri metadata row */}
-      <div className="flex items-center justify-between gap-2 text-[11px] font-medium mb-3" style={{ color: 'var(--qp-ink-muted)' }}>
+      {/* Clean unboxed Rasm Uthmani & Hijri metadata row (desktop only; Hijri is already in phone top bar) */}
+      <div className="hidden md:flex items-center justify-between gap-2 text-[11px] font-medium mb-3" style={{ color: 'var(--qp-ink-muted)' }}>
         <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--qp-emerald)' }}>
           <Shield className="h-3.5 w-3.5" aria-hidden="true" />
           Rasm Uthmani
@@ -602,39 +652,78 @@ export function QuranVerseView({
         )}
       </div>
 
+      {isVoiceFollowing && (
+        <div
+          className="flex items-center justify-between gap-2 mb-2.5 px-3.5 py-2 rounded-xl md:hidden"
+          style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}
+        >
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>
+            <Radio className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
+            Ikut Suara sedang aktif
+          </span>
+          <button
+            type="button"
+            onClick={stopVoiceFollowing}
+            className="min-h-[40px] px-2.5 rounded-lg text-xs font-bold underline shrink-0 qp-touch"
+            style={{ color: 'var(--qp-gold)' }}
+          >
+            Henti
+          </button>
+        </div>
+      )}
+
       {hideVerses && (
         <div
-          className="flex items-center justify-between gap-2 mb-3 px-3.5 py-2.5 rounded-xl"
+          className="flex items-center justify-between gap-2 mb-2.5 px-3.5 py-2 rounded-xl"
           style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}
         >
           <span className="text-xs font-medium" style={{ color: 'var(--qp-gold)' }}>
             Mod Hafazan aktif — ketik mana-mana ayat kabur untuk mengintai seketika.
           </span>
+          <button
+            type="button"
+            onClick={() => {
+              setHideVerses(false)
+              setRevealedVerses(new Set())
+            }}
+            className="min-h-[40px] px-2.5 rounded-lg text-xs font-bold underline shrink-0 qp-touch"
+            style={{ color: 'var(--qp-gold)' }}
+          >
+            Tutup
+          </button>
         </div>
       )}
 
       {/* Word-by-word indicator */}
       {showWordByWord && (
         <div
-          className="flex items-center gap-2 mb-3 px-3.5 py-2.5 rounded-xl"
+          className="flex items-center justify-between gap-2 mb-2.5 px-3.5 py-2 rounded-xl"
           style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}
         >
-          <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} aria-hidden="true" />
-          <span className="text-xs font-medium" style={{ color: 'var(--qp-gold)' }}>
+          <span className="flex items-center gap-2 text-xs font-medium" style={{ color: 'var(--qp-gold)' }}>
+            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Mod Perkataan — Ketik mana-mana kalimah Arab untuk analisis
           </span>
+          <button
+            type="button"
+            onClick={() => setShowWordByWord(false)}
+            className="min-h-[40px] px-2.5 rounded-lg text-xs font-bold underline shrink-0 qp-touch"
+            style={{ color: 'var(--qp-gold)' }}
+          >
+            Tutup
+          </button>
         </div>
       )}
 
-      {/* Surah Info Banner — Theme-Adaptive Qaasid Header */}
-      <div className="qp-card-hero rounded-2xl p-5 mb-3 text-center">
-        <div className="text-3xl font-arabic mb-1" style={{ color: 'var(--qp-ink)' }} lang="ar">
+      {/* Surah Info Banner — Compact on mobile so Ayat 1 & 2 appear above the fold */}
+      <div className="qp-card-hero rounded-2xl px-4 py-3 sm:p-5 mb-2.5 sm:mb-3 text-center">
+        <div className="text-2xl sm:text-3xl font-arabic leading-snug mb-0.5" style={{ color: 'var(--qp-ink)' }} lang="ar">
           {surahInfo?.name}
         </div>
-        <div className="font-display text-base font-bold" style={{ color: 'var(--qp-gold)' }}>
+        <div className="font-display text-sm sm:text-base font-bold" style={{ color: 'var(--qp-gold)' }}>
           {surahInfo?.nameMs}
         </div>
-        <div className="text-xs mt-1" style={{ color: 'var(--qp-ink-secondary)' }}>
+        <div className="text-[11px] sm:text-xs mt-0.5" style={{ color: 'var(--qp-ink-secondary)' }}>
           {surahInfo?.nameEn} · {surahInfo?.versesCount} Ayat · {surahInfo?.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyyah'} · Juz {surahInfo?.juz.join(', ')}
         </div>
       </div>
@@ -1046,7 +1135,7 @@ export function QuranVerseView({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-[66px] left-2.5 right-2.5 z-40 lg:bottom-5 lg:left-[280px] lg:right-6 pointer-events-none"
+            className="fixed bottom-[calc(64px+env(safe-area-inset-bottom))] left-2.5 right-2.5 z-40 lg:bottom-5 lg:left-[280px] lg:right-6 pointer-events-none"
           >
             <section
               aria-label="Pemain audio bacaan Al-Quran"
@@ -1236,7 +1325,7 @@ export function QuranVerseView({
         )}
       </AnimatePresence>
 
-      {/* Unified Reader Display, Font Size, Qari, Speed, Repeat & Sleep Timer Sheet */}
+      {/* Unified Reader Display, Font Size, Reading Modes, Qari, Speed, Repeat & Sleep Timer Sheet */}
       <QuranReaderSettingsSheet
         open={showAudioSettings}
         onClose={() => setShowAudioSettings(false)}
@@ -1253,6 +1342,17 @@ export function QuranVerseView({
         sleepTimerMinutes={sleepTimerMinutes}
         sleepRemainingSec={sleepRemainingSec}
         setSleepTimerMinutes={(mins) => setSleepTimerMinutes?.(mins)}
+        isVoiceFollowing={isVoiceFollowing}
+        onToggleVoiceFollow={() => (isVoiceFollowing ? stopVoiceFollowing() : startVoiceFollowing())}
+        hideVerses={hideVerses}
+        onToggleHideVerses={() => {
+          setHideVerses((prev) => !prev)
+          setRevealedVerses(new Set())
+        }}
+        showWordByWord={showWordByWord}
+        onToggleWordByWord={() => setShowWordByWord(!showWordByWord)}
+        showTajwid={showTajwid}
+        onToggleTajwid={() => setShowTajwid(!showTajwid)}
       />
     </>
   )

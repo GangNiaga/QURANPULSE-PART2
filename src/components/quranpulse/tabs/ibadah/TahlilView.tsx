@@ -412,7 +412,7 @@ export function TahlilView() {
                         type="button"
                         onClick={() => removeArwahName(entry.id)}
                         aria-label={`Padam ${entry.name}`}
-                        className="min-h-[38px] min-w-[38px] rounded-lg flex items-center justify-center shrink-0"
+                        className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center shrink-0 qp-touch"
                         style={{ color: 'var(--qp-rose)' }}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />

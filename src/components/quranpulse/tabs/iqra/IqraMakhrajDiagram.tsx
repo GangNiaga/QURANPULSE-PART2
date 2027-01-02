@@ -107,31 +107,39 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3"
-      style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)' }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-sm"
+      style={{ background: 'var(--qp-modal-backdrop)' }}
       onClick={onClose}
     >
       <motion.div
-        initial={{ scale: 0.85, opacity: 0, y: 30 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.85, opacity: 0, y: 30 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Diagram Makhraj ${makhrajEntry.name}`}
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 30 }}
+        transition={{ type: 'spring', damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl overflow-hidden"
+        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[88dvh] shadow-2xl"
         style={{
-          background: 'linear-gradient(135deg, var(--qp-surface-solid) 0%, #2a2a6a 100%)',
-          border: '1px solid var(--qp-accent-border)',
-          boxShadow: `0 0 40px var(--qp-accent-bg), 0 0 80px color-mix(in srgb, ${groupColor} 15%, transparent)`,
+          background: 'var(--qp-surface-solid)',
+          border: '1px solid var(--qp-border-strong)',
+          color: 'var(--qp-ink)',
         }}
       >
+        {/* Mobile Drag Handle */}
+        <div className="flex justify-center pt-2.5 pb-1 sm:hidden shrink-0" aria-hidden="true">
+          <div className="h-1.5 w-10 rounded-full opacity-35" style={{ background: 'var(--qp-ink-muted)' }} />
+        </div>
+
         {/* Header */}
-        <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--qp-border)' }}>
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between px-4 py-3 sm:p-4 shrink-0" style={{ borderBottom: '1px solid var(--qp-border)' }}>
+          <div className="flex items-center gap-3 min-w-0">
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: 'spring', stiffness: 400 }}
-              className="w-14 h-14 rounded-xl flex items-center justify-center"
+              transition={{ delay: 0.15, type: 'spring', stiffness: 400 }}
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center shrink-0"
               style={{
                 background: 'var(--qp-gold-bg)',
                 border: '2px solid var(--qp-gold-border)',
@@ -141,10 +149,10 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
                 {letter}
               </span>
             </motion.div>
-            <div>
-              <h2 className="text-lg font-bold text-[var(--qp-ink)]">{makhrajEntry.name}</h2>
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-[var(--qp-ink)] truncate">{makhrajEntry.name}</h2>
               <span
-                className="text-xs px-2 py-0.5 rounded-full font-medium"
+                className="text-xs px-2 py-0.5 rounded-full font-medium inline-block"
                 style={{ background: `color-mix(in srgb, ${groupColor} 15%, transparent)`, color: groupColor, border: `1px solid color-mix(in srgb, ${groupColor} 30%, transparent)` }}
               >
                 {getGroupLabel(makhrajEntry.group)}
@@ -152,17 +160,18 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
-            style={{ background: 'rgba(255,255,255,0.1)' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.2)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')}
+            aria-label="Tutup diagram makhraj"
+            className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center shrink-0 qp-touch"
+            style={{ background: 'var(--qp-surface-elevated)', color: 'var(--qp-ink)' }}
           >
-            <X className="w-4 h-4 text-[var(--qp-ink)]" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* SVG Diagram */}
+        {/* Scrollable Content + SVG Diagram */}
+        <div className="overflow-y-auto qp-scroll flex-1">
         <div className="px-4 pt-4 pb-2">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -656,9 +665,10 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             <div className="flex flex-wrap gap-1.5">
               {MAKHRAJ_DATA.filter(m => m.group === makhrajEntry.group).map(m => (
                 <button
+                  type="button"
                   key={m.letter}
                   onClick={() => playAudio(m.letter, `makhraj-${m.letter}`)}
-                  className="w-9 h-9 rounded-lg flex items-center justify-center transition-all"
+                  className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center transition-all qp-touch"
                   style={{
                     background: m.letter === letter ? `color-mix(in srgb, ${groupColor} 22%, transparent)` : 'var(--qp-accent-bg)',
                     border: m.letter === letter ? `1.5px solid ${groupColor}` : '1px solid var(--qp-border)',
@@ -672,22 +682,25 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             </div>
           </motion.div>
         </div>
+        </div>
 
         {/* Bottom Action Bar */}
         <div
-          className="p-4 flex gap-3"
-          style={{ borderTop: '1px solid var(--qp-border)' }}
+          className="px-4 pt-3 flex gap-3 shrink-0"
+          style={{
+            borderTop: '1px solid var(--qp-border)',
+            background: 'var(--qp-canvas-subtle)',
+            paddingBottom: 'max(14px, env(safe-area-inset-bottom))',
+          }}
         >
           <motion.button
+            type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => playAudio(makhrajEntry.letter, audioId)}
-            className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-medium text-sm transition-all"
+            className="flex-1 min-h-[46px] flex items-center justify-center gap-2 rounded-xl font-semibold text-sm transition-all qp-touch"
             style={{
-              background: isPlaying
-                ? 'linear-gradient(135deg, var(--qp-gold-bg), var(--qp-gold-bg))'
-                : 'linear-gradient(135deg, var(--qp-gold-bg), var(--qp-gold-bg))',
-              border: '1px solid var(--qp-gold-border)',
-              color: 'var(--qp-gold)',
+              background: 'var(--qp-gold-solid)',
+              color: 'var(--qp-gold-ink)',
             }}
           >
             <Volume2 className={`w-4 h-4 ${isPlaying ? 'animate-pulse' : ''}`} />
@@ -695,12 +708,13 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
           </motion.button>
 
           <motion.button
+            type="button"
             whileTap={{ scale: 0.95 }}
             onClick={onClose}
-            className="px-6 py-3 rounded-xl font-medium text-sm text-[var(--qp-ink)] transition-all"
+            className="px-6 min-h-[46px] rounded-xl font-semibold text-sm text-[var(--qp-ink)] transition-all qp-touch"
             style={{
-              background: 'var(--qp-accent-bg)',
-              border: '1px solid var(--qp-accent-border)',
+              background: 'var(--qp-surface-elevated)',
+              border: '1px solid var(--qp-border)',
             }}
           >
             Tutup

@@ -116,11 +116,12 @@ export function IqraProgressTracker({
             </div>
           )}
           <button
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-medium"
+            type="button"
+            className="min-h-[42px] flex items-center gap-1.5 px-4 rounded-xl text-xs font-semibold qp-touch"
             style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-accent-border)' }}
             onClick={startAssessment}
           >
-            <Zap className="h-3 w-3" /> Mula Penilaian
+            <Zap className="h-3.5 w-3.5" /> Mula Penilaian
           </button>
         </div>
       )}
@@ -246,11 +247,12 @@ export function IqraProgressTracker({
             <>
               <div className="text-5xl font-arabic mb-2" style={{ color: 'var(--qp-gold)' }}>{dailyItem}</div>
               <button
-                className="flex items-center gap-1.5 mx-auto px-3 py-1.5 rounded-lg text-[10px]"
-                style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-border)' }}
+                type="button"
+                className="min-h-[42px] flex items-center gap-1.5 mx-auto px-4 rounded-xl text-xs font-semibold qp-touch"
+                style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)', border: '1px solid var(--qp-accent-border)' }}
                 onClick={() => { playAudio(dailyItem, 'daily-challenge'); addXp(20) }}
               >
-                <Volume2 className="h-3 w-3" /> Sebut & Dengar
+                <Volume2 className="h-4 w-4" /> Sebut &amp; Dengar
               </button>
             </>
           ) : (
@@ -260,8 +262,9 @@ export function IqraProgressTracker({
                 : ['\u0641\u064E\u062A\u0652\u062D\u064E\u0629 (a)', '\u0643\u064E\u0633\u0652\u0631\u064E\u0629 (i)', '\u0636\u064E\u0645\u0651\u064E\u0629 (u)']
               ).map((opt, i) => (
                 <button
+                  type="button"
                   key={i}
-                  className="py-2 rounded-lg text-[9px] font-medium"
+                  className="min-h-[44px] py-2 px-1 rounded-xl text-[10px] font-semibold qp-touch"
                   style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-border)', color: 'var(--qp-ink)' }}
                   onClick={() => handleHarakatChallenge(opt)}
                 >{opt}</button>

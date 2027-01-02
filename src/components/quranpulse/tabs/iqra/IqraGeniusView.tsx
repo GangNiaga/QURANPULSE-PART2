@@ -294,28 +294,38 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
                                   <span className="px-1 py-0.5 rounded text-[7px]" style={{ background: 'var(--qp-purple-bg)', color: 'var(--qp-purple)' }}>{page.ruleFocus}</span>
                                 )}
                               </div>
-                              <div className="text-sm font-arabic truncate" style={{ color: 'rgba(255,255,255,0.6)', direction: 'rtl' as const }}>
+                              <div className="text-sm font-arabic truncate" style={{ color: 'var(--qp-ink-secondary)', direction: 'rtl' as const }}>
                                 {previewItems.map(item => item.display).join(' ')}
                               </div>
                             </div>
 
                             {/* Actions */}
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                className="p-1.5 rounded-lg"
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span
+                                role="button"
+                                tabIndex={0}
+                                aria-label={`Dengar pratonton ${page.titleMs}`}
+                                className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center qp-touch"
                                 style={{ background: 'var(--qp-accent-bg)' }}
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   handlePlayAudio(previewItems.map(i => i.transliteration || i.display).join(' '), `genius-${pageKey}`)
                                 }}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    handlePlayAudio(previewItems.map(i => i.transliteration || i.display).join(' '), `genius-${pageKey}`)
+                                  }
+                                }}
                               >
                                 {playingId === `genius-${pageKey}` ? (
-                                  <Pause className="h-3 w-3" style={{ color: 'var(--qp-gold)' }} />
+                                  <Pause className="h-4 w-4" style={{ color: 'var(--qp-gold)' }} />
                                 ) : (
-                                  <Volume2 className="h-3 w-3" style={{ color: 'var(--qp-ink-muted)' }} />
+                                  <Volume2 className="h-4 w-4" style={{ color: 'var(--qp-ink-secondary)' }} />
                                 )}
-                              </button>
-                              <Eye className="h-3 w-3" style={{ color: 'var(--qp-ink-muted)' }} />
+                              </span>
+                              <Eye className="h-4 w-4" style={{ color: 'var(--qp-ink-muted)' }} />
                             </div>
                           </motion.button>
                         )
@@ -323,16 +333,17 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
 
                       {/* Open Book Button */}
                       <button
-                        className="w-full rounded-lg p-2.5 flex items-center justify-center gap-2 mt-2"
+                        type="button"
+                        className="w-full min-h-[44px] rounded-xl px-3 py-2.5 flex items-center justify-center gap-2 mt-2 qp-touch"
                         style={{
                           background: `color-mix(in srgb, ${bookColor} 8%, transparent)`,
-                          border: `1px solid color-mix(in srgb, ${bookColor} 14%, transparent)`,
+                          border: `1px solid color-mix(in srgb, ${bookColor} 18%, transparent)`,
                           color: bookColor,
                         }}
                         onClick={() => openBook(book.id)}
                       >
                         <BookOpen className="h-4 w-4" />
-                        <span className="text-[11px] font-semibold">Buka {book.title}</span>
+                        <span className="text-xs font-semibold">Buka {book.title}</span>
                       </button>
                     </div>
                   </motion.div>

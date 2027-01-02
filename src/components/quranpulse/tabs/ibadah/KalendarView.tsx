@@ -63,28 +63,32 @@ export function KalendarView() {
       {/* Month Navigation */}
       <div className="flex items-center justify-between mb-3">
         <button
-          className="p-2 rounded-lg"
-          style={{ background: 'var(--qp-surface)', color: 'var(--qp-accent)' }}
+          type="button"
+          aria-label="Bulan Hijri sebelumnya"
+          className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center disabled:opacity-40 qp-touch"
+          style={{ background: 'var(--qp-surface)', color: 'var(--qp-accent)', border: '1px solid var(--qp-border)' }}
           onClick={() => setSelectedMonth(Math.max(0, selectedMonth - 1))}
           disabled={selectedMonth === 0}
         >
-          <ChevronRight className="h-4 w-4 rotate-180" />
+          <ChevronRight className="h-5 w-5 rotate-180" />
         </button>
         <div className="text-center">
           <div className="text-sm font-semibold" style={{ color: 'var(--qp-ink)' }}>
             {currentMonth?.hijriMonthNameMs || '...'}
           </div>
-          <div className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>
+          <div className="text-[11px]" style={{ color: 'var(--qp-ink-muted)' }}>
             {currentMonth?.hijriYear || ''}H
           </div>
         </div>
         <button
-          className="p-2 rounded-lg"
-          style={{ background: 'var(--qp-surface)', color: 'var(--qp-accent)' }}
+          type="button"
+          aria-label="Bulan Hijri seterusnya"
+          className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center disabled:opacity-40 qp-touch"
+          style={{ background: 'var(--qp-surface)', color: 'var(--qp-accent)', border: '1px solid var(--qp-border)' }}
           onClick={() => setSelectedMonth(Math.min(11, selectedMonth + 1))}
           disabled={selectedMonth === 11}
         >
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-5 w-5" />
         </button>
       </div>
 

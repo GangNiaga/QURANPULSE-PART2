@@ -166,7 +166,7 @@ export function VersePosterModal({
             role="dialog"
             aria-modal="true"
             aria-label="Studio Poster Ayat 1080p"
-            className="relative w-full max-w-3xl rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[92vh]"
+            className="relative w-full max-w-3xl rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col max-h-[92dvh]"
             style={{
               background: 'var(--qp-surface-solid)',
               color: 'var(--qp-ink)',
@@ -178,9 +178,14 @@ export function VersePosterModal({
             transition={{ duration: 0.16, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile Drag Handle */}
+            <div className="flex justify-center pt-2.5 pb-1 sm:hidden shrink-0" aria-hidden="true">
+              <div className="h-1.5 w-10 rounded-full opacity-35" style={{ background: 'var(--qp-ink-muted)' }} />
+            </div>
+
             {/* Header */}
             <div
-              className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 shrink-0"
+              className="px-4 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between gap-3 shrink-0"
               style={{ borderBottom: '1px solid var(--qp-border)' }}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -211,7 +216,10 @@ export function VersePosterModal({
             </div>
 
             {/* Body: Preview + Controls */}
-            <div className="p-4 sm:p-5 overflow-y-auto qp-scroll space-y-4">
+            <div
+              className="p-4 sm:p-5 overflow-y-auto qp-scroll space-y-4"
+              style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}
+            >
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
                 {/* Live 1080p Canvas Preview */}
                 <div className="md:col-span-6 flex flex-col items-center">

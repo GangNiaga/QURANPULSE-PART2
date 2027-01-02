@@ -851,5 +851,49 @@ html.qp-senior-mode {
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   Mobile-First Device Ergonomics (iOS / Android Real-Device Ready)
+   ═══════════════════════════════════════════════════════════════ */
+html,
+body {
+  overscroll-behavior-y: none;
+}
 
+/* Kill 300ms double-tap delay & Android grey tap flash on all interactive controls */
+button,
+a,
+[role='button'],
+[role='tab'],
+[role='checkbox'],
+[role='switch'],
+summary,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.qp-scroll {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.qp-safe-bottom {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+/* Prevent iOS Safari & Android Chrome auto-zoom when focusing text inputs (< 16px triggers zoom) */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}

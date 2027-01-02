@@ -113,17 +113,18 @@ export function IqraTajwidReadingView({
           </div>
         </div>
         <button
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-medium transition-all"
+          type="button"
+          className="min-h-[40px] flex items-center gap-1.5 px-3 rounded-xl text-xs font-semibold transition-all shrink-0 qp-touch"
           style={{
             background: showLegend ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
-            border: `1px solid ${showLegend ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)'}`,
-            color: showLegend ? 'var(--qp-gold)' : 'var(--qp-ink-muted)',
+            border: `1px solid ${showLegend ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
+            color: showLegend ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
           }}
           onClick={() => setShowLegend(!showLegend)}
         >
           <Palette className="h-3.5 w-3.5" />
-          Tajwid Legend
-          {showLegend ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          <span>Tajwid</span>
+          {showLegend ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </button>
       </div>
 
@@ -209,29 +210,31 @@ export function IqraTajwidReadingView({
                 <div className="flex items-center gap-1.5">
                   {/* Practiced button */}
                   <button
-                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-[9px] transition-all"
+                    type="button"
+                    className="min-h-[40px] flex items-center gap-1 px-2.5 rounded-xl text-[11px] font-semibold transition-all qp-touch"
                     style={{
                       background: isPracticed ? 'var(--qp-emerald-bg)' : 'var(--qp-surface)',
-                      border: `1px solid ${isPracticed ? 'var(--qp-emerald-bg)' : 'var(--qp-accent-bg)'}`,
-                      color: isPracticed ? 'var(--qp-emerald)' : 'var(--qp-ink-muted)',
+                      border: `1px solid ${isPracticed ? 'var(--qp-emerald-border)' : 'var(--qp-border)'}`,
+                      color: isPracticed ? 'var(--qp-emerald)' : 'var(--qp-ink-secondary)',
                     }}
                     onClick={() => togglePracticed(verseKey)}
                   >
-                    {isPracticed ? <CheckCircle className="h-3 w-3" /> : <Star className="h-3 w-3" />}
-                    {isPracticed ? 'Dilatih' : 'Tandai Latih'}
+                    {isPracticed ? <CheckCircle className="h-3.5 w-3.5" /> : <Star className="h-3.5 w-3.5" />}
+                    <span>{isPracticed ? 'Dilatih' : 'Latih'}</span>
                   </button>
                   {/* Listen button */}
                   <button
-                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-[9px] transition-all"
+                    type="button"
+                    className="min-h-[40px] flex items-center gap-1 px-2.5 rounded-xl text-[11px] font-semibold transition-all qp-touch"
                     style={{
                       background: isPlaying ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
-                      border: `1px solid ${isPlaying ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)'}`,
-                      color: isPlaying ? 'var(--qp-gold)' : 'var(--qp-ink-muted)',
+                      border: `1px solid ${isPlaying ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
+                      color: isPlaying ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
                     }}
                     onClick={() => playAudio(v.verse, `tajwid-reading-${verseKey}`, audioSpeed)}
                   >
-                    <Volume2 className="h-3 w-3" />
-                    Dengar
+                    <Volume2 className="h-3.5 w-3.5" />
+                    <span>Dengar</span>
                   </button>
                 </div>
               </div>

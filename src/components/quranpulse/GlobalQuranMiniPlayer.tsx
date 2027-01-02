@@ -47,7 +47,7 @@ export function GlobalQuranMiniPlayer() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 24, opacity: 0 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-[64px] left-2.5 right-2.5 z-40 lg:bottom-4 lg:left-[280px] lg:right-6 pointer-events-none"
+          className="fixed bottom-[calc(64px+env(safe-area-inset-bottom))] left-2.5 right-2.5 z-40 lg:bottom-4 lg:left-[280px] lg:right-6 pointer-events-none"
         >
           <section
             aria-label="Pemain mini audio Al-Quran berterusan"
@@ -129,14 +129,14 @@ export function GlobalQuranMiniPlayer() {
                 </div>
               </button>
 
-              {/* Compact high-ergonomics transport controls (>= 40px targets) */}
+              {/* Compact high-ergonomics transport controls (>= 44px targets on mobile) */}
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={audio.prevAyah}
                   disabled={audio.ayahNumber <= 1}
                   aria-label="Ayat sebelumnya"
-                  className="hidden sm:inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl disabled:opacity-35 qp-touch"
+                  className="hidden sm:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl disabled:opacity-35 qp-touch"
                   style={{
                     background: 'var(--qp-surface-elevated)',
                     color: 'var(--qp-ink-secondary)',
@@ -149,7 +149,7 @@ export function GlobalQuranMiniPlayer() {
                   type="button"
                   onClick={() => audio.togglePlay(audio.surahId, audio.ayahNumber)}
                   aria-label={audio.isPlaying ? 'Jeda bacaan Al-Quran' : 'Sambung bacaan Al-Quran'}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full transition-transform active:scale-95 qp-touch"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-transform active:scale-95 qp-touch"
                   style={{
                     background: 'var(--qp-gold-solid)',
                     color: 'var(--qp-gold-ink)',
@@ -168,7 +168,7 @@ export function GlobalQuranMiniPlayer() {
                   type="button"
                   onClick={audio.nextAyah}
                   aria-label="Ayat seterusnya"
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl qp-touch"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl qp-touch"
                   style={{
                     background: 'var(--qp-surface-elevated)',
                     color: 'var(--qp-ink-secondary)',
@@ -181,7 +181,7 @@ export function GlobalQuranMiniPlayer() {
                   type="button"
                   onClick={audio.stopAudio}
                   aria-label="Tutup pemain mini audio"
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl qp-touch"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl qp-touch"
                   style={{
                     background: 'var(--qp-surface)',
                     color: 'var(--qp-ink-muted)',

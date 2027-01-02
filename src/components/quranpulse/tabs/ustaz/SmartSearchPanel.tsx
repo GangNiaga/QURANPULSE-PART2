@@ -217,10 +217,10 @@ export function SmartSearchPanel({
                 type="button"
                 onClick={() => setAttachment(null)}
                 aria-label="Buang lampiran"
-                className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-lg"
+                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl qp-touch"
                 style={{ color: 'var(--qp-ink-muted)' }}
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           )}

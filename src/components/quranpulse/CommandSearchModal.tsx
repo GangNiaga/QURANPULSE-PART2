@@ -107,8 +107,11 @@ export function CommandSearchModal() {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 pt-12 sm:pt-20 backdrop-blur-sm"
-          style={{ background: 'var(--qp-modal-backdrop)' }}
+          className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 sm:pt-20 backdrop-blur-sm"
+          style={{
+            background: 'var(--qp-modal-backdrop)',
+            paddingTop: 'max(16px, env(safe-area-inset-top))',
+          }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

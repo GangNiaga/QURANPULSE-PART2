@@ -153,11 +153,13 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
               </div>
             </div>
             <button
-              className="p-2 rounded-lg"
+              type="button"
+              aria-label="Dengar bunyi Qalqalah"
+              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center shrink-0 qp-touch"
               style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)' }}
               onClick={() => playAudio(selectedLetter + '\u0652', `qalqalah-detail-${selectedLetter}`)}
             >
-              <Volume2 className="h-4 w-4" style={{ color: 'var(--qp-gold)' }} />
+              <Volume2 className="h-5 w-5" style={{ color: 'var(--qp-gold)' }} />
             </button>
           </div>
         </motion.div>
@@ -209,11 +211,13 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
                 {quizScore}/{quizTotal}
               </span>
               <button
-                className="p-1.5 rounded-lg"
-                style={{ background: 'var(--qp-surface)' }}
+                type="button"
+                aria-label="Tutup kuiz"
+                className="min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center qp-touch"
+                style={{ background: 'var(--qp-surface)', border: '1px solid var(--qp-border)' }}
                 onClick={() => { setQuizMode(false); setQuizQuestion(null) }}
               >
-                <XIcon className="h-3 w-3" style={{ color: 'var(--qp-ink-muted)' }} />
+                <XIcon className="h-4 w-4" style={{ color: 'var(--qp-ink-muted)' }} />
               </button>
             </div>
           </div>
@@ -234,11 +238,12 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
                 {quizQuestion.audio}
               </div>
               <button
-                className="px-4 py-2 rounded-lg text-[10px] flex items-center gap-1.5 mx-auto"
+                type="button"
+                className="min-h-[42px] px-4 rounded-xl text-xs font-semibold flex items-center gap-1.5 mx-auto qp-touch"
                 style={{ background: 'var(--qp-gold-bg)', border: '1px solid var(--qp-gold-border)', color: 'var(--qp-gold)' }}
                 onClick={() => playAudio(quizQuestion.audio, `qalqalah-quiz-play`)}
               >
-                <Volume2 className="h-3.5 w-3.5" />
+                <Volume2 className="h-4 w-4" />
                 Dengar Lagi
               </button>
             </motion.div>
@@ -250,8 +255,8 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
               const isCorrect = quizQuestion?.letter === letter
               const isSelected = quizAnswered !== null
               let bg = 'var(--qp-surface)'
-              let borderColor = 'var(--qp-accent-bg)'
-              let textColor = '#ffffff'
+              let borderColor = 'var(--qp-border)'
+              let textColor = 'var(--qp-ink)'
 
               if (isSelected) {
                 if (isCorrect && quizAnswered === 'correct') {
@@ -312,11 +317,12 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
                   )}
                 </div>
                 <button
-                  className="px-3 py-1.5 rounded-lg text-[10px] flex items-center gap-1"
+                  type="button"
+                  className="min-h-[40px] px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 qp-touch"
                   style={{ background: 'var(--qp-accent-bg)', border: '1px solid var(--qp-accent-border)', color: 'var(--qp-accent)' }}
                   onClick={nextQuizQuestion}
                 >
-                  Seterusnya <RotateCcw className="h-3 w-3" />
+                  Seterusnya <RotateCcw className="h-3.5 w-3.5" />
                 </button>
               </motion.div>
             )}

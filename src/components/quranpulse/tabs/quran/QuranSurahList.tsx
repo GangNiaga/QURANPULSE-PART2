@@ -84,9 +84,8 @@ export function QuranSurahList({
                     <span>{surah.versesCount} ayat</span>
                     <span aria-hidden="true">·</span>
                     <span
-                      className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold leading-none"
+                      className="font-medium"
                       style={{
-                        background: surah.revelationType === 'Meccan' ? 'var(--qp-gold-bg)' : 'var(--qp-accent-bg)',
                         color: surah.revelationType === 'Meccan' ? 'var(--qp-gold)' : 'var(--qp-accent)',
                       }}
                     >

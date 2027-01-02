@@ -23,23 +23,24 @@ export function PrayerTimesView() {
     >
       {/* Zone Selector */}
       <button
-        className="w-full flex items-center gap-2 mb-4 px-3 py-2.5 rounded-xl"
+        type="button"
+        className="w-full min-h-[48px] flex items-center gap-2 mb-4 px-3.5 py-2.5 rounded-xl qp-touch"
         style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-accent-border)' }}
         onClick={() => setShowZonePicker(!showZonePicker)}
       >
-        <MapPin className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} />
-        <span className="text-xs flex-1 text-left" style={{ color: 'var(--qp-ink)' }}>
+        <MapPin className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-accent)' }} />
+        <span className="text-xs font-semibold flex-1 text-left truncate" style={{ color: 'var(--qp-ink)' }}>
           {currentZone ? `${currentZone.nameMs}, ${currentZone.stateMs}` : prayerZone}
         </span>
-        <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)' }}>JAKIM</span>
-        <ChevronDown className="h-3.5 w-3.5" style={{ color: 'var(--qp-ink-secondary)', transform: showZonePicker ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0" style={{ background: 'var(--qp-accent-bg)', color: 'var(--qp-accent)' }}>JAKIM</span>
+        <ChevronDown className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-ink-secondary)', transform: showZonePicker ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
       </button>
 
       {/* Zone Picker Dropdown */}
       <AnimatePresence>
         {showZonePicker && (
           <motion.div
-            className="mb-4 rounded-xl overflow-hidden max-h-64 overflow-y-auto"
+            className="mb-4 rounded-xl overflow-hidden max-h-64 overflow-y-auto qp-scroll"
             style={{ background: 'var(--qp-surface-elevated)', border: '1px solid var(--qp-accent-border)' }}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
@@ -48,21 +49,22 @@ export function PrayerTimesView() {
           >
             {Object.entries(zonesByState).map(([state, stateZones]) => (
               <div key={state}>
-                <div className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--qp-accent)', background: 'var(--qp-accent-bg)' }}>
+                <div className="px-3.5 py-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--qp-accent)', background: 'var(--qp-accent-bg)' }}>
                   {state}
                 </div>
                 {stateZones.map(zone => (
                   <button
+                    type="button"
                     key={zone.code}
-                    className="w-full flex items-center justify-between px-3 py-2 text-xs transition-colors hover:bg-[var(--qp-accent-bg)]"
+                    className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--qp-accent-bg)] qp-touch"
                     style={{
-                      color: zone.code === prayerZone ? 'var(--qp-accent)' : '#ffffff',
+                      color: zone.code === prayerZone ? 'var(--qp-accent)' : 'var(--qp-ink)',
                       background: zone.code === prayerZone ? 'var(--qp-accent-bg)' : 'transparent',
                     }}
                     onClick={() => { setPrayerZone(zone.code); setShowZonePicker(false) }}
                   >
-                    <span>{zone.nameMs}</span>
-                    <span className="text-[10px]" style={{ color: 'var(--qp-ink-muted)' }}>{zone.code}</span>
+                    <span className="text-left">{zone.nameMs}</span>
+                    <span className="text-[11px] font-mono shrink-0" style={{ color: 'var(--qp-ink-muted)' }}>{zone.code}</span>
                   </button>
                 ))}
               </div>
@@ -98,7 +100,7 @@ export function PrayerTimesView() {
             {currentPrayerIdx === 0 ? 'Segera' : 'Dalam masa terdekat'}
           </div>
           {livePrayers?.hijriDate && (
-            <div className="text-[10px] mt-1" style={{ color: 'var(--qp-gold-bg)' }}>
+            <div className="text-xs font-medium mt-1" style={{ color: 'var(--qp-gold)' }}>
               📅 {livePrayers.hijriDate}
             </div>
           )}

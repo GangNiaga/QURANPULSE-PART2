@@ -200,7 +200,7 @@ export function LiveTranslatePanel({ onSaveToJournal }: LiveTranslatePanelProps)
                 type="button"
                 disabled={isConnected || isConnecting}
                 onClick={() => setVoiceOverride(v.id)}
-                className="min-h-[38px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors disabled:opacity-60 qp-touch"
+                className="min-h-[40px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors disabled:opacity-60 qp-touch"
                 style={{
                   background: active ? 'var(--qp-accent-bg)' : 'transparent',
                   color: active ? 'var(--qp-ink)' : 'var(--qp-ink-muted)',
@@ -311,7 +311,7 @@ export function LiveTranslatePanel({ onSaveToJournal }: LiveTranslatePanelProps)
               <button
                 type="button"
                 onClick={() => void handleCopyAll()}
-                className="min-h-[38px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap qp-touch"
+                className="min-h-[40px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap qp-touch"
                 style={{
                   background: 'var(--qp-surface-elevated)',
                   color: 'var(--qp-ink)',

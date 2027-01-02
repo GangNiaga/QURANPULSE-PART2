@@ -231,65 +231,65 @@ export function IqraBookPageReader({
 
   return (
     <div className="space-y-3 pb-4" data-testid="iqra-book-reader">
-      {/* Top Reader Bar — Compact & Thumb-Accessible */}
+      {/* Top Reader Bar — Compact & Thumb-Accessible (>=42px) */}
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1 min-h-[40px] px-3 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
-            style={{
-              background: 'var(--qp-surface)',
-              color: 'var(--qp-ink)',
-              border: '1px solid var(--qp-border)',
-            }}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Rak Buku
-          </button>
+          className="inline-flex items-center gap-1 min-h-[42px] px-3 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 qp-touch"
+          style={{
+            background: 'var(--qp-surface)',
+            color: 'var(--qp-ink)',
+            border: '1px solid var(--qp-border)',
+          }}
+        >
+          <ChevronLeft className="h-4 w-4" />
+          Rak Buku
+        </button>
 
-          <button
-            type="button"
-            onClick={() => setShowPagePicker(true)}
-            aria-label="Pilih muka surat"
-            className="flex items-center gap-2 min-h-[40px] px-3 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap"
-            style={{
-              background: `color-mix(in srgb, ${theme.coverHex} 14%, var(--qp-surface))`,
-              color: 'var(--qp-ink)',
-              border: `1px solid color-mix(in srgb, ${theme.coverHex} 42%, transparent)`,
-            }}
-          >
-            <span
-              className="h-2.5 w-2.5 rounded-sm shrink-0"
-              style={{ background: theme.coverHex }}
-              aria-hidden="true"
-            />
-            <span>{theme.title}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">Ms {page}/{theme.pages}</span>
-            <Grid2X2 className="h-3.5 w-3.5 opacity-80" />
-          </button>
+        <button
+          type="button"
+          onClick={() => setShowPagePicker(true)}
+          aria-label="Pilih muka surat"
+          className="flex items-center gap-1.5 sm:gap-2 min-h-[42px] px-3 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap qp-touch"
+          style={{
+            background: `color-mix(in srgb, ${theme.coverHex} 14%, var(--qp-surface))`,
+            color: 'var(--qp-ink)',
+            border: `1px solid color-mix(in srgb, ${theme.coverHex} 42%, transparent)`,
+          }}
+        >
+          <span
+            className="h-2.5 w-2.5 rounded-sm shrink-0"
+            style={{ background: theme.coverHex }}
+            aria-hidden="true"
+          />
+          <span>{theme.title}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">Ms {page}/{theme.pages}</span>
+          <Grid2X2 className="h-3.5 w-3.5 opacity-80" />
+        </button>
 
-          <button
-            type="button"
-            onClick={onMarkComplete}
-            aria-label={isCompleted ? 'Halaman selesai' : 'Tanda halaman selesai'}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
-            style={{
-              background: isCompleted ? 'var(--qp-emerald-bg)' : 'var(--qp-gold-bg)',
-              color: isCompleted ? 'var(--qp-emerald)' : 'var(--qp-gold)',
-              border: `1px solid ${isCompleted ? 'var(--qp-emerald-border)' : 'var(--qp-gold-border)'}`,
-            }}
-          >
-            <CheckCircle2 className="h-4 w-4" />
-            <span className="hidden sm:inline">{isCompleted ? 'Selesai' : 'Tanda Selesai'}</span>
-          </button>
+        <button
+          type="button"
+          onClick={onMarkComplete}
+          aria-label={isCompleted ? 'Halaman selesai' : 'Tanda halaman selesai'}
+          className="inline-flex items-center justify-center gap-1.5 min-h-[42px] min-w-[42px] sm:px-3 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 qp-touch"
+          style={{
+            background: isCompleted ? 'var(--qp-emerald-bg)' : 'var(--qp-gold-bg)',
+            color: isCompleted ? 'var(--qp-emerald)' : 'var(--qp-gold)',
+            border: `1px solid ${isCompleted ? 'var(--qp-emerald-border)' : 'var(--qp-gold-border)'}`,
+          }}
+        >
+          <CheckCircle2 className="h-4 w-4" />
+          <span className="hidden sm:inline">{isCompleted ? 'Selesai' : 'Tanda Selesai'}</span>
+        </button>
       </div>
 
       {/* CBSA & Paper Controls Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Paper Theme Switcher */}
         <div
-          className="inline-flex items-center gap-1 p-1 rounded-xl"
+          className="inline-flex items-center gap-0.5 p-0.5 rounded-xl"
           style={{
             background: 'var(--qp-surface)',
             border: '1px solid var(--qp-border)',
@@ -302,7 +302,7 @@ export function IqraBookPageReader({
               key={mode}
               type="button"
               onClick={() => onSetPaperTheme(mode)}
-              className="px-2.5 py-1.5 min-h-[34px] rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap"
+              className="px-2.5 min-h-[38px] rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap qp-touch"
               style={{
                 background:
                   paperTheme === mode
@@ -332,7 +332,7 @@ export function IqraBookPageReader({
             type="button"
             disabled={pageData.isEvaluasi}
             onClick={() => setShowRumi((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xl text-[11px] font-semibold transition-colors whitespace-nowrap disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-2.5 min-h-[40px] rounded-xl text-[11px] font-semibold transition-colors whitespace-nowrap disabled:opacity-60 qp-touch"
             style={{
               background: effectiveShowRumi ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
               color: effectiveShowRumi ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)',
@@ -341,7 +341,7 @@ export function IqraBookPageReader({
           >
             {effectiveShowRumi ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
             {pageData.isEvaluasi
-              ? 'Rumi Dikunci (EBTA)'
+              ? 'Rumi Dikunci'
               : effectiveShowRumi
                 ? 'Rumi Aktif'
                 : 'Sembunyi Rumi'}
@@ -351,7 +351,7 @@ export function IqraBookPageReader({
             <button
               type="button"
               onClick={() => setShowTajwidColor((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xl text-[11px] font-semibold transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 min-h-[40px] rounded-xl text-[11px] font-semibold transition-colors whitespace-nowrap qp-touch"
               style={{
                 background: showTajwidColor ? 'var(--qp-info-bg)' : 'var(--qp-surface)',
                 color: showTajwidColor ? 'var(--qp-info)' : 'var(--qp-ink-secondary)',
@@ -776,7 +776,7 @@ export function IqraBookPageReader({
 
       {/* ═══════════════ STICKY THUMB-ZONE PENUNJUK LIDI & PAGE NAV DOCK ═══════════════ */}
       <div
-        className="sticky bottom-[64px] lg:static z-20 rounded-2xl p-3 space-y-2.5 shadow-lg backdrop-blur-md"
+        className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] lg:static z-20 rounded-2xl p-3 space-y-2.5 shadow-lg backdrop-blur-md"
         style={{
           background: 'var(--qp-surface-solid)',
           border: '1px solid var(--qp-border-strong)',
@@ -814,7 +814,7 @@ export function IqraBookPageReader({
           <button
             type="button"
             onClick={() => setMarkStuckMode((m) => !m)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[36px] rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 qp-touch"
+            className="inline-flex items-center gap-1 px-2.5 min-h-[40px] rounded-xl text-[11px] font-semibold whitespace-nowrap shrink-0 qp-touch"
             style={{
               background: markStuckMode ? 'var(--qp-terracotta-bg)' : 'var(--qp-surface-elevated)',
               color: markStuckMode ? 'var(--qp-terracotta)' : 'var(--qp-ink-secondary)',
@@ -1031,16 +1031,20 @@ export function IqraBookPageReader({
               role="dialog"
               aria-modal="true"
               aria-label={`Pilih Halaman ${theme.title}`}
-              className="relative w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 max-h-[80vh] overflow-y-auto qp-scroll"
+              className="relative w-full max-w-lg rounded-t-3xl sm:rounded-2xl px-4 pt-2 sm:p-5 max-h-[82dvh] overflow-y-auto qp-scroll"
               style={{
                 background: 'var(--qp-surface-solid)',
                 border: '1px solid var(--qp-border-strong)',
+                paddingBottom: 'max(16px, env(safe-area-inset-bottom))',
               }}
               initial={{ y: 24, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 24, opacity: 0 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
             >
+              <div className="flex justify-center pt-1 pb-2 sm:hidden" aria-hidden="true">
+                <div className="h-1.5 w-10 rounded-full" style={{ background: 'var(--qp-border-strong)' }} />
+              </div>
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h3 className="text-sm font-bold" style={{ color: 'var(--qp-ink)' }}>

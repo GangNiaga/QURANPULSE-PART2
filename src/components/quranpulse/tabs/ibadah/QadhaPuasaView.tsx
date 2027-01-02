@@ -318,7 +318,7 @@ export function QadhaPuasaView() {
                   type="button"
                   onClick={() => toggleQadhaLogDate(d)}
                   title="Ketik untuk padam tarikh ini"
-                  className="min-h-[38px] px-3 rounded-xl text-xs font-semibold tabular-nums qp-touch"
+                  className="min-h-[40px] px-3 rounded-xl text-xs font-semibold tabular-nums qp-touch"
                   style={{
                     background: 'var(--qp-emerald-bg)',
                     color: 'var(--qp-emerald)',

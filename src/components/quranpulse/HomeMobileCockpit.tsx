@@ -160,7 +160,7 @@ export function HomeMobileCockpit({
   return (
     <div
       data-testid="home-mobile-cockpit"
-      className="flex flex-1 min-h-0 flex-col justify-between gap-2 px-3 py-2 overflow-hidden lg:hidden"
+      className="flex flex-1 min-h-0 flex-col justify-between gap-2 px-3 py-2 overflow-hidden [@media(max-height:750px)]:overflow-y-auto [@media(max-height:750px)]:justify-start lg:hidden qp-scroll"
     >
       {/* ZONE 1: Compact Celestial Prayer Arc Hero */}
       <div className="shrink-0">
@@ -297,7 +297,7 @@ export function HomeMobileCockpit({
         data-testid="home-daily-deck"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="qp-card relative flex flex-1 min-h-0 flex-col rounded-2xl overflow-hidden"
+        className="qp-card relative flex flex-1 min-h-0 [@media(max-height:750px)]:min-h-[210px] [@media(max-height:750px)]:flex-none flex-col rounded-2xl overflow-hidden"
       >
         {/* Inset Segmented Control Header (calm, uniform across all 4 themes) */}
         <div
@@ -318,7 +318,7 @@ export function HomeMobileCockpit({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveDeck(tab.id)}
-                className="min-h-[38px] rounded-xl text-[11px] font-bold whitespace-nowrap transition-all duration-200 qp-touch"
+                className="min-h-[40px] rounded-xl text-[11px] font-bold whitespace-nowrap transition-all duration-200 qp-touch"
                 style={{
                   background: active ? 'var(--qp-surface)' : 'transparent',
                   color: active ? 'var(--qp-gold)' : 'var(--qp-ink-muted)',
@@ -350,7 +350,7 @@ export function HomeMobileCockpit({
                       onClick={onOpenDailyPoster}
                       disabled={!dailyVerse}
                       aria-label="Jana poster ayat 1080p"
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2 -my-1.5 text-[11px] font-semibold transition-opacity hover:opacity-80 qp-touch"
+                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg px-2 -my-1.5 text-[11px] font-semibold transition-opacity hover:opacity-80 qp-touch"
                       style={{ color: 'var(--qp-accent)' }}
                     >
                       <ImageIcon className="h-3 w-3 shrink-0" aria-hidden="true" />

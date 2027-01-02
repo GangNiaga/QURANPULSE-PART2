@@ -373,7 +373,7 @@ export function LiveVoicePanel({
               <button
                 type="button"
                 onClick={handleSaveTranscript}
-                className="min-h-[38px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap qp-touch"
+                className="min-h-[40px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap qp-touch"
                 style={{
                   background: 'var(--qp-gold-bg)',
                   color: 'var(--qp-gold)',
@@ -391,7 +391,7 @@ export function LiveVoicePanel({
                 type="button"
                 onClick={clearHistory}
                 aria-label="Kosongkan transkrip suara"
-                className="min-h-[38px] min-w-[38px] rounded-xl inline-flex items-center justify-center qp-touch"
+                className="min-h-[40px] min-w-[40px] rounded-xl inline-flex items-center justify-center qp-touch"
                 style={{ background: 'var(--qp-rose-bg)', color: 'var(--qp-rose)' }}
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />

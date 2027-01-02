@@ -840,7 +840,7 @@ export function UstazAITab() {
                             href={src.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium hover:underline"
+                            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-medium hover:underline qp-touch"
                             style={{
                               background: src.url.includes('myhadith.islam.gov.my')
                                 ? 'var(--qp-emerald-bg)'
@@ -870,7 +870,7 @@ export function UstazAITab() {
                         <button
                           type="button"
                           onClick={() => void handlePlayTTS(msg)}
-                          className="min-h-[38px] px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 qp-touch"
+                          className="min-h-[40px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 qp-touch"
                           style={{
                             background: 'var(--qp-surface-elevated)',
                             color: 'var(--qp-ink-secondary)',
@@ -886,7 +886,7 @@ export function UstazAITab() {
                         <button
                           type="button"
                           onClick={() => void handleCopyMessage(msg)}
-                          className="min-h-[38px] px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 qp-touch"
+                          className="min-h-[40px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 qp-touch"
                           style={{
                             background: 'var(--qp-surface-elevated)',
                             color: 'var(--qp-ink-secondary)',
@@ -902,7 +902,7 @@ export function UstazAITab() {
                         <button
                           type="button"
                           onClick={() => handleSaveMessageToJournal(msg)}
-                          className="min-h-[38px] px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 qp-touch"
+                          className="min-h-[40px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 qp-touch"
                           style={{
                             background: 'var(--qp-gold-bg)',
                             color: 'var(--qp-gold)',
@@ -1134,7 +1134,7 @@ export function UstazAITab() {
                   onClick={() =>
                     setJournalNote((prev) => (prev ? `${prev}\n${prompt} ` : `${prompt} `))
                   }
-                  className="min-h-[38px] text-xs px-3 py-1.5 rounded-xl text-left qp-touch"
+                  className="min-h-[40px] text-xs px-3 py-1.5 rounded-xl text-left qp-touch"
                   style={{
                     background: 'var(--qp-surface-elevated)',
                     color: 'var(--qp-ink-secondary)',
@@ -1218,7 +1218,7 @@ export function UstazAITab() {
                     <button
                       type="button"
                       onClick={() => deleteJournalEntry(entry.id)}
-                      className="min-h-[36px] min-w-[36px] rounded-lg inline-flex items-center justify-center qp-touch"
+                      className="min-h-[42px] min-w-[42px] rounded-xl inline-flex items-center justify-center qp-touch"
                       style={{ color: 'var(--qp-rose)' }}
                       aria-label="Padam catatan jurnal"
                     >

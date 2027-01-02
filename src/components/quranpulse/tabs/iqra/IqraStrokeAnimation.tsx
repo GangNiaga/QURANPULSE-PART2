@@ -314,11 +314,12 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
           </motion.button>
 
           {/* Speed Control */}
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'var(--qp-surface-2)' }}>
+          <div className="flex items-center gap-1 px-1.5 py-1 rounded-xl" style={{ background: 'var(--qp-surface-2)', border: '1px solid var(--qp-border)' }}>
             {[0.5, 1.0, 1.5, 2.0].map(speed => (
               <button
+                type="button"
                 key={speed}
-                className="px-1.5 py-0.5 rounded text-[9px] font-medium"
+                className="min-h-[38px] min-w-[38px] px-2 rounded-lg text-[11px] font-semibold qp-touch"
                 style={{
                   background: Math.abs(animationSpeed - speed) < 0.01 ? 'var(--qp-gold-bg)' : 'transparent',
                   color: Math.abs(animationSpeed - speed) < 0.01 ? 'var(--qp-gold)' : 'var(--qp-ink-muted)',
@@ -334,7 +335,9 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
 
         {/* Next */}
         <button
-          className="h-10 w-10 rounded-xl flex items-center justify-center"
+          type="button"
+          aria-label="Huruf seterusnya"
+          className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center qp-touch"
           style={{
             background: writingLetter < ENHANCED_LETTERS.length - 1 ? 'var(--qp-accent-bg)' : 'var(--qp-surface-2)',
             border: '1px solid var(--qp-border)',
@@ -348,11 +351,12 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
       </div>
 
       {/* Letter Navigation Strip */}
-      <div className="flex gap-1 overflow-x-auto pb-1 qp-scroll">
+      <div className="flex gap-1.5 overflow-x-auto pb-1 qp-scroll no-scrollbar">
         {ENHANCED_LETTERS.map((l, i) => (
           <motion.button
+            type="button"
             key={l.id}
-            className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
+            className="min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center shrink-0 qp-touch"
             style={{
               background: i === writingLetter ? 'var(--qp-gold-bg)' : 'var(--qp-surface-2)',
               border: i === writingLetter ? '1px solid var(--qp-gold-border)' : '1px solid var(--qp-border)',
@@ -361,8 +365,8 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
             onClick={() => setWritingLetter(i)}
           >
             <span
-              className="text-base font-arabic"
-              style={{ color: i === writingLetter ? 'var(--qp-gold)' : 'rgba(255,255,255,0.5)' }}
+              className="text-lg font-arabic"
+              style={{ color: i === writingLetter ? 'var(--qp-gold)' : 'var(--qp-ink-secondary)' }}
             >
               {l.letter}
             </span>

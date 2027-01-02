@@ -176,7 +176,7 @@ export function KhatamStudioModal() {
             aria-modal="true"
             aria-labelledby="khatam-studio-title"
             data-testid="khatam-studio-modal"
-            className="w-full max-w-2xl rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]"
+            className="w-full max-w-2xl rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[88dvh]"
             style={{
               background: 'var(--qp-surface-solid)',
               border: '1px solid var(--qp-border-strong)',
@@ -188,9 +188,14 @@ export function KhatamStudioModal() {
             transition={{ duration: 0.18 }}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile Drag Handle */}
+            <div className="flex justify-center pt-2.5 pb-1 sm:hidden shrink-0" aria-hidden="true">
+              <div className="h-1.5 w-10 rounded-full opacity-35" style={{ background: 'var(--qp-ink-muted)' }} />
+            </div>
+
             {/* Header */}
             <div
-              className="flex items-center justify-between gap-2 px-4 py-3.5 shrink-0"
+              className="flex items-center justify-between gap-2 px-4 py-3 sm:py-3.5 shrink-0"
               style={{ borderBottom: '1px solid var(--qp-border)' }}
             >
               <div className="min-w-0">
@@ -250,7 +255,10 @@ export function KhatamStudioModal() {
             </div>
 
             {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 qp-scroll">
+            <div
+              className="flex-1 overflow-y-auto p-4 space-y-4 qp-scroll"
+              style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}
+            >
               {/* TAB 1: SMART KHATAM BY 5 DAILY PRAYERS */}
               {store.panel === 'solat' && (
                 <>
@@ -267,13 +275,13 @@ export function KhatamStudioModal() {
                           Baki {plan.remainingPages} muka · Sasaran {plan.pagesPerDay} muka/hari ({plan.targetDays} hari)
                         </div>
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         {TARGET_DAY_OPTIONS.map((days) => (
                           <button
                             key={days}
                             type="button"
                             onClick={() => store.setKhatamTargetDays(days)}
-                            className="min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold qp-touch"
+                            className="min-h-[40px] min-w-[44px] px-2.5 rounded-xl text-xs font-bold qp-touch"
                             style={{
                               background: store.khatamTargetDays === days ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
                               color: store.khatamTargetDays === days ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
@@ -315,7 +323,7 @@ export function KhatamStudioModal() {
                         role="switch"
                         aria-checked={store.menstruationPause}
                         onClick={() => store.setMenstruationPause(!store.menstruationPause)}
-                        className="min-h-[38px] px-3 rounded-xl text-xs font-bold shrink-0 qp-touch"
+                        className="min-h-[42px] px-3.5 rounded-xl text-xs font-bold shrink-0 qp-touch"
                         style={{
                           background: store.menstruationPause ? 'var(--qp-rose-bg)' : 'var(--qp-surface)',
                           color: store.menstruationPause ? 'var(--qp-rose)' : 'var(--qp-ink-secondary)',
@@ -367,7 +375,7 @@ export function KhatamStudioModal() {
                               store.closeKhatamStudio()
                               store.jumpToQuranAyah(1, 1)
                             }}
-                            className="min-h-[38px] px-2.5 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1 qp-touch"
+                            className="min-h-[42px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1 qp-touch"
                             style={{
                               background: 'var(--qp-accent-bg)',
                               color: 'var(--qp-accent)',
@@ -382,7 +390,7 @@ export function KhatamStudioModal() {
                             disabled={slot.pages.length === 0}
                             data-testid={`khatam-slot-done-${slot.id}`}
                             onClick={() => handleCompleteSlot(slot.pages)}
-                            className="min-h-[38px] px-3 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 disabled:opacity-40 qp-touch"
+                            className="min-h-[42px] px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40 qp-touch"
                             style={{
                               background: 'var(--qp-gold-solid)',
                               color: 'var(--qp-gold-ink)',
@@ -416,7 +424,7 @@ export function KhatamStudioModal() {
                       role="switch"
                       aria-checked={includeAudio}
                       onClick={() => setIncludeAudio((v) => !v)}
-                      className="min-h-[38px] px-3 rounded-xl text-xs font-bold qp-touch"
+                      className="min-h-[42px] px-3.5 rounded-xl text-xs font-bold qp-touch"
                       style={{
                         background: includeAudio ? 'var(--qp-gold-solid)' : 'var(--qp-surface)',
                         color: includeAudio ? 'var(--qp-gold-ink)' : 'var(--qp-ink-secondary)',
@@ -499,7 +507,7 @@ export function KhatamStudioModal() {
                                   store.closeKhatamStudio()
                                   store.jumpToQuranAyah(pack.surahId, 1)
                                 }}
-                                className="flex-1 min-h-[38px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 qp-touch"
+                                className="flex-1 min-h-[42px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 qp-touch"
                                 style={{
                                   background: 'var(--qp-emerald-bg)',
                                   color: 'var(--qp-emerald)',
@@ -513,10 +521,10 @@ export function KhatamStudioModal() {
                                 type="button"
                                 onClick={() => void handleDeletePack(pack.surahId)}
                                 aria-label={`Padam simpanan offline ${pack.title}`}
-                                className="min-h-[38px] min-w-[38px] rounded-xl inline-flex items-center justify-center qp-touch"
+                                className="min-h-[42px] min-w-[42px] rounded-xl inline-flex items-center justify-center qp-touch"
                                 style={{ background: 'var(--qp-rose-bg)', color: 'var(--qp-rose)' }}
                               >
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
                               </button>
                             </div>
                           ) : (
@@ -525,7 +533,7 @@ export function KhatamStudioModal() {
                               data-testid={`offline-download-${pack.surahId}`}
                               disabled={downloadingId !== null}
                               onClick={() => void handleDownloadPack(pack.surahId, pack.title)}
-                              className="w-full min-h-[38px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 qp-touch"
+                              className="w-full min-h-[42px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 qp-touch"
                               style={{
                                 background: 'var(--qp-accent-bg)',
                                 color: 'var(--qp-accent)',
@@ -671,12 +679,12 @@ export function KhatamStudioModal() {
                               <div className="text-[10.5px] truncate" style={{ color: 'var(--qp-ink-secondary)' }}>
                                 {claim ? claim.memberName : 'Kosong'}
                               </div>
-                              <div className="flex gap-1">
+                              <div className="flex gap-1.5">
                                 <button
                                   type="button"
                                   data-testid={`halaqah-claim-${juz}`}
                                   onClick={() => store.claimHalaqahJuzForMember(juz, memberNameInput || 'Saya')}
-                                  className="flex-1 min-h-[30px] rounded-lg text-[10px] font-bold qp-touch"
+                                  className="flex-1 min-h-[40px] rounded-xl text-[11px] font-bold qp-touch"
                                   style={{
                                     background: 'var(--qp-surface-solid)',
                                     color: 'var(--qp-ink)',
@@ -690,7 +698,7 @@ export function KhatamStudioModal() {
                                     type="button"
                                     data-testid={`halaqah-done-${juz}`}
                                     onClick={() => store.toggleHalaqahJuzDone(juz, memberNameInput || 'Saya')}
-                                    className="min-h-[30px] px-2 rounded-lg text-[10px] font-bold qp-touch"
+                                    className="min-h-[40px] px-2.5 rounded-xl text-[11px] font-bold qp-touch"
                                     style={{
                                       background: claim.completed ? 'var(--qp-emerald)' : 'var(--qp-gold-solid)',
                                       color: claim.completed ? 'var(--qp-emerald-ink)' : 'var(--qp-gold-ink)',
@@ -709,10 +717,10 @@ export function KhatamStudioModal() {
                         <button
                           type="button"
                           onClick={() => store.createOrResetHalaqah(circleNameInput)}
-                          className="text-[11px] font-semibold underline inline-flex items-center gap-1"
+                          className="min-h-[40px] px-2 text-xs font-semibold underline inline-flex items-center gap-1.5 qp-touch"
                           style={{ color: 'var(--qp-ink-muted)' }}
                         >
-                          <Copy className="h-3 w-3" aria-hidden="true" />
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                           Mula Kumpulan Baharu (Reset 30 Juz)
                         </button>
                       </div>

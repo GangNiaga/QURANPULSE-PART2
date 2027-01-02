@@ -215,7 +215,7 @@ export function AudioTranscribePanel({
                 type="button"
                 disabled={isLiveRunning || uploadLoading}
                 onClick={() => setLanguageHint(opt.id)}
-                className="min-h-[38px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors disabled:opacity-60 qp-touch"
+                className="min-h-[40px] px-3 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors disabled:opacity-60 qp-touch"
                 style={{
                   background: active ? 'var(--qp-accent-bg)' : 'transparent',
                   color: active ? 'var(--qp-ink)' : 'var(--qp-ink-muted)',
@@ -356,7 +356,7 @@ export function AudioTranscribePanel({
             <button
               type="button"
               onClick={handleClear}
-              className="min-h-[36px] px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 qp-touch"
+              className="min-h-[40px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1 qp-touch"
               style={{ color: 'var(--qp-rose)' }}
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />

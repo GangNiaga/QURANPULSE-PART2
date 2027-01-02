@@ -102,14 +102,13 @@ export function QuranHeader({
 
   return (
     <div className="shrink-0">
-      {/* Compact 1-Row Mode Bar + Mobile Search & Stats Sheet Triggers */}
+      {/* Full-Width 1-Row Mode Bar on Mobile (zero mid-word clipping on 360–390px phones) */}
       <div className="flex items-center gap-1.5 mb-2">
         <div className="relative flex-1 min-w-0">
           <div
             role="tablist"
             aria-label="Mod bacaan Al-Quran"
-            className="flex gap-1 overflow-x-auto pb-0.5 pr-6 lg:pr-0"
-            style={{ scrollbarWidth: 'none' }}
+            className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pr-7 lg:pr-0"
           >
             {MODE_TABS.map((tab) => {
               const active = readingMode === tab.key
@@ -144,30 +143,14 @@ export function QuranHeader({
           />
         </div>
 
-        {/* Mobile Quick Search, Quick Jump & Stats/Filter Triggers (< lg) */}
-        <div className="flex lg:hidden items-center gap-1 shrink-0">
-          {onQuickJump && (
-            <button
-              type="button"
-              data-testid="quran-quick-jump-trigger"
-              onClick={() => setQuickJumpOpen(true)}
-              aria-label="Lompat Pantas ke Surah atau Ayat"
-              className="min-h-[42px] min-w-[42px] rounded-xl inline-flex items-center justify-center qp-touch"
-              style={{
-                background: 'var(--qp-gold-bg)',
-                color: 'var(--qp-gold)',
-                border: '1px solid var(--qp-gold-border)',
-              }}
-            >
-              <Zap className="h-4 w-4" aria-hidden="true" />
-            </button>
-          )}
+        {/* When not on Surah mode (no Sambung Bacaan banner), keep a single compact Search icon */}
+        {!showStatsBar && (
           <button
             type="button"
             onClick={() => setMobileSearchOpen((v) => !v)}
             aria-expanded={mobileSearchOpen}
             aria-label={mobileSearchOpen ? 'Tutup carian Al-Quran' : 'Buka carian Al-Quran'}
-            className="min-h-[42px] min-w-[42px] rounded-xl inline-flex items-center justify-center qp-touch"
+            className="flex lg:hidden min-h-[42px] min-w-[42px] rounded-xl items-center justify-center shrink-0 qp-touch"
             style={{
               background: mobileSearchOpen || searchQuery ? 'var(--qp-accent-bg)' : 'var(--qp-surface)',
               color: mobileSearchOpen || searchQuery ? 'var(--qp-accent)' : 'var(--qp-ink)',
@@ -176,81 +159,93 @@ export function QuranHeader({
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </button>
+        )}
+      </div>
 
-          {showStatsBar && (
+      {/* Compact Sambung Baca + Mobile Search, Filter & Quick Jump Controls */}
+      {showStatsBar && onQuickJump && (
+        <div
+          data-testid="quran-resume-banner"
+          className="qp-card mb-2 rounded-2xl p-2 sm:p-2.5 flex items-center justify-between gap-1.5 sm:gap-2"
+          style={{ borderColor: 'var(--qp-gold-border)' }}
+        >
+          <button
+            type="button"
+            onClick={() => handleExecuteQuickJump(lastReadSurah || 1, lastReadAyah || 1)}
+            className="flex flex-1 min-w-0 items-center gap-1.5 sm:gap-2 text-left rounded-xl px-0.5 sm:px-1 py-0.5 qp-touch"
+          >
+            <img
+              src={BESPOKE_3D_ASSETS.quickJump}
+              alt=""
+              width={32}
+              height={32}
+              referrerPolicy="no-referrer"
+              className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 object-contain drop-shadow-md"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wide" style={{ color: 'var(--qp-gold)' }}>
+                Sambung Baca
+              </div>
+              <div className="text-xs sm:text-sm font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
+                {lastReadSurah ? lastReadSurahName : 'Al-Fatihah'} · Ayat {lastReadAyah || 1}
+              </div>
+            </div>
+          </button>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((v) => !v)}
+              aria-expanded={mobileSearchOpen}
+              aria-label={mobileSearchOpen ? 'Tutup carian Al-Quran' : 'Buka carian Al-Quran'}
+              className="flex lg:hidden min-h-[42px] min-w-[42px] rounded-xl items-center justify-center qp-touch"
+              style={{
+                background: mobileSearchOpen || searchQuery ? 'var(--qp-accent-bg)' : 'var(--qp-surface-elevated)',
+                color: mobileSearchOpen || searchQuery ? 'var(--qp-accent)' : 'var(--qp-ink)',
+                border: `1px solid ${mobileSearchOpen || searchQuery ? 'var(--qp-accent-border)' : 'var(--qp-border)'}`,
+              }}
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
             <button
               type="button"
               onClick={() => setStatsSheetOpen(true)}
               aria-label="Buka sasaran harian, statistik khatam dan tapisan surah"
-              className="min-h-[42px] min-w-[42px] rounded-xl inline-flex items-center justify-center qp-touch"
+              className="flex lg:hidden min-h-[42px] min-w-[42px] rounded-xl items-center justify-center qp-touch"
               style={{
-                background: filter !== 'all' ? 'var(--qp-gold-bg)' : 'var(--qp-surface)',
+                background: filter !== 'all' ? 'var(--qp-gold-bg)' : 'var(--qp-surface-elevated)',
                 color: filter !== 'all' ? 'var(--qp-gold)' : 'var(--qp-ink)',
                 border: `1px solid ${filter !== 'all' ? 'var(--qp-gold-border)' : 'var(--qp-border)'}`,
               }}
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>
-          )}
-        </div>
-      </div>
-
-      {/* Compact Sambung Baca + Quick Jump Banner (inspired by Senarai Surah mockup) */}
-      {showStatsBar && onQuickJump && (
-        <div
-          data-testid="quran-resume-banner"
-          className="qp-card mb-2 rounded-2xl p-2 sm:p-2.5 flex items-center justify-between gap-2"
-          style={{ borderColor: 'var(--qp-gold-border)' }}
-        >
-          <button
-            type="button"
-            onClick={() => handleExecuteQuickJump(lastReadSurah || 1, lastReadAyah || 1)}
-            className="flex flex-1 min-w-0 items-center gap-2.5 text-left rounded-xl px-1 py-0.5 qp-touch"
-          >
-            <img
-              src={BESPOKE_3D_ASSETS.quickJump}
-              alt=""
-              width={40}
-              height={40}
-              referrerPolicy="no-referrer"
-              className="h-10 w-10 shrink-0 object-contain drop-shadow-md"
-            />
-            <div className="min-w-0 flex-1">
-              <div className="text-[10.5px] font-bold uppercase tracking-wide" style={{ color: 'var(--qp-gold)' }}>
-                Sambung Bacaan
-              </div>
-              <div className="text-xs sm:text-sm font-bold truncate" style={{ color: 'var(--qp-ink)' }}>
-                {lastReadSurah ? lastReadSurahName : 'Al-Fatihah'} · Ayat {lastReadAyah || 1}
-              </div>
-            </div>
-            <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-ink-muted)' }} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            data-testid="quran-quick-jump-banner-btn"
-            onClick={() => setQuickJumpOpen(true)}
-            aria-label="Buka Lompat Pantas Surah dan Ayat"
-            className="min-h-[40px] px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 qp-touch"
-            style={{
-              background: 'var(--qp-gold-solid)',
-              color: 'var(--qp-gold-ink)',
-            }}
-          >
-            <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Lompat</span>
-          </button>
+            <button
+              type="button"
+              data-testid="quran-quick-jump-banner-btn"
+              onClick={() => setQuickJumpOpen(true)}
+              aria-label="Buka Lompat Pantas Surah dan Ayat"
+              className="min-h-[42px] px-2.5 sm:px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 qp-touch"
+              style={{
+                background: 'var(--qp-gold-solid)',
+                color: 'var(--qp-gold-ink)',
+              }}
+            >
+              <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Lompat</span>
+            </button>
+          </div>
         </div>
       )}
 
       {/* Compact Studio Khatam, Offline Packs & Halaqah 30 Juz Strip */}
       {showStatsBar && (
-        <div className="grid grid-cols-3 gap-1.5 mb-2.5">
+        <div className="flex items-center gap-1.5 mb-2.5 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-3">
           <button
             type="button"
             data-testid="quran-open-khatam-solat"
             onClick={() => openKhatamStudio('solat')}
-            className="min-h-[40px] rounded-xl px-2.5 text-[11px] font-bold flex items-center justify-center gap-1.5 qp-touch"
+            className="min-h-[40px] shrink-0 rounded-xl px-3 text-[11px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap qp-touch"
             style={{
               background: 'var(--qp-gold-bg)',
               color: 'var(--qp-gold)',
@@ -258,13 +253,13 @@ export function QuranHeader({
             }}
           >
             <Target className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">Jadual Solat</span>
+            <span>Jadual Solat</span>
           </button>
           <button
             type="button"
             data-testid="quran-open-offline-packs"
             onClick={() => openKhatamStudio('offline')}
-            className="min-h-[40px] rounded-xl px-2.5 text-[11px] font-bold flex items-center justify-center gap-1.5 qp-touch"
+            className="min-h-[40px] shrink-0 rounded-xl px-3 text-[11px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap qp-touch"
             style={{
               background: 'var(--qp-emerald-bg)',
               color: 'var(--qp-emerald)',
@@ -272,13 +267,13 @@ export function QuranHeader({
             }}
           >
             <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">Pek Offline</span>
+            <span>Pek Offline</span>
           </button>
           <button
             type="button"
             data-testid="quran-open-halaqah"
             onClick={() => openKhatamStudio('halaqah')}
-            className="min-h-[40px] rounded-xl px-2.5 text-[11px] font-bold flex items-center justify-center gap-1.5 qp-touch"
+            className="min-h-[40px] shrink-0 rounded-xl px-3 text-[11px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap qp-touch"
             style={{
               background: 'var(--qp-accent-bg)',
               color: 'var(--qp-accent)',
@@ -286,7 +281,7 @@ export function QuranHeader({
             }}
           >
             <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">Halaqah 30J</span>
+            <span>Halaqah 30J</span>
           </button>
         </div>
       )}

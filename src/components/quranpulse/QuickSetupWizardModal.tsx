@@ -110,7 +110,7 @@ export function QuickSetupWizardModal() {
             aria-modal="true"
             aria-labelledby="quick-setup-title"
             data-testid="quick-setup-modal"
-            className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]"
+            className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[88dvh]"
             style={{
               background: 'var(--qp-surface-solid)',
               border: '1px solid var(--qp-border-strong)',
@@ -121,9 +121,14 @@ export function QuickSetupWizardModal() {
             exit={{ y: 24, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile Drag Handle */}
+            <div className="flex justify-center pt-2.5 pb-1 sm:hidden shrink-0" aria-hidden="true">
+              <div className="h-1.5 w-10 rounded-full opacity-35" style={{ background: 'var(--qp-ink-muted)' }} />
+            </div>
+
             {/* Header */}
             <div
-              className="flex items-center justify-between gap-2 px-4 py-3.5"
+              className="flex items-center justify-between gap-2 px-4 py-3 sm:py-3.5"
               style={{ borderBottom: '1px solid var(--qp-border)' }}
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -359,8 +364,12 @@ export function QuickSetupWizardModal() {
 
             {/* Footer Controls */}
             <div
-              className="flex items-center justify-between gap-2 px-4 py-3"
-              style={{ borderTop: '1px solid var(--qp-border)', background: 'var(--qp-canvas-subtle)' }}
+              className="flex items-center justify-between gap-2 px-4 pt-3 shrink-0"
+              style={{
+                borderTop: '1px solid var(--qp-border)',
+                background: 'var(--qp-canvas-subtle)',
+                paddingBottom: 'max(14px, env(safe-area-inset-bottom))',
+              }}
             >
               <button
                 type="button"

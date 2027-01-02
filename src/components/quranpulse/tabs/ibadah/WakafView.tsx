@@ -414,7 +414,7 @@ export function WakafView() {
               <button
                 type="button"
                 onClick={() => setActiveSection('rekod')}
-                className="underline whitespace-nowrap shrink-0"
+                className="min-h-[40px] px-2 rounded-lg underline whitespace-nowrap shrink-0 qp-touch"
               >
                 Lihat Rekod
               </button>

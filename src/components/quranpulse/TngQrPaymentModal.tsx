@@ -303,6 +303,7 @@ export function TngQrPaymentModal({
               background: 'var(--qp-surface-solid)',
               border: '1px solid var(--qp-border-strong)',
               color: 'var(--qp-ink)',
+              paddingBottom: 'max(12px, env(safe-area-inset-bottom))',
             }}
             initial={reducedMotion ? { opacity: 0 } : { y: 42, scale: 0.98, opacity: 0 }}
             animate={reducedMotion ? { opacity: 1 } : { y: 0, scale: 1, opacity: 1 }}
